@@ -19,10 +19,12 @@ app, with events. It exists because the capture API is Objective-C and Swift (re
 It deliberately does **not**: store anything; transcribe; decide when to record; talk to anything but
 the app that started it; touch the network.
 
-**What exists:** the Swift package with the companion protocol's frames, messages and incremental
-reader ([B-12](../backlog/B-12-companion-protocol.md)) and an executable that prints its protocol
-version. **What is target:** capture ([B-13](../backlog/B-13-companion-capture.md)), built on RQ1's
-harness in `spikes/rq1-capture/`.
+**What exists:** the companion protocol ([B-12](../backlog/B-12-companion-protocol.md)) and capture
+behind it ([B-13](../backlog/B-13-companion-capture.md)): the source list, a Core Audio tap of the call
+and the microphone through AVAudioEngine, the `silent` and `sound` events, and the executable that runs
+the session on stdin and stdout. **Not yet observed:** capture on a real call. It needs the audio-capture
+and microphone permissions, which only the owner grants; it is measured in use as RQ1 (B-03, research
+D17).
 
 ## 2. API contracts
 
@@ -36,6 +38,11 @@ harness in `spikes/rq1-capture/`.
 |---|---|
 | `companion-macos/Package.swift` | the package: library `Companion`, executable `pisar-companion`, tests |
 | `companion-macos/Sources/Companion/Protocol/` | frames, control messages, audio frames, the reader |
+| `companion-macos/Sources/Companion/Session/CompanionSession.swift` | answers each message, forwards audio, turns flat levels into `silent` and `sound` |
+| `companion-macos/Sources/Companion/Capture/CoreAudioCapture.swift` | the tap and its aggregate device, and the microphone |
+| `companion-macos/Sources/Companion/Capture/Sources.swift` | the HAL's process list grouped into sources; helpers fold into their application |
+| `companion-macos/Sources/Companion/Capture/SilenceWatcher.swift` | 10 s under the floor is `silent`; a level again is `sound` |
+| `companion-macos/Sources/pisar-companion/main.swift` | the process: stdin in, stdout out, exit when stdin closes |
 | `companion-macos/Sources/Companion/ProtocolVersion.swift` | the handshake's version |
 | `companion-macos/Tests/CompanionTests/WireProtocolTests.swift` | writes `protocol/fixtures/companion-to-app.bin`, reads the app's |
 | `spikes/rq1-capture/` | RQ1's capture harness, which B-13 turns into this module's capture |
@@ -44,10 +51,16 @@ harness in `spikes/rq1-capture/`.
 
 `swift build && swift test` from the package, or `make build` at the root with the Gradle modules.
 
-Two things fixed by the research, for B-13 to keep: the tap is of every process but the app's own —
-both of them, the JVM and this one — or of one application by bundle id with process restore on
-(research §1.6, D13); and a denied capture is detected by its silence, never by an error, because
-there is none (§1.6, consequence 3).
+What the research fixed and B-13 keeps: the tap is of every process but the app's own — this process
+and its parent, the JVM — or of one application by bundle id with process restore on (research §1.6,
+D13); and a denied capture is detected by its silence, never by an error, because there is none (§1.6,
+consequence 3).
+
+**The microphone is on a clock of its own** — AVAudioEngine, not a sub-device of the tap's aggregate.
+Research §1.1, consequence 4 hoped one aggregate would give one clock, but which of its input buffers is
+the microphone is not documented and RQ1 has not seen it; every frame carries its own sample index and
+host time, so the app lines the channels up by host time either way. If RQ1 shows the aggregate's order,
+this is where it changes.
 
 ## 4. Dependencies
 
@@ -62,6 +75,9 @@ there is none (§1.6, consequence 3).
 Ships inside the app's bundle; where it sits and how it is signed is packaging's (B-30).
 
 ## 8. Quirks
+
+* **The process list asks for no permission; capture does.** `listSources` works on any Mac, which the
+  binary's smoke test relies on; `start` raises the system's prompts the first time.
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.

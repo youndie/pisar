@@ -1,0 +1,109 @@
+import Foundation
+import Testing
+@testable import Companion
+
+/// A capture that delivers what the test gives it, on the test's thread.
+private final class FakeCapture: CaptureBackend {
+    var deliver: ((AudioFrame) -> Void)?
+    var failWith: Error?
+    var started: [(CaptureSource, String)] = []
+    var stops = 0
+
+    func start(source: CaptureSource, microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
+        if let failWith { throw failWith }
+        started.append((source, microphone))
+        deliver = onAudio
+    }
+
+    func stop() {
+        stops += 1
+        deliver = nil
+    }
+}
+
+private struct Boom: Error {}
+
+private final class Recorder {
+    var frames: [WireFrame] = []
+    var controls: [ControlMessage] { frames.compactMap { if case .control(let m) = $0 { return m } else { return nil } } }
+}
+
+private func session(_ capture: FakeCapture, _ out: Recorder, window: Double = 10) -> CompanionSession {
+    CompanionSession(sources: { [.init(id: "system", name: "All system sound")] }, backend: capture, silenceWindowSeconds: window) {
+        out.frames.append($0)
+    }
+}
+
+private func audio(_ channel: AudioFrame.Channel, at seconds: Double, level: Float) -> AudioFrame {
+    AudioFrame(channel: channel, sampleRate: 48_000, channels: 1, firstSample: UInt64(seconds * 48_000), hostTimeNanos: UInt64(seconds * 1e9),
+               samples: [level, -level])
+}
+
+@Test func helloIsAnsweredWithTheCompanionsVersion() {
+    let out = Recorder()
+    session(FakeCapture(), out).handle(.control(.appHello()))
+    #expect(out.controls == [.hello()])
+}
+
+@Test func listSourcesAnswersWithTheRequestsId() {
+    let out = Recorder()
+    session(FakeCapture(), out).handle(.control(.listSources(id: 4)))
+    #expect(out.controls == [.sources(id: 4, [.init(id: "system", name: "All system sound")])])
+}
+
+@Test func startCapturesStreamsAndStopEndsTheStream() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    let s = session(capture, out)
+    s.handle(.control(.start(id: 2, source: "app:us.zoom.xos")))
+    #expect(capture.started.first?.0 == .app("us.zoom.xos"))
+    capture.deliver?(audio(.call, at: 0, level: 0.5))
+    s.handle(.control(.stop(id: 3)))
+    #expect(capture.stops == 1)
+    #expect(out.frames == [.control(.started(id: 2)), .audio(audio(.call, at: 0, level: 0.5)), .control(.stopped(id: 3))])
+}
+
+@Test func aFailedStartIsAnErrorWithTheRequestsId() {
+    let capture = FakeCapture()
+    capture.failWith = Boom()
+    let out = Recorder()
+    session(capture, out).handle(.control(.start(id: 2, source: "system")))
+    #expect(out.controls.map(\.type) == ["error"])
+    #expect(out.controls.first?.id == 2)
+    #expect(out.controls.first?.code == "capture_failed")
+}
+
+@Test func aSecondStartIsRefusedWhileRecording() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    let s = session(capture, out)
+    s.handle(.control(.start(id: 2, source: "system")))
+    s.handle(.control(.start(id: 5, source: "system")))
+    #expect(out.controls.last?.code == "busy")
+    #expect(capture.started.count == 1)
+}
+
+@Test func anUnknownSourceIsRefused() {
+    let out = Recorder()
+    session(FakeCapture(), out).handle(.control(.start(id: 2, source: "zoom")))
+    #expect(out.controls.first?.code == "bad_source")
+}
+
+@Test func aCallThatStaysFlatIsReportedSilentThenSound() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    let s = session(capture, out, window: 10)
+    s.handle(.control(.start(id: 2, source: "system")))
+    for tenth in 0...105 { capture.deliver?(audio(.call, at: Double(tenth) / 10, level: 0)) }
+    capture.deliver?(audio(.call, at: 11, level: 0.4))
+    let events = out.controls.filter { $0.type == "silent" || $0.type == "sound" }
+    #expect(events == [.silent(channel: "call", flatSinceNanos: 0), .sound(channel: "call")])
+}
+
+@Test func stdinClosingStopsTheCapture() {
+    let capture = FakeCapture()
+    let s = session(capture, Recorder())
+    s.handle(.control(.start(id: 2, source: "system")))
+    s.shutdown()
+    #expect(capture.stops == 1)
+}

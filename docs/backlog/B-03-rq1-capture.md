@@ -92,3 +92,7 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
   global tap with the per-app tap by bundle id beside it; this item's calls are made on the built app,
   in use, and amend research where they disagree with it. The item stays `question` until the owner's
   calls exist.
+
+- **2026-11-13:** the companion itself captures now (B-13). The calls can be made through
+  `pisar-companion` as well as through the harness; the harness keeps `score.py`'s timing log, which
+  the companion does not write.

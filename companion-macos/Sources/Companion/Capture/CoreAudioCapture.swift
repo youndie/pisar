@@ -1,0 +1,157 @@
+import AVFoundation
+import AudioToolbox
+import CoreAudio
+import Foundation
+
+/// The production capture: a Core Audio process tap read through a private aggregate device for the
+/// call, and AVAudioEngine for the microphone. Two clocks, each frame stamped with its own sample index
+/// and host time; which aggregate buffer is which when the microphone shares the tap's aggregate is an
+/// open question of RQ1, so the channels are kept apart until it is answered.
+///
+/// Recorded traps (research §1.6, consequence 6): `isExclusive` is never written after an initialiser,
+/// and the aggregate carries the tap-auto-start key.
+public final class CoreAudioCapture: CaptureBackend {
+    private var tap = AudioObjectID(kAudioObjectUnknown)
+    private var aggregate = AudioObjectID(kAudioObjectUnknown)
+    private var procID: AudioDeviceIOProcID?
+    private let ioQueue = DispatchQueue(label: "pisar.companion.tap")
+    private var engine: AVAudioEngine?
+    private var callOrigin: Double?
+    private var micOrigin: Int64?
+    private var micCounter: UInt64 = 0
+
+    public init() {}
+
+    public func start(source: CaptureSource, microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
+        callOrigin = nil
+        micOrigin = nil
+        micCounter = 0
+        do {
+            try startTap(source: source, onAudio: onAudio)
+            try startMicrophone(microphone, onAudio: onAudio)
+        } catch {
+            stop()
+            throw error
+        }
+    }
+
+    public func stop() {
+        if aggregate != kAudioObjectUnknown, let procID {
+            AudioDeviceStop(aggregate, procID)
+            AudioDeviceDestroyIOProcID(aggregate, procID)
+        }
+        procID = nil
+        ioQueue.sync {}
+        if aggregate != kAudioObjectUnknown { AudioHardwareDestroyAggregateDevice(aggregate) }
+        if tap != kAudioObjectUnknown { AudioHardwareDestroyProcessTap(tap) }
+        aggregate = AudioObjectID(kAudioObjectUnknown)
+        tap = AudioObjectID(kAudioObjectUnknown)
+        if let engine {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
+        engine = nil
+    }
+
+    private func startTap(source: CaptureSource, onAudio: @escaping (AudioFrame) -> Void) throws {
+        let description: CATapDescription
+        switch source {
+        case .system:
+            // The companion and the app that started it: neither is the call.
+            let own = [getpid(), getppid()].compactMap { HAL.processObject(pid: $0) }
+            description = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
+        case .app(let bundleID):
+            description = CATapDescription(stereoMixdownOfProcesses: [])
+            description.bundleIDs = [bundleID]
+            description.isProcessRestoreEnabled = true
+        }
+        description.name = "pisar call"
+        description.isPrivate = true
+        description.muteBehavior = .unmuted
+        try HAL.check(AudioHardwareCreateProcessTap(description, &tap), "AudioHardwareCreateProcessTap")
+
+        let output = try HAL.defaultDevice(input: false)
+        guard let outputUID = HAL.uid(output) else { throw HAL.Failure(call: "default output UID", status: -1) }
+        let composition: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "pisar call",
+            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.call.\(UUID().uuidString)",
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
+            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
+            kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: description.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]],
+        ]
+        try HAL.check(AudioHardwareCreateAggregateDevice(composition as CFDictionary, &aggregate), "AudioHardwareCreateAggregateDevice")
+        let rate = (try? HAL.scalar(aggregate, kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
+
+        let status = AudioDeviceCreateIOProcIDWithBlock(&procID, aggregate, ioQueue) { [weak self] _, input, inputTime, _, _ in
+            guard let self else { return }
+            let time = inputTime.pointee
+            let origin = self.callOrigin ?? time.mSampleTime
+            self.callOrigin = origin
+            guard let frame = Self.interleaved(input, channel: .call, rate: rate, firstSample: UInt64(max(0, time.mSampleTime - origin)),
+                                               hostNanos: HAL.nanos(time.mHostTime)) else { return }
+            onAudio(frame)
+        }
+        try HAL.check(status, "AudioDeviceCreateIOProcIDWithBlock")
+        try HAL.check(AudioDeviceStart(aggregate, procID), "AudioDeviceStart")
+    }
+
+    private func startMicrophone(_ microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
+        let engine = AVAudioEngine()
+        if microphone != "default" {
+            guard var device = HAL.device(uid: microphone), let unit = engine.inputNode.audioUnit else {
+                throw HAL.Failure(call: "microphone \(microphone)", status: -1)
+            }
+            try HAL.check(
+                AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &device, UInt32(MemoryLayout<AudioObjectID>.size)),
+                "AudioUnitSetProperty(CurrentDevice)"
+            )
+        }
+        let format = engine.inputNode.outputFormat(forBus: 0)
+        engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, when in
+            guard let self, let data = buffer.floatChannelData else { return }
+            let frames = Int(buffer.frameLength)
+            let channels = Int(buffer.format.channelCount)
+            var samples = [Float](repeating: 0, count: frames * channels)
+            for frame in 0..<frames {
+                for channel in 0..<channels { samples[frame * channels + channel] = data[channel][frame] }
+            }
+            let first: UInt64
+            if when.isSampleTimeValid {
+                let origin = self.micOrigin ?? when.sampleTime
+                self.micOrigin = origin
+                first = UInt64(max(0, when.sampleTime - origin))
+            } else {
+                first = self.micCounter
+            }
+            self.micCounter = first + UInt64(frames)
+            onAudio(AudioFrame(channel: .microphone, sampleRate: UInt32(format.sampleRate), channels: UInt16(channels),
+                               firstSample: first, hostTimeNanos: HAL.nanos(when.hostTime), samples: samples))
+        }
+        try engine.start()
+        self.engine = engine
+    }
+
+    /// The tap's buffers as one interleaved frame, whether the HAL hands them over interleaved in one
+    /// buffer or one buffer per channel.
+    static func interleaved(_ list: UnsafePointer<AudioBufferList>, channel: AudioFrame.Channel, rate: Double, firstSample: UInt64, hostNanos: UInt64) -> AudioFrame? {
+        let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: list))
+        guard let first = buffers.first, first.mData != nil else { return nil }
+        if buffers.count == 1 {
+            let count = Int(first.mDataByteSize) / MemoryLayout<Float>.size
+            let pointer = first.mData!.assumingMemoryBound(to: Float.self)
+            return AudioFrame(channel: channel, sampleRate: UInt32(rate), channels: UInt16(first.mNumberChannels), firstSample: firstSample,
+                              hostTimeNanos: hostNanos, samples: Array(UnsafeBufferPointer(start: pointer, count: count)))
+        }
+        let frames = Int(first.mDataByteSize) / MemoryLayout<Float>.size
+        var samples = [Float](repeating: 0, count: frames * buffers.count)
+        for (index, buffer) in buffers.enumerated() {
+            guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+            for frame in 0..<frames { samples[frame * buffers.count + index] = data[frame] }
+        }
+        return AudioFrame(channel: channel, sampleRate: UInt32(rate), channels: UInt16(buffers.count), firstSample: firstSample,
+                          hostTimeNanos: hostNanos, samples: samples)
+    }
+}
