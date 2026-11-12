@@ -21,8 +21,8 @@ companion speaking the same frames.
 **What exists:** the wire format, both ends' encoders and decoders, and the recorded frames each end is
 tested against ([B-12](../backlog/B-12-companion-protocol.md)); the companion's session, which answers
 every message and streams capture, and the executable that runs it on stdin and stdout
-([B-13](../backlog/B-13-companion-capture.md)). **What is target:** the app launching the companion and
-recording ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)). **Not yet observed:** capture on a
+([B-13](../backlog/B-13-companion-capture.md)); the app launching it as a child process and recording
+through it ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)). **Not yet observed:** capture on a
 real call — it asks for the system's permission, and is measured in use (B-03, research D17).
 
 ## Transport
@@ -94,6 +94,8 @@ the meeting, never closes up.
 | The companion's answers to each message | `companion-macos/Sources/Companion/Session/CompanionSession.swift` |
 | The executable on real pipes | `companion-macos/Tests/CompanionTests/BinarySmokeTests.swift` |
 | App tests | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` |
+| The app's client: requests by `id`, the reader thread, the close reason | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` |
+| The app and the real companion binary over its pipes | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RealCompanionTest.kt` |
 
 ## Request and response bodies
 

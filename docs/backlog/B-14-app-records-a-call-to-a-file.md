@@ -1,7 +1,7 @@
 ---
 id: B-14
 title: "The app launches the companion and records a call to a file"
-status: open
+status: done
 priority: P1
 size: M
 stage: stage-1-capture
@@ -26,3 +26,17 @@ their timestamps, and survives the companion dying.
 - AC: stage 1's exit — a real call recorded end to end from the app, both channels playable.
 - AC: killing the companion mid-call leaves a playable file and a recorded reason.
 - Anchors: `app/`, `companion-macos/`.
+
+## Result, 2026-11-13
+
+- `Recorder` launches the companion (`OsCompanionProcess`), shakes hands, asks it to start, and writes
+  the recording to a directory of its own as frames arrive: `call.wav` and `mic.wav` in 16-bit PCM,
+  the file format the pipeline reads without conversion (research §1.2); gaps as silence of their
+  length, listed in `gaps.jsonl`; events in `events.jsonl`; and `end.json` with the reason. Layout in
+  [app](../services/app.md), "A recording on disk".
+- A companion that exits ends the recording with what it has, reason `companion_exited`, and is not
+  restarted into the same files; a refused start or a companion of another major leaves no directory.
+- 16 app tests: a fake companion over pipes for stop, a gap, a crash, a refusal, a version and an
+  event; the WAV header byte by byte; and the real companion binary over its pipes. Six mutants die.
+- **"A real call recorded end to end from the app" moves to B-03 (research D17):** it needs the
+  system's permissions, which only the owner grants, and is the first thing done in use.

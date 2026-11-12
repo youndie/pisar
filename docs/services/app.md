@@ -22,9 +22,11 @@ It deliberately does **not**: capture audio itself (two capture clocks is resear
 recording only in memory until stop.
 
 **What exists:** an AppFrame window on toon-ui's stage with the title bar research D6 settled
-([B-02](../backlog/B-02-repository-skeleton.md)), and the app's end of the companion protocol
-([B-12](../backlog/B-12-companion-protocol.md)). **What is target:** launching the companion and
-recording ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)), and every screen.
+([B-02](../backlog/B-02-repository-skeleton.md)); the app's end of the companion protocol
+([B-12](../backlog/B-12-companion-protocol.md)); and the recorder, which launches the companion and
+writes a call to a directory of its own ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)). **What
+is target:** every screen, starting with `Recording` (B-16), and the silence path (B-15). **Not yet
+observed:** a real call recorded end to end — it needs the system's permissions (B-03, research D17).
 
 ## 2. API contracts
 
@@ -38,6 +40,10 @@ recording ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)), and every s
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` | the companion protocol: frames, messages, audio frames, the reader |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` | writes `protocol/fixtures/app-to-companion.bin`, reads the companion's |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Recorder.kt` | a recording's directory: `meta.json`, `call.wav`, `mic.wav`, `gaps.jsonl`, `events.jsonl`, `end.json` |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` | the conversation with one companion process |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/WavWriter.kt` | 16-bit PCM WAV written as frames arrive, sizes patched on close |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecorderTest.kt` | a fake companion over pipes: stop, a gap, a crash, a refusal, a version, an event |
 
 ## 3. How it is built
 
@@ -51,6 +57,21 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 | Module | companion-macos | capture, over the companion protocol |
 | Library | `io.github.youndie:toon-core-desktop:0.1.0.13` | the UI kit (no release yet) |
 | Library | `io.github.youndie:appframe-desktop:0.3.0` | the window shell (D6) |
+
+## 3a. A recording on disk
+
+`recordings/<UTC yyyyMMdd-HHmmss>-<8 hex>/` under the app's data root:
+
+| File | What it holds |
+|---|---|
+| `meta.json` | title, source, microphone, start time, the companion's protocol version |
+| `call.wav`, `mic.wav` | 16-bit PCM at the channel's own rate and channel count, written as frames arrive |
+| `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
+| `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
+| `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — and the frames per channel |
+
+**A gap becomes silence of its length**, so the file's time stays the call's time, and the list says
+where it is. The WAV header is patched on close; a file left by a crash before the close claims no data.
 
 ## 8. Quirks
 

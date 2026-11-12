@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (24)
+## Open (23)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -60,7 +60,6 @@ measurement that caused it.
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
-| [B-14](docs/backlog/B-14-app-records-a-call-to-a-file.md) `[ ]` | The app launches the companion and records a call to a file | P1 | M | B-13 |
 | [B-15](docs/backlog/B-15-silence-is-reported-not-recorded.md) `[ ]` | Capture reports silence instead of recording nothing | P1 | S | B-14 |
 | [B-16](docs/backlog/B-16-start-and-stop-from-the-app.md) `[ ]` | Start and stop a recording from the window and from the menu bar | P1 | M | B-14 |
 | [B-17](docs/backlog/B-17-transcription-pipeline.md) `[ ]` | A recorded call becomes a transcript | P1 | L | - |
@@ -79,7 +78,7 @@ measurement that caused it.
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (10)
+## Closed (11)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -95,6 +94,7 @@ measurement that caused it.
 
 - [B-12](docs/backlog/B-12-companion-protocol.md) `[x]` - The companion protocol: audio framing, control messages, events, a version handshake
 - [B-13](docs/backlog/B-13-companion-capture.md) `[x]` - The companion captures the chosen source and the microphone as two channels
+- [B-14](docs/backlog/B-14-app-records-a-call-to-a-file.md) `[x]` - The app launches the companion and records a call to a file
 
 **The screens per the design, with parity against the references**
 

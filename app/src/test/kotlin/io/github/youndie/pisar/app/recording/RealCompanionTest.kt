@@ -1,0 +1,34 @@
+package io.github.youndie.pisar.app.recording
+
+import io.github.youndie.pisar.app.companion.ControlMessage
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The real companion binary as a child process, when it has been built: the handshake and the source
+ * list need no permission. Capture does, and is measured in use (B-03).
+ */
+class RealCompanionTest {
+    private val binary =
+        File(
+            System.getProperty("user.dir"),
+        ).parentFile.resolve("companion-macos/.build/debug/pisar-companion")
+
+    @Test
+    fun `the app talks to the real companion over its pipes`() {
+        if (!binary.canExecute()) return
+        val log = Files.createTempFile("companion", ".log").toFile()
+        val process = OsCompanionProcess(binary, log)
+        val client = CompanionClient(process.stdout, process.stdin, onAudio = {}, onEvent = {}, onClosed = {})
+        try {
+            assertEquals(ControlMessage.hello().protocol, client.handshake().toString())
+            val sources = client.request { ControlMessage.listSources(it) }
+            assertEquals("sources", sources.type)
+            assertEquals("system", sources.sources?.first()?.id)
+        } finally {
+            client.close()
+        }
+    }
+}
