@@ -92,7 +92,12 @@ not for audio capture, so `Onboarding_SystemAudio`, `Onboarding_Denied` and
 design is told before any screen is built.
 
 **Not verified here.** That a denied permission yields silent buffers and no error, and that the
-grant is attributed to the launching app (lead L3). Both are behaviour, not declarations:
+grant is attributed to the launching app (lead L3).
+
+**RQ1's harness, 2026-11-12** ([B-03](../backlog/B-03-rq1-capture.md)): `spikes/rq1-capture/`, with
+its method in `docs/research/rq1/README.md`. One fact from it so far: the HAL lists process objects
+and their running output with no permission asked, and a process playing sound may carry no bundle
+id at all (`afplay` does not), which a tap by bundle id cannot name. Both are behaviour, not declarations:
 [B-03](../backlog/B-03-rq1-capture.md) and [B-04](../backlog/B-04-rq2-packaging-and-permissions.md).
 
 ### 1.2 The native runtime and the models

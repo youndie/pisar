@@ -54,7 +54,7 @@ measurement that caused it.
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
-| [B-03](docs/backlog/B-03-rq1-capture.md) `[ ]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01 |
+| [B-03](docs/backlog/B-03-rq1-capture.md) `[?]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01 |
 | [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[ ]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[ ]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[ ]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |

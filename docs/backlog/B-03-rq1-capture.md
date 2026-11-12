@@ -1,7 +1,7 @@
 ---
 id: B-03
 title: "RQ1: a Swift companion captures a call through a process tap, microphone on its own channel"
-status: open
+status: question
 priority: P0
 size: L
 stage: stage-0-risks
@@ -48,3 +48,38 @@ not something a header can say.
 - AC: research §1.1 is amended: each hypothesis there becomes a fact or a refutation in writing, and
   RQ1 is green, red or amber.
 - Anchors: `companion-macos/`, `docs/research/rq1/`.
+
+## Iteration 1, 2026-11-12
+
+**Done.** The harness exists and builds: `spikes/rq1-capture/`, a Swift executable in a bundle
+signed with hardened runtime (`io.github.youndie.pisar.rq1`), with `sources`, `probe` and `record`
+(several taps at once — `global` and `app:<bundle id>` with process restore — and the microphone
+either inside the first tap's aggregate or on its own clock). `score.py` turns a run into the three
+figures of the green condition. The method is [docs/research/rq1/README.md](../research/rq1/README.md).
+
+**Verified here, without the owner:**
+
+- `swift build -c release` and `codesign --verify --strict` pass on Xcode 27.0, macOS 27.0.1.
+- `sources` lists the HAL's process objects with no permission asked: 21 objects; with `afplay`
+  playing, exactly one reports running output — and it has no bundle id, so a tap by bundle id
+  cannot name it, while a global tap does.
+- `score.py --self-test` passes, and four mutants of it (a gap threshold ×10, a drift threshold ×10,
+  a silence threshold +1 s, the flat-stream test off) each turn it red.
+
+**Not run:** `probe` and `record`. Both make macOS ask for the audio-capture permission, which is the
+owner's to grant, and the thresholds are about real calls. No figure of the green condition exists.
+
+## The question
+
+The rest of the item needs the owner, and one boundary in it needs the owner's decision.
+
+1. **The calls.** Steps 2–7 of [the method](../research/rq1/README.md): the probe, the stream map,
+   six 30-minute calls (Zoom app, Meet in Chrome, Meet in Safari; wired and Bluetooth), the denied
+   run. The harness and the scorer are ready for them.
+2. **The silence threshold and the `silent` event disagree by construction.** Green says "with the
+   permission revoked the companion reports silence within 10 s"; the design's `captureSilent` and the
+   harness fire after the level has been flat for 10 s. Flat for 10 s cannot be reported within 10 s
+   of the start: the measured latency will be 10 s plus one buffer, which is red. The choices: the
+   event fires after a shorter flat stretch (the harness takes `--silence-after`, e.g. 8 s), or the
+   threshold is read as "10 s plus one IO cycle". The thresholds are frozen (research D12), so this is
+   the owner's call, not the harness's default.

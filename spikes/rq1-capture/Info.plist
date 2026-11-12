@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.youndie.pisar.rq1</string>
+	<key>CFBundleName</key>
+	<string>pisar RQ1</string>
+	<key>CFBundleDisplayName</key>
+	<string>pisar RQ1</string>
+	<key>CFBundleExecutable</key>
+	<string>pisar-rq1</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>pisar RQ1 records the audio of a call to measure whether capture works. Nothing leaves this Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>pisar RQ1 records your microphone as the second channel of a measured call. Nothing leaves this Mac.</string>
+</dict>
+</plist>
