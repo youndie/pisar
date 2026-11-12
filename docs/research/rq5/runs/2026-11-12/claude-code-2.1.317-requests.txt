@@ -1,0 +1,5 @@
+POST /mcp auth=valid origin=None rpc=server/discover pv=None hdr=2026-07-28
+POST /mcp auth=valid origin=None rpc=initialize pv=2025-11-25 hdr=None
+POST /mcp auth=valid origin=None rpc=notifications/initialized pv=None hdr=2025-11-25
+GET /mcp auth=valid origin=None rpc=None pv=None hdr=2025-11-25
+POST /mcp auth=valid origin=None rpc=tools/list pv=None hdr=2025-11-25

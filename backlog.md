@@ -58,7 +58,7 @@ measurement that caused it.
 | [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[ ]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[ ]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[ ]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
-| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
+| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[?]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[ ]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[ ]` | RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll | P1 | M | B-01 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[ ]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |

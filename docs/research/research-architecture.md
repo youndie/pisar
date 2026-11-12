@@ -169,6 +169,27 @@ it is a Ktor concern, and it is checked on the route that mounts MCP — before 
 request — not inside a tool handler, where a new tool can forget it. Refusing a non-loopback peer
 is the bind address: the connector listens on 127.0.0.1 and nowhere else.
 
+**Measured 2026-11-12 by RQ5's spike** ([B-07](../backlog/B-07-rq5-mcp-in-process.md), logs in
+`docs/research/rq5/runs/2026-11-12/`), with `kore-mcp-jvm` 0.1.17 over `kotlin-sdk-server` 0.15.0:
+
+| Fact | Where verified |
+|---|---|
+| Claude Code 2.1.317 opens with a "server/discover" request under revision 2026-07-28; the SDK refuses it with 400 and the client falls back to `initialize` 2025-11-25 | `docs/research/rq5/runs/2026-11-12/claude-code-2.1.317-requests.txt` |
+| Claude Code sends no `Origin` header | the same |
+| The bearer token is checked on the transport's own route: no token is 401 on `/mcp` and on `//mcp` and `/%6Dcp`, which routing resolves to it | `docs/research/rq5/runs/2026-11-12/probe-with-origin-guard.txt` |
+| Bound to `127.0.0.1`, a connection to the Mac's LAN address is refused before HTTP | the same |
+| **With custom allowed hosts and no allowed origins — what kore-mcp passes — the SDK checks no `Origin` at all: a valid token with `Origin: http://evil.example` is answered 200** | `docs/research/rq5/runs/2026-11-12/probe-without-origin-guard.txt` |
+| The SDK's own Origin check compares hostnames only, scheme and port ignored, so a page of another local web app at `http://localhost:3000` would pass it | `io.modelcontextprotocol:kotlin-sdk-server-jvm:0.16.0!/commonMain/io/modelcontextprotocol/kotlin/sdk/server/KtorServer.kt:50-60` |
+
+**Consequence 4 — pisar refuses any request that carries an `Origin`.** MCP clients send none;
+browsers always do. A second route-scoped plugin on the transport's node does it, and turns all three
+`Origin` cases into 403 without touching the clients. It belongs in kore-mcp rather than in every
+consumer of it; until it is there, pisar's `mcp` module carries it.
+
+**Consequence 5 — the next protocol revision is already being asked for.** Today the fallback makes
+it harmless. A client that speaks only 2026-07-28 will not connect until the SDK knows that revision,
+so the SDK's version is watched, not pinned and forgotten.
+
 **Consequence 3 — the SDK sets a floor for the build.** kotlin-stdlib 2.4.21 and Ktor 3.5.2 arrive
 transitively. The repository skeleton ([B-02](../backlog/B-02-repository-skeleton.md)) checks that
 the compiler the build conventions bring is not older than the standard library the SDK pulls.

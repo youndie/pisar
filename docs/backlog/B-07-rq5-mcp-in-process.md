@@ -1,7 +1,7 @@
 ---
 id: B-07
 title: "RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1"
-status: open
+status: question
 priority: P1
 size: M
 stage: stage-0-risks
@@ -29,3 +29,27 @@ is already excluded on paper. What is left is behaviour.
   three refusals.
 - AC: research §1.3 is amended with what the clients required.
 - Anchors: `mcp/`, `docs/research/rq5/`.
+
+## Iteration 1, 2026-11-12
+
+The spike is `spikes/rq5-mcp/`; method, results and what is left are in
+[docs/research/rq5/README.md](../research/rq5/README.md); research §1.3 has the facts.
+
+- **The three refusals hold** — a non-loopback peer, a wrong `Origin`, a wrong token — but the
+  `Origin` one only with pisar's own guard. kore-mcp 0.1.17 leaves the SDK's Origin check off, and a
+  valid token with a foreign `Origin` got 200; the control run shows it, the guarded run shows 403.
+- **The red outcome is excluded:** the transport the clients use is in the SDK, and Claude Code
+  2.1.317 connected, negotiated 2025-11-25 and listed the tools. It asked for 2026-07-28 first.
+- **Not done:** a tool call from Claude Code (the nested CLI here could not sign in to the model),
+  and a second, independent client.
+
+## The question
+
+Green needs two things this environment cannot do, both small and both the owner's:
+
+1. Call a tool from a signed-in Claude Code — one `claude mcp add`, one question, one
+   `claude mcp remove`; the steps are in the method file.
+2. Call the tools from one other client: VS Code's MCP support, the MCP Inspector, or Codex.
+
+Separately, whether the Origin refusal goes into kore-mcp (the owner's library, so every consumer
+gets it) or stays in pisar: research §1.3, consequence 4, recommends kore-mcp.

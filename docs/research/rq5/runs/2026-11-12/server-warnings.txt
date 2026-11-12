@@ -1,0 +1,1 @@
+   1 WARN io.modelcontextprotocol.kotlin.sdk.server.ServerSession - Client requested unsupported protocol version 2026-07-28, falling back to 2025-11-25

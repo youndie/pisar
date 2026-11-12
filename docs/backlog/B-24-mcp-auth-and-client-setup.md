@@ -15,5 +15,7 @@ Seed. Loopback bind, `Host` and `Origin` validation, a bearer token checked on t
 §1.3, consequence 2); the settings screen shows the address, the token and a ready snippet
 (`Settings_McpOn`).
 
+- The mount is kore-mcp, and a request carrying any `Origin` is refused on the same route node:
+  kore-mcp 0.1.17 alone lets a foreign `Origin` through (research §1.3, consequence 4).
 - AC: the three refusals of RQ5 hold against the shipped server.
 - Anchors: `mcp/`, `app/`.

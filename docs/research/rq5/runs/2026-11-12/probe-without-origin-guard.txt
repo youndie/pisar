@@ -1,0 +1,24 @@
+# handshake and tools, with the token
+ok   initialize asking 2025-11-25                   200  {"id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"pisar-rq5","version":"0.1"}},"jsonrpc":"2.
+ok   initialize asking 2025-06-18                   200  {"id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"pisar-rq5","version":"0.1"}},"jsonrpc":"2.
+ok   initialize asking 2025-03-26                   200  {"id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"pisar-rq5","version":"0.1"}},"jsonrpc":"2.
+ok   initialize asking 2026-07-28                   200  {"id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"pisar-rq5","version":"0.1"}},"jsonrpc":"2.
+ok   tools/list                                     200  {"id":2,"result":{"tools":[{"name":"list_meetings","inputSchema":{"type":"object"},"description":"Lists the stored meetings: id, title, start time.","annotation
+ok   tools/call get_transcript                      200  {"id":3,"result":{"content":[{"text":"[{\"meeting_id\":\"m-0001\",\"start\":12.4,\"end\":15.9,\"speaker_id\":\"s-anna\",\"speaker\":\"Anna\",\"text\":\"Пере
+# the token
+ok   no Authorization                               401  {"error":"unauthorized"} 
+ok   wrong token                                    401  {"error":"unauthorized"} 
+ok   token without Bearer                           401  {"error":"unauthorized"} 
+ok   no token, path //mcp                           401  {"error":"unauthorized"} 
+ok   no token, path /%6Dcp                          401  {"error":"unauthorized"} 
+ok   no token, path /mcp/                           404   
+ok   no token, path /./mcp                          404   
+ok   no token, path /MCP                            404   
+# Host and Origin, with a valid token
+ok   Host evil.example                              400  {"error":"invalid host","host":"evil.example"} 
+FAIL Origin http://evil.example                     200  {"id":2,"result":{"tools":[{"name":"list_meetings","inputSchema":{"type":"object"},"description":"Lists the stored meetings: id, title, start time.","annotation
+FAIL Origin http://localhost:3000 (another local app) 200  {"id":2,"result":{"tools":[{"name":"list_meetings","inputSchema":{"type":"object"},"description":"Lists the stored meetings: id, title, start time.","annotation
+FAIL Origin null                                    200  {"id":2,"result":{"tools":[{"name":"list_meetings","inputSchema":{"type":"object"},"description":"Lists the stored meetings: id, title, start time.","annotation
+# a peer that is not loopback
+ok   connect to this Mac's LAN address              000   
+listen 127.0.0.1:54330
