@@ -1,0 +1,29 @@
+plugins {
+    alias(wip.plugins.kotlinJvm)
+    alias(wip.plugins.composeMultiplatform)
+    alias(wip.plugins.composeCompiler)
+    id("io.github.youndie.sborka.jvm")
+    id("io.github.youndie.sborka.lint")
+}
+
+kotlin {
+    // An application, not a library: explicit API guards a published surface it does not have.
+    explicitApi = org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode.Disabled
+}
+
+dependencies {
+    implementation(projects.pipeline)
+    implementation(projects.store)
+    implementation(projects.mcp)
+    implementation(compose.desktop.currentOs)
+    // The kit and the shell (research D6). toon-core has no release; the build is pinned.
+    implementation("io.github.youndie:toon-core-desktop:0.1.0.13")
+    implementation("io.github.youndie:appframe-desktop:0.3.0")
+    testImplementation(kotlin("test"))
+}
+
+compose.desktop {
+    application {
+        mainClass = "io.github.youndie.pisar.app.MainKt"
+    }
+}

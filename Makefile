@@ -89,6 +89,13 @@ gate: docs-gate
 
 report: docs-report
 
+# The product build: the four Gradle modules and the Swift companion, with their tests. Not part of
+# `check`, which is the documentation gate; CI runs both (.github/workflows/build.yaml).
+.PHONY: build
+build:
+	./gradlew build
+	cd companion-macos && swift build && swift test
+
 fix: docs-fix
 
 # -- where the checks come from. Nothing below is meant to be edited. ------------------------------

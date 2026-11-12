@@ -1,7 +1,7 @@
 ---
 id: B-02
 title: "Repository skeleton: five modules that build, and a gate that runs them"
-status: open
+status: done
 priority: infra
 size: M
 stage: stage-0-risks
@@ -32,3 +32,16 @@ compiles. The research items need somewhere to put a spike, and stage 1 needs a 
 - AC: the Swift package builds with the Xcode named in research §1.1 and a test target runs.
 - AC: research §1 gains a section on the build conventions, with the commit that was read.
 - Anchors: `settings.gradle.kts`, `companion-macos/Package.swift`, `.github/workflows/check.yaml`.
+
+## Result, 2026-11-12
+
+- Four Gradle modules — `pipeline`, `store`, `mcp`, `app` — on sborka 0.5.0.135 with `sborka.jvm` and
+  `sborka.lint`, floor 25; `app` opens the AppFrame window on toon-ui's stage with the title bar RQ8
+  settled. The companion is a Swift package with a library, an executable and a Swift Testing target.
+- `make build` runs `./gradlew build` and `swift build && swift test`; `.github/workflows/build.yaml`
+  runs it on `macos-26`. Verified here from a fresh clone of the branch; the workflow has not run,
+  because the repository has no remote.
+- Six tests, four in Gradle and two in Swift, each seen to fail on a mutant of what it guards.
+- Research §1.7 records what was read in sborka and appframe, and settles §1.3's stdlib question.
+- Not covered: the modules' layer documents. They are drafts on `docs/feature-capture-call` and say
+  *target* for behaviour that is still not built.

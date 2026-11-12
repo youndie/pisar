@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (28)
+## Open (27)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -80,14 +80,14 @@ measurement that caused it.
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[?]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
-| [B-02](docs/backlog/B-02-repository-skeleton.md) `[ ]` | Repository skeleton: five modules that build, and a gate that runs them | infra | M | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (5)
+## Closed (6)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
 - [B-01](docs/backlog/B-01-confirm-thresholds-and-defaults.md) `[x]` - The owner confirms the thresholds of RQ1–RQ9 and the open defaults
+- [B-02](docs/backlog/B-02-repository-skeleton.md) `[x]` - Repository skeleton: five modules that build, and a gate that runs them
 - [B-09](docs/backlog/B-09-rq7-existing-tools.md) `[x]` - RQ7: what to take from existing tools, and whether one already does all of it
 - [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[x]` - RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
 - [B-32](docs/backlog/B-32-adopt-or-build.md) `[x]` - The owner decides: adopt Daisy, fork it, or build pisar

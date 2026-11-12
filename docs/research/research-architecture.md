@@ -394,7 +394,33 @@ Nothing is taken as code. Every part pisar would want is either a recipe for an 
 write again in the companion than to separate — or lives in a Swift or Rust process that pisar's
 architecture does not have.
 
-### 1.7 What became of the twelve leads
+### 1.7 The build
+
+Read for [B-02](../backlog/B-02-repository-skeleton.md) on 2026-11-12: `youndie/sborka@65ecba2`, the
+owner's Gradle conventions, and `youndie/appframe@4a305ac` as a consumer of them.
+
+| Fact | Where verified |
+|---|---|
+| The conventions are a settings plugin and project plugins at one version, 0.5.0.135, published to the owner's snapshot repository only; `pluginManagement` has to name that repository by hand | `youndie/sborka@65ecba2!/README.md:60-90`, [maven-metadata.xml](https://reposilite.kotlin.website/snapshots/io/github/youndie/sborka/settings/maven-metadata.xml) |
+| The settings plugin publishes the `wip` catalog: Kotlin 2.4.20, Compose Multiplatform 1.12.1, Ktor 3.6.0, coroutines 1.11.0, serialization 1.11.0 | `io.github.youndie.sborka:catalog:0.5.0.135!/catalog-0.5.0.135.toml` |
+| `sborka.jvm` brings explicit API, `-Werror` and the JVM target from `sborka.jvmFloor`; the toolchain defaults to 25 | `youndie/sborka@65ecba2!/README.md:24-44` |
+| Project plugins are declared once at the root with their version, `apply false`, as appframe does | `youndie/appframe@4a305ac!/build.gradle.kts` |
+| A build without the shared `.editorconfig` fails `checkEditorconfig`; `updateEditorconfig` writes it | observed in this repository's first build |
+
+**Consequence 1 — the floor is 25.** `sborka.jvmFloor=25` in this repository, not the portfolio's 21:
+toon-core asks for 25 (§1.4), and nothing outside the app consumes these modules.
+
+**Consequence 2 — two builds, one command.** The four Kotlin modules are one Gradle build; the
+companion is a Swift package built by SwiftPM. `make build` runs both, and CI runs it on a macOS
+runner, beside the documentation gate. The spikes under `spikes/` are builds of their own and stay out
+of it.
+
+**Consequence 3 — the stack's compiler and the MCP SDK's standard library meet.** §1.3 asked whether
+the conventions' compiler is older than the kotlin-stdlib 2.4.21 that `kotlin-sdk-server` 0.16.0
+pulls. It is: 2.4.20. kore-mcp 0.1.17, which pisar mounts MCP with, pins SDK 0.15.0 and stdlib 2.4.20,
+so the question does not arise until the SDK is moved.
+
+### 1.8 What became of the twelve leads
 
 | Lead | Now | Where |
 |---|---|---|
