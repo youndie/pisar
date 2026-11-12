@@ -22,85 +22,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/**
- * A companion in a thread, speaking the protocol over pipes: on `start` it answers `started` and
- * sends [frames]; on `stop`, `stopped`. [dieAfterFrames] makes it close its stdout instead, as a crash.
- */
-private class FakeCompanion(
-    private val frames: List<AudioFrame>,
-    private val version: ProtocolVersion = ProtocolVersion.CURRENT,
-    private val refuseStart: Boolean = false,
-    private val dieAfterFrames: Boolean = false,
-    private val events: List<ControlMessage> = emptyList(),
-) : CompanionProcess {
-    private val appToCompanion = PipedInputStream(1 shl 20)
-    private val companionToApp = PipedOutputStream()
-    override val stdin: OutputStream = PipedOutputStream(appToCompanion)
-    override val stdout: InputStream = PipedInputStream(companionToApp, 1 shl 20)
-    var destroyed = false
-
-    init {
-        thread(isDaemon = true) {
-            val reader = WireReader()
-            val buffer = ByteArray(4096)
-
-            fun send(frame: WireFrame) = companionToApp.write(frame.encoded())
-            while (true) {
-                val n =
-                    try {
-                        appToCompanion.read(buffer)
-                    } catch (e: java.io.IOException) {
-                        -1 // the app closed its end: a fake companion just stops
-                    }
-                if (n < 0) break
-                for (frame in reader.feed(buffer.copyOf(n))) {
-                    val m = (frame as WireFrame.Control).message
-                    when (m.type) {
-                        "hello" -> {
-                            send(WireFrame.Control(ControlMessage.companionHello(version)))
-                        }
-
-                        "start" -> {
-                            if (refuseStart) {
-                                send(
-                                    WireFrame.Control(
-                                        ControlMessage.error("capture_failed", "no permission", id = m.id),
-                                    ),
-                                )
-                            } else {
-                                send(WireFrame.Control(ControlMessage.started(m.id!!)))
-                                frames.forEach { send(WireFrame.Audio(it)) }
-                                events.forEach { send(WireFrame.Control(it)) }
-                                if (dieAfterFrames) {
-                                    companionToApp.close()
-                                    return@thread
-                                }
-                            }
-                        }
-
-                        "stop" -> {
-                            send(WireFrame.Control(ControlMessage.stopped(m.id!!)))
-                        }
-                    }
-                }
-            }
-            companionToApp.close()
-        }
-    }
-
-    override fun destroy() {
-        destroyed = true
-    }
-}
-
-private fun frame(
-    channel: AudioFrame.Channel,
-    first: Long,
-    frames: Int,
-    channels: Int = 1,
-    level: Float = 0.5f,
-) = AudioFrame(channel, 16_000, channels, first, first * 62_500, FloatArray(frames * channels) { level })
-
 /** The data size the header claims, and the bytes after the header. */
 private fun wav(file: File): Pair<Int, Long> {
     val header = ByteBuffer.wrap(file.readBytes(), 0, 44).order(ByteOrder.LITTLE_ENDIAN)
@@ -205,7 +126,7 @@ class RecorderTest {
     fun `the companion's events are kept with the recording`() {
         val companion =
             FakeCompanion(
-                listOf(frame(AudioFrame.Channel.Call, 0, 160, level = 0f)),
+                listOf(frame(AudioFrame.Channel.Call, 0, 160, level = 0f), frame(AudioFrame.Channel.Call, 160, 160)),
                 events = listOf(ControlMessage.silent("call", 10_000_000_000)),
             )
         val end = Recorder(root, { companion }).start("system", "Quiet").also { Thread.sleep(200) }.stop()
@@ -219,5 +140,34 @@ class RecorderTest {
                 event.contains("\"channel\":\"call\""),
             event,
         )
+    }
+
+    @Test
+    fun `a call that never had a level stores no meeting`() {
+        val companion =
+            FakeCompanion(
+                listOf(
+                    frame(AudioFrame.Channel.Call, 0, 160, level = 0f),
+                    frame(AudioFrame.Channel.Microphone, 0, 160),
+                ),
+            )
+        val end = Recorder(root, { companion }).start("system", "Denied").also { Thread.sleep(200) }.stop()
+        assertEquals(RecordingEnd.DISCARDED_SILENT, end.reason)
+        assertFalse(end.stored)
+        assertFalse(end.directory.exists())
+    }
+
+    @Test
+    fun `one audible buffer keeps the meeting`() {
+        val companion =
+            FakeCompanion(
+                listOf(
+                    frame(AudioFrame.Channel.Call, 0, 160, level = 0f),
+                    frame(AudioFrame.Channel.Call, 160, 160, level = 0.001f),
+                ),
+            )
+        val end = Recorder(root, { companion }).start("system", "Faint").also { Thread.sleep(200) }.stop()
+        assertEquals("stopped", end.reason)
+        assertTrue(end.directory.resolve("call.wav").exists())
     }
 }

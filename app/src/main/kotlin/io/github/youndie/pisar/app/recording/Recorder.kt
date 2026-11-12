@@ -42,14 +42,45 @@ class OsCompanionProcess(
     }
 }
 
-/** How a recording ended, as `end.json` says it. */
+/** Something that starts recordings: the [Recorder], or a fake in tests. */
+interface RecordingStarter {
+    fun start(
+        source: String,
+        title: String,
+        microphone: String = "default",
+        onEvent: (ControlMessage) -> Unit = {},
+    ): RecordingHandle
+}
+
+/** A recording in progress. */
+interface RecordingHandle {
+    val directory: File
+
+    /** Completes when the recording has ended, for whatever reason. */
+    val ended: CompletableFuture<RecordingEnd>
+
+    /** Stops the capture, waits for the companion's last frame, closes the files. */
+    fun stop(): RecordingEnd
+}
+
+/**
+ * How a recording ended, as `end.json` says it. [DISCARDED_SILENT] means the call channel never had a
+ * level: nothing was stored, the directory is gone (B-15).
+ */
 data class RecordingEnd(
     val directory: File,
     val reason: String,
     val callFrames: Long,
     val microphoneFrames: Long,
     val gaps: Int,
-)
+) {
+    /** Whether a meeting was stored. */
+    val stored: Boolean get() = reason != DISCARDED_SILENT
+
+    companion object {
+        const val DISCARDED_SILENT = "discarded_silent"
+    }
+}
 
 /**
  * Records a call to a directory of its own under [root] (B-14): the call and the microphone as WAV
@@ -62,16 +93,17 @@ class Recorder(
     private val root: File,
     private val launch: () -> CompanionProcess,
     private val now: () -> Instant = Instant::now,
-) {
-    fun start(
+) : RecordingStarter {
+    override fun start(
         source: String,
         title: String,
-        microphone: String = "default",
+        microphone: String,
+        onEvent: (ControlMessage) -> Unit,
     ): ActiveRecording {
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(now())
         val directory = root.resolve("recordings/$stamp-${UUID.randomUUID().toString().take(8)}")
         directory.mkdirs()
-        val recording = ActiveRecording(directory, now)
+        val recording = ActiveRecording(directory, now, onEvent)
         val process = launch()
         val client =
             CompanionClient(
@@ -97,18 +129,19 @@ class Recorder(
 }
 
 class ActiveRecording internal constructor(
-    val directory: File,
+    override val directory: File,
     private val now: () -> Instant,
-) {
+    private val listener: (ControlMessage) -> Unit,
+) : RecordingHandle {
     private var client: CompanionClient? = null
     private var process: CompanionProcess? = null
     private val writers = mutableMapOf<AudioFrame.Channel, WavWriter>()
     private val expected = mutableMapOf<AudioFrame.Channel, Long>()
     private var gaps = 0
+    private var callHeard = false
     private val done = CompletableFuture<RecordingEnd>()
 
-    /** Completes when the recording has ended, for whatever reason. */
-    val ended: CompletableFuture<RecordingEnd> get() = done
+    override val ended: CompletableFuture<RecordingEnd> get() = done
 
     internal fun attach(
         client: CompanionClient,
@@ -172,17 +205,21 @@ class ActiveRecording internal constructor(
         }
         writer.write(frame.samples)
         expected[frame.channel] = maxOf(next, frame.firstSample) + frame.frameCount
+        if (frame.channel == AudioFrame.Channel.Call && !callHeard) {
+            callHeard = frame.samples.any { it >= FLOOR || it <= -FLOOR }
+        }
     }
 
-    @Synchronized
     internal fun event(message: ControlMessage) {
-        if (done.isDone) return
-        val fields = WireFrame.json.encodeToJsonElement(ControlMessage.serializer(), message).jsonObject
-        append("events.jsonl", JsonObject(mapOf("at" to JsonPrimitive(now().toString())) + fields).toString())
+        synchronized(this) {
+            if (done.isDone) return
+            val fields = WireFrame.json.encodeToJsonElement(ControlMessage.serializer(), message).jsonObject
+            append("events.jsonl", JsonObject(mapOf("at" to JsonPrimitive(now().toString())) + fields).toString())
+        }
+        listener(message)
     }
 
-    /** Stops the capture, waits for the companion's last frame, closes the files. */
-    fun stop(): RecordingEnd {
+    override fun stop(): RecordingEnd {
         val client = client ?: return done.get()
         try {
             client.request { ControlMessage.stop(it) }
@@ -199,6 +236,14 @@ class ActiveRecording internal constructor(
     internal fun finish(reason: String) {
         if (done.isDone) return
         writers.values.forEach { it.close() }
+        if (!callHeard) {
+            // A call that never had a level is a capture that did not work — a denied permission
+            // delivers exactly that (research §1.6, consequence 3). No empty meeting is stored (B-15).
+            directory.deleteRecursively()
+            done.complete(RecordingEnd(directory, RecordingEnd.DISCARDED_SILENT, 0, 0, gaps))
+            if (reason != "stopped") process?.destroy()
+            return
+        }
         val end =
             RecordingEnd(
                 directory,
@@ -227,3 +272,6 @@ class ActiveRecording internal constructor(
         directory.resolve(name).appendText(line + "\n")
     }
 }
+
+/** The level under which a buffer is flat: the companion's own floor (`SilenceWatcher.floor`). */
+private const val FLOOR = 1e-5f

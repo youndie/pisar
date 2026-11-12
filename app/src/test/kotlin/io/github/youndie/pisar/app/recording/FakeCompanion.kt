@@ -1,0 +1,92 @@
+package io.github.youndie.pisar.app.recording
+
+import io.github.youndie.pisar.app.companion.AudioFrame
+import io.github.youndie.pisar.app.companion.ControlMessage
+import io.github.youndie.pisar.app.companion.ProtocolVersion
+import io.github.youndie.pisar.app.companion.WireFrame
+import io.github.youndie.pisar.app.companion.WireReader
+import io.github.youndie.pisar.app.companion.encoded
+import java.io.InputStream
+import java.io.OutputStream
+import java.io.PipedInputStream
+import java.io.PipedOutputStream
+import kotlin.concurrent.thread
+
+/**
+ * A companion in a thread, speaking the protocol over pipes: on `start` it answers `started` and
+ * sends [frames]; on `stop`, `stopped`. [dieAfterFrames] makes it close its stdout instead, as a crash.
+ */
+internal class FakeCompanion(
+    private val frames: List<AudioFrame>,
+    private val version: ProtocolVersion = ProtocolVersion.CURRENT,
+    private val refuseStart: Boolean = false,
+    private val dieAfterFrames: Boolean = false,
+    private val events: List<ControlMessage> = emptyList(),
+) : CompanionProcess {
+    private val appToCompanion = PipedInputStream(1 shl 20)
+    private val companionToApp = PipedOutputStream()
+    override val stdin: OutputStream = PipedOutputStream(appToCompanion)
+    override val stdout: InputStream = PipedInputStream(companionToApp, 1 shl 20)
+    var destroyed = false
+
+    init {
+        thread(isDaemon = true) {
+            val reader = WireReader()
+            val buffer = ByteArray(4096)
+
+            fun send(frame: WireFrame) = companionToApp.write(frame.encoded())
+            while (true) {
+                val n =
+                    try {
+                        appToCompanion.read(buffer)
+                    } catch (e: java.io.IOException) {
+                        -1 // the app closed its end: a fake companion just stops
+                    }
+                if (n < 0) break
+                for (frame in reader.feed(buffer.copyOf(n))) {
+                    val m = (frame as WireFrame.Control).message
+                    when (m.type) {
+                        "hello" -> {
+                            send(WireFrame.Control(ControlMessage.companionHello(version)))
+                        }
+
+                        "start" -> {
+                            if (refuseStart) {
+                                send(
+                                    WireFrame.Control(
+                                        ControlMessage.error("capture_failed", "no permission", id = m.id),
+                                    ),
+                                )
+                            } else {
+                                send(WireFrame.Control(ControlMessage.started(m.id!!)))
+                                frames.forEach { send(WireFrame.Audio(it)) }
+                                events.forEach { send(WireFrame.Control(it)) }
+                                if (dieAfterFrames) {
+                                    companionToApp.close()
+                                    return@thread
+                                }
+                            }
+                        }
+
+                        "stop" -> {
+                            send(WireFrame.Control(ControlMessage.stopped(m.id!!)))
+                        }
+                    }
+                }
+            }
+            companionToApp.close()
+        }
+    }
+
+    override fun destroy() {
+        destroyed = true
+    }
+}
+
+internal fun frame(
+    channel: AudioFrame.Channel,
+    first: Long,
+    frames: Int,
+    channels: Int = 1,
+    level: Float = 0.5f,
+) = AudioFrame(channel, 16_000, channels, first, first * 62_500, FloatArray(frames * channels) { level })

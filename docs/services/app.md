@@ -24,8 +24,10 @@ recording only in memory until stop.
 **What exists:** an AppFrame window on toon-ui's stage with the title bar research D6 settled
 ([B-02](../backlog/B-02-repository-skeleton.md)); the app's end of the companion protocol
 ([B-12](../backlog/B-12-companion-protocol.md)); and the recorder, which launches the companion and
-writes a call to a directory of its own ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)). **What
-is target:** every screen, starting with `Recording` (B-16), and the silence path (B-15). **Not yet
+writes a call to a directory of its own ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and
+the recording phase's state holder, which turns the companion's `silent` into `Recording_Silent` and
+discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md)).
+**What is target:** every screen, starting with `Recording` and its setup sheet (B-16). **Not yet
 observed:** a real call recorded end to end — it needs the system's permissions (B-03, research D17).
 
 ## 2. API contracts
@@ -42,6 +44,8 @@ observed:** a real call recorded end to end — it needs the system's permission
 | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` | writes `protocol/fixtures/app-to-companion.bin`, reads the companion's |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Recorder.kt` | a recording's directory: `meta.json`, `call.wav`, `mic.wav`, `gaps.jsonl`, `events.jsonl`, `end.json` |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` | the conversation with one companion process |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/RecordingController.kt` | `Idle` → `Starting` → `Recording` ⇄ `Silent` → `Stopping` → `Ended`, `StartFailed`; fires `recordStart`, `captureSilent`, `recordStop` |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingControllerTest.kt` | the states and events, and the brief's silence scenario on the real recorder |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/WavWriter.kt` | 16-bit PCM WAV written as frames arrive, sizes patched on close |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecorderTest.kt` | a fake companion over pipes: stop, a gap, a crash, a refusal, a version, an event |
 
@@ -72,6 +76,11 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 
 **A gap becomes silence of its length**, so the file's time stays the call's time, and the list says
 where it is. The WAV header is patched on close; a file left by a crash before the close claims no data.
+
+**A call that never had a level is not stored.** If no buffer of the call channel rose above the
+companion's floor (1e-5) in the whole recording — what a denied capture delivers — the directory is
+deleted when the recording ends, for any reason, and the outcome is `discarded_silent`. The microphone
+does not count: a meeting is the call.
 
 ## 8. Quirks
 

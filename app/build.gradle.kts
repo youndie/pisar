@@ -19,6 +19,8 @@ dependencies {
     implementation(compose.desktop.currentOs)
     // The companion protocol's control messages (endpoint-companion-protocol).
     implementation(wip.kotlinx.serialization.json)
+    // StateFlow for the screens' state holders.
+    implementation(wip.kotlinx.coroutines.core)
     // The kit and the shell (research D6). toon-core has no release; the build is pinned.
     implementation("io.github.youndie:toon-core-desktop:0.1.0.13")
     implementation("io.github.youndie:appframe-desktop:0.3.0")
