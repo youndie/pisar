@@ -1,0 +1,7 @@
+.docs-bootstrap/
+.DS_Store
+.gradle/
+build/
+.build/
+.idea/
+*.iml

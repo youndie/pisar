@@ -1,0 +1,33 @@
+---
+id: B-04
+title: "RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name"
+status: open
+priority: P0
+size: M
+stage: stage-0-risks
+blocked_by: [B-01, B-03]
+---
+
+# B-04 — RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name
+
+Decision D2 puts a JVM between the user and a Swift helper. The system decides which of them it
+holds responsible for a permission, and it shows that name in the prompt. A prompt that says `java`
+is not shippable, and a grant lost on every update is not usable.
+
+- **Method.** The companion of B-03 inside a `.app` built by jpackage, signed and notarized, with
+  `NSAudioCaptureUsageDescription` and the microphone usage description in its Info.plist. First
+  launch on a Mac that has never seen the bundle id; then an update signed with the same identity.
+- **Green.** Both prompts name the app; the grant survives the update.
+- **Red.** A prompt names `java` or the terminal, or the grant is lost on every update.
+- **Consequence of red.** Stop the JVM-shell architecture and reopen D2 as a deviation. Not a
+  project kill.
+- Rejected: testing an unsigned or ad-hoc signed bundle. Attribution follows the signature, so the
+  result would not transfer.
+- Time box: two working days.
+- Not covered: the release pipeline (B-30); an update mechanism (B-31).
+
+- AC: `docs/research/rq2/` holds the method, the bundle layout, the signing commands and screenshots
+  of both prompts before and after the update.
+- AC: research is amended: lead L3's attribution claim becomes a fact or a refutation; D2 stands or
+  is reopened.
+- Anchors: `app/`, `companion-macos/`, `docs/research/rq2/`.

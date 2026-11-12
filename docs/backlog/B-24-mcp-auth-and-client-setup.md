@@ -1,0 +1,19 @@
+---
+id: B-24
+title: "MCP auth, and a config snippet the user pastes into a client"
+status: open
+priority: P1
+size: S
+stage: stage-4-mcp
+epic: feature-mcp-access
+blocked_by: [B-07, B-23]
+---
+
+# B-24 — MCP auth, and a config snippet the user pastes into a client
+
+Seed. Loopback bind, `Host` and `Origin` validation, a bearer token checked on the route (research
+§1.3, consequence 2); the settings screen shows the address, the token and a ready snippet
+(`Settings_McpOn`).
+
+- AC: the three refusals of RQ5 hold against the shipped server.
+- Anchors: `mcp/`, `app/`.
