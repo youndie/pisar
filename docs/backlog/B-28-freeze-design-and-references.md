@@ -1,7 +1,7 @@
 ---
 id: B-28
 title: "Freeze the design in the repository and export one reference PNG per artboard"
-status: open
+status: question
 priority: P2
 size: M
 stage: stage-5-ui
@@ -26,3 +26,34 @@ point at a `references` directory that does not exist yet.
 
 - Paused by [B-32](B-32-adopt-or-build.md) on 2026-11-12 and released the same day, when the owner
   chose to build.
+
+## Iteration 1, 2026-11-12: the fonts differ
+
+The item's first step is the comparison, and it stops here. Read in toon-ui at
+`youndie/toon-ui@e61604e!/toon-core/src/commonMain/kotlin/io/github/youndie/toon/type/ToonFontFamilies.kt`
+and in the design project's *README.md*, "Отступления от брифа и допущения":
+
+| Role | Latin face, both | Cyrillic in toon-ui | Cyrillic in the design |
+|---|---|---|---|
+| Ink & Gouache display | Shrikhand | Rubik Italic 900 | Lobster |
+| Ink & Gouache body | Figtree | Onest 400–800 | Golos Text |
+| Bright Cel display | Titan One | Nunito 1000 | Rubik 800 |
+| Bright Cel body | Fredoka | Nunito 600–1000 | Nunito |
+
+Three of four roles differ. Every artboard with Russian text — the transcript, the speaker names, the
+screen titles — would differ from the app by its typeface, which parity would report as a defect of
+every screen. The designer chose alone because the kit's repository was not open to them, and says
+so: if the code's pairs differ, only the design's `pisar-base.css` changes.
+
+Nothing was frozen or rendered: a snapshot taken now is taken again after the answer.
+
+## The question
+
+Which side moves:
+
+1. **The design takes the kit's pairs** — recommended. toon-ui's code is primary over its design since
+   2026-11-03 (its D13), the pairs are already shipping with their x-height scales, and the designer
+   named `pisar-base.css` as the only file to change. Either the designer changes it in the project,
+   or the frozen copy here changes it and records a departure.
+2. **The kit takes the design's pairs** — a toon-ui change across all its consumers, with its own
+   parity work.

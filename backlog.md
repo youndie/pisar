@@ -76,7 +76,7 @@ measurement that caused it.
 | [B-19](docs/backlog/B-19-voice-profiles.md) `[ ]` | A named voice is recognised in the next meeting | P2 | M | B-06, B-18 |
 | [B-22](docs/backlog/B-22-retention.md) `[ ]` | Audio is deletable per meeting, and old audio expires | P2 | S | B-20 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
-| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[ ]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
+| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[?]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[ ]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
