@@ -75,6 +75,8 @@ If a browser plays a call from a helper process, a tap on the process the user s
 bundle id (macOS 26.0 and later only), or enumerate the process objects and include every one that
 belongs to the browser. *Hypothesis:* at least one of them captures Meet in Chrome and in Safari.
 Checked in [B-03](../backlog/B-03-rq1-capture.md).
+*Amended 2026-11-12 by RQ7 (§1.6):* there is a third way, the one five existing tools use — tap every
+process except one's own — and per-source capture is the harder path, not the default one.
 
 **Consequence 4 — one clock for both channels is plausible.** *Hypothesis:* an aggregate device
 holding the tap and the microphone as a sub-device, with drift compensation on, delivers both
@@ -229,18 +231,134 @@ write time. A custom tokenizer is last, because it is native code loaded into th
 **Not verified here.** Which JDBC driver, and whether its SQLite is built with FTS5:
 [B-11](../backlog/B-11-rq9-storage-and-search.md).
 
-### 1.6 What became of the twelve leads
+### 1.6 Existing tools: what to take, and one that already does all of it
+
+Read for [B-09](../backlog/B-09-rq7-existing-tools.md) on 2026-11-12, each repository at its head
+commit that day. Only AudioCap had an address in the brief; the other six were found by name, and
+Daisy through its site, which links `ca33u/daisy-app`. None was built or run: what is below is what
+the code and its comments say, not observed behaviour.
+
+| Tool | Read at | Licence | Capture | Speakers | MCP |
+|---|---|---|---|---|---|
+| Daisy | `ca33u/daisy-app@f62361b` | Apache-2.0 | Swift. A process tap of every process but its own, mono, private, unmuted, on by default; ScreenCaptureKit as the fallback | Diarization on-device (FluidAudio, pyannote); named voices kept as 256-d embeddings and matched in later meetings | In the app, `127.0.0.1:54321`, Streamable HTTP and SSE, `Host` and `Origin` checked, bearer token |
+| akou | `GeiserX/akou@a426ef5` | GPL-3.0 | Rust helper. A global tap excluding its own processes, or per app with the app's helper processes | Diarization on-device; names per call only — voices across calls is a stated non-goal | stdio, as a client of a loopback HTTP API with its own guards |
+| Transcripted | `r3dbars/transcripted@8a38235` | MIT | Swift. A global tap excluding itself, ScreenCaptureKit beside it; macOS 26 or later | Names suggested in later meetings from voice profiles; call-app tiles read through Accessibility | stdio, through a helper the app installs |
+| Mnemos | `pushkarrmandot/mnemos@fcb23b1` | AGPL-3.0 | Swift helper. A global tap excluding itself | None yet: diarization and voices across meetings are on its roadmap | stdio, a standalone binary |
+| Meetily | `Zackriya-Solutions/meetily@07c4dfd` | MIT | Rust (`cidre`). A global tap | Speaker identification and MCP are in a paid edition, not in this repository | none in the repository |
+| Anarlog | `fastrepl/anarlog@0a97fcd` | MIT | Rust | pyannote crates, local and cloud; not traced further | stdio, from a CLI |
+| AudioCap | `insidegui/AudioCap@6f609e8` | BSD-2-Clause | Swift sample. A tap of one process | — | — |
+
+Where each row was read:
+
+| Tool | Addresses |
+|---|---|
+| Daisy | `ca33u/daisy-app@f62361b!/Daisy/ProcessTapAudioCapture.swift:71-97`, `ca33u/daisy-app@f62361b!/Daisy/ProcessTapAudioCapture.swift:328-375`, `ca33u/daisy-app@f62361b!/Daisy/SpeakerProfileStore.swift:1-40`, `ca33u/daisy-app@f62361b!/Daisy/MCPServer.swift:1-50` |
+| akou | `GeiserX/akou@a426ef5!/native/akou-capture/src/macos/tap.rs:41-51`, `GeiserX/akou@a426ef5!/docs/ux/COMPETITOR-MATRIX.md:322`, `GeiserX/akou@a426ef5!/src/main/mcp/server.ts:1-14` |
+| Transcripted | `r3dbars/transcripted@8a38235!/Sources/TranscriptedCore/Audio/CoreAudioSystemAudioCapture.swift:202`, `r3dbars/transcripted@8a38235!/README.md:48-56`, `r3dbars/transcripted@8a38235!/Sources/Meeting/CallSpeaker/CallSpeakerAXTreeReader.swift:1-30`, `r3dbars/transcripted@8a38235!/Tools/TranscriptedMCP/Sources/TranscriptedMCP/BlockingStdioTransport.swift` |
+| Mnemos | `pushkarrmandot/mnemos@fcb23b1!/swift/mnemos-audio/Sources/mnemos-audio/SystemAudioCapture.swift:195-200`, `pushkarrmandot/mnemos@fcb23b1!/README.md:200-215`, `pushkarrmandot/mnemos@fcb23b1!/README.md:85-90` |
+| Meetily | `Zackriya-Solutions/meetily@07c4dfd!/frontend/src-tauri/src/audio/capture/core_audio.rs:91`, `Zackriya-Solutions/meetily@07c4dfd!/README.md:225-234` |
+| Anarlog | `fastrepl/anarlog@0a97fcd!/apps/cli/src/mcp.rs:501` |
+| AudioCap | `insidegui/AudioCap@6f609e8!/AudioCap/ProcessTap/ProcessTap.swift:92` |
+
+**The flag of RQ7 is raised: Daisy meets every must-have.** The four must-haves of the brief, against
+`ca33u/daisy-app@f62361b`:
+
+| Must-have | Daisy | Where read |
+|---|---|---|
+| No bot | Captures the call from the machine through a process tap | `ca33u/daisy-app@f62361b!/Daisy/ProcessTapAudioCapture.swift:1-40` |
+| Local transcription and diarization, including Russian | WhisperKit or Parakeet v3 on-device ("multilingual incl. RU"); pyannote diarization on-device; the interface is localized in Russian | `ca33u/daisy-app@f62361b!/Daisy/AppSettings.swift:315-330`, `ca33u/daisy-app@f62361b!/README.md:15`, `ca33u/daisy-app@f62361b!/README.md:66` |
+| Names across meetings | A named voice is saved as a profile and named automatically in later meetings above a cosine similarity of 0.65 | `ca33u/daisy-app@f62361b!/Daisy/SpeakerProfileStore.swift:1-40` |
+| MCP over HTTP | Streamable HTTP at `http://127.0.0.1:54321/mcp`, a bearer token, loopback `Host` and `Origin` only; ten tools | `ca33u/daisy-app@f62361b!/README.md:20-52`, `ca33u/daisy-app@f62361b!/Daisy/MCPServer.swift:480-520` |
+
+None of this was run. "Meets" means the code and its README say so; how well — Russian WER, DER, the
+rate at which a voice is recognised — is exactly what RQ3 and RQ4 would measure, and nobody has.
+
+What Daisy is that pisar's decisions are not, so the owner can weigh it: an all-Swift app (D2 rejected
+that); summaries by a local or a cloud model, opt-in (D3); opt-in daily anonymous usage counts, an
+update check, and a crash report sent on request (D5 allows only model downloads); its own SwiftUI
+interface (D6); two MCP tools that edit and three that act — re-summarise, send to Notion, Linear,
+Slack — the acting ones off by default (write tools are a non-goal of the brief). None of these is a
+must-have. Whether they make adopting, forking or building the right answer is the owner's, per the
+kill criteria: [B-32](../backlog/B-32-adopt-or-build.md).
+
+**Consequence 1 — every tool that records meetings taps globally, not per app.** Daisy, akou,
+Transcripted, Mnemos and Meetily all default to a tap of every process except their own. Daisy's
+reason, in its own comment: browser calls have no process of their own to name, and "a per-app tap
+goes deaf the moment the app respawns a helper". This amends §1.1, consequence 3 and risk 1: the
+per-source tap that the design's setup sheet implies is the harder path, and the global tap is the one
+five implementations converged on. The price is that music and notification sounds are recorded too.
+RQ1 still measures both, because the design offers a choice of source.
+
+**Consequence 2 — excluding one's own process takes more than one pid.** akou found that a WebKit app
+plays from a separate GPU helper process (bundle `com.apple.WebKit.GPU`), and that a process playing
+nothing has no audio process object at all. It resolves its own processes, and an app's, through the
+process macOS holds *responsible* for each, and for Zoom names `us.zoom.xos.ZoomAudioHelper`
+(`GeiserX/akou@a426ef5!/native/akou-capture/src/macos/exclude.rs:1-30`). pisar's JVM app and its
+companion are two processes, so a global tap excludes both.
+
+**Consequence 3 — the silent denial now has two independent sources, and a cheap test.** Daisy and
+the dev.to post of lead L3 agree: a denied tap returns `noErr` everywhere and delivers zeros. Daisy
+learns the answer before any call by playing an 18 kHz tone at −50 dBFS on the built-in output and
+tapping its own process: tone heard is granted, zeros are denied
+(`ca33u/daisy-app@f62361b!/Daisy/ProcessTapPermission.swift:1-34`). That gives `Onboarding_TestCapture`
+a check that needs no sound from the user, and RQ1 a positive control. Still a hypothesis for pisar
+until RQ1 runs it.
+
+**Consequence 4 — ScreenCaptureKit is a weaker fallback than the brief assumes.** Daisy moved to taps
+because with a Bluetooth output ScreenCaptureKit reports itself capturing while zero buffers arrive;
+it also asks for the larger screen-and-audio permission. RQ1 measures the fallback with a Bluetooth
+headset, or its green outcome says nothing about the most common headset.
+
+**Consequence 5 — 14.2 against 14.4.** The header says 14.2 (§1.1). AudioCap's README and Daisy's code
+both require 14.4, and neither says why. The owner's default of 14.4 is the floor practice uses; the
+reason is not known.
+
+**Consequence 6 — two traps, recorded before anyone falls in.** Setting `isExclusive` after a
+`…GlobalTapButExclude…` initialiser inverts the tap into "only these", which records perfect silence;
+and an aggregate device without the tap-auto-start key holds a tap that never starts, which looks
+exactly like a denied permission (`ca33u/daisy-app@f62361b!/Daisy/ProcessTapAudioCapture.swift:376-449`).
+
+**Consequence 7 — the loudspeaker case has a text-level suppression that works for somebody.** Daisy
+drops a microphone segment whose text matches a call segment within ±2 s
+(`ca33u/daisy-app@f62361b!/Daisy/AcousticEchoDedup.swift:1-25`). A candidate for risk 4 and RQ4 that
+needs no signal processing.
+
+**Consequence 8 — a newer MCP revision exists than the Kotlin SDK names.** akou's server comment
+describes clients of a "2026-07-28" revision that open with a "server/discover" request, beside 2025 clients
+that open with `initialize`. The Kotlin SDK 0.16.0 names revisions up to 2025-11-25 (§1.3). RQ5 asks
+which revision the clients it tests send.
+
+What to take, under the brief's rule (a permissive licence, and a part that separates cleanly):
+
+| Part | Donor | Licence | Verdict |
+|---|---|---|---|
+| A global tap excluding the app's own processes; a private, unmuted, auto-started, drift-compensated aggregate | Daisy | Apache-2.0 | **reference** — an API recipe, written again in the companion; the comments are the value |
+| The permission probe by an inaudible tone | Daisy | Apache-2.0 | **reference**, for RQ1 and onboarding |
+| Resolving an app's helper processes through the responsible process | akou | GPL-3.0 | **reference** only: the idea, not the code |
+| Echo suppression by text match | Daisy | Apache-2.0 | **reference**, for RQ4 |
+| Voice profiles: embedding size, threshold | Daisy | Apache-2.0 | **reference**, for RQ4's enrolment test |
+| The speaking tile read through Accessibility | Transcripted | MIT | **reference** for RQ4's fallback; its author marks the limits "unverified, not yet checked against live calls" |
+| Loopback MCP guards: `Host`, `Origin`, bearer | Daisy, akou | Apache-2.0, GPL-3.0 | **reference**; pisar's are the Kotlin SDK's and a Ktor route (§1.3) |
+| MCP tool lists | Daisy, Transcripted, akou | Apache-2.0, MIT, GPL-3.0 | **reference**, for RQ6: Transcripted's `who_is` and `list_decisions` are the "who decided" question as a tool |
+| Diarization and speaker embedding runtime | FluidAudio, in Daisy and Transcripted | Apache-2.0 | **skip**: Core ML in Swift, and pisar's pipeline is on the JVM (§1.2) |
+| Permission check through private TCC API | AudioCap | BSD-2-Clause | **skip**: private API |
+
+Nothing is taken as code. Every part pisar would want is either a recipe for an Apple API — cheaper to
+write again in the companion than to separate — or lives in a Swift or Rust process that pisar's
+architecture does not have.
+
+### 1.7 What became of the twelve leads
 
 | Lead | Now | Where |
 |---|---|---|
-| L1 process taps capture another process's output | Fact; the version is 14.2 | §1.1 |
+| L1 process taps capture another process's output | Fact. The header says 14.2; the two tools that state a floor require 14.4 | §1.1, §1.6 |
 | L2 a tap is read through an aggregate device | Fact | §1.1 |
-| L3 denied permission is silent; usage description; grant goes to the launcher | The usage-description key is a fact. Silence and attribution are hypotheses | §1.1; [B-03](../backlog/B-03-rq1-capture.md), [B-04](../backlog/B-04-rq2-packaging-and-permissions.md) |
+| L3 denied permission is silent; usage description; grant goes to the launcher | The usage-description key is a fact. Silence is stated by a second, independent source (Daisy) but not observed here; attribution is a hypothesis | §1.1, §1.6; [B-03](../backlog/B-03-rq1-capture.md), [B-04](../backlog/B-04-rq2-packaging-and-permissions.md) |
 | L4 sherpa-onnx has Java and Kotlin APIs and covers the pipeline | Fact, with a correction: only the Java API is published | §1.2 |
 | L5 Parakeet TDT 0.6B v3: 600M parameters, 25 languages, Russian | Fact | §1.2 |
 | L6 GigaAM v3's card: 8.4 % against 25.1 % | Fact about the card. The Habr measurement was not re-read; RQ3 measures | §1.2; [B-05](../backlog/B-05-rq3-transcription-quality.md) |
 | L7 the MCP Kotlin SDK is multiplatform with Ktor transports | Fact | §1.3 |
-| L8 what akou, Daisy, Mnemos, Meetily and Transcripted do | Hypothesis; no repository was read | [B-09](../backlog/B-09-rq7-existing-tools.md) |
+| L8 what akou, Daisy, Mnemos, Meetily and Transcripted do | Read at a commit, and each claim holds: akou records separate channels; Daisy is Apache-2.0 and serves MCP on 127.0.0.1; Mnemos ships a standalone MCP binary; Meetily is MIT; Transcripted names speakers from profiles | §1.6 |
 | L9 appframe: Material 3, Java 21, Compose 1.12, the 8 dp strip | Fact | §1.4 |
 | L10 toon-ui: 27 components, three themes, no hover, no release | Fact | §1.4 |
 | L11 FTS5 does not stem Russian | Fact | §1.5 |
@@ -301,6 +419,10 @@ Rejected: cross-platform capture in the first version.
 Why: the stack and the UI differ from all of them. Rejected: forking one. RQ7 may reopen this: a
 tool that meets every must-have pauses the work before any code.
 
+**Reopened 2026-11-12 by RQ7:** Daisy meets every must-have (§1.6). The work is paused before any
+code until the owner decides between adopting, forking and building
+([B-32](../backlog/B-32-adopt-or-build.md)).
+
 ### D9. Speaker names come from three sources
 
 The microphone channel is the owner; enrolled voice profiles; manual naming. Why: diarization alone
@@ -336,7 +458,8 @@ is committed under `docs/research/<rq>/` with its method and raw logs.
 browser process records silence while everything looks granted. Mitigation: the companion resolves
 a chosen source to every process object of that application, by bundle id where the system allows
 it; the setup sheet keeps "all system sound" as an explicit choice; and silence is detected rather
-than assumed away (risk 2). Open: which of the two resolutions works, per browser — RQ1.
+than assumed away (risk 2). Open: which of the two resolutions works, per browser — RQ1. *Amended by RQ7:* five existing tools
+avoid the question by tapping every process but their own (§1.6, consequence 1).
 
 **Risk 2. A denied capture permission is silence, not an error.** The app would store an empty
 meeting and report success. Mitigation: the companion watches the level of the call channel and
@@ -408,8 +531,9 @@ The first three steps, because everything else waits on them:
 
 1. [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md) — the owner confirms the thresholds
    and the defaults. No measurement starts before it.
-2. [B-09](../backlog/B-09-rq7-existing-tools.md) — read the existing tools. It needs no stand and no
-   threshold, and it is the one result that can pause the project before any code.
+2. [B-09](../backlog/B-09-rq7-existing-tools.md) — read the existing tools. *Done 2026-11-12, and it
+   paused the project* (§1.6): [B-32](../backlog/B-32-adopt-or-build.md), the owner's choice between
+   adopting and building, now blocks every item that writes code.
 3. [B-03](../backlog/B-03-rq1-capture.md) — capture. Without it there is no product, and RQ2, RQ3
    and RQ4 all record through its path.
 

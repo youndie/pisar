@@ -5,7 +5,7 @@ status: open
 priority: P1
 size: M
 stage: stage-0-risks
-blocked_by: [B-01]
+blocked_by: [B-01, B-32]
 ---
 
 # B-07 — RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1

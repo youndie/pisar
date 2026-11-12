@@ -1,7 +1,7 @@
 ---
 id: B-09
 title: "RQ7: what to take from existing tools, and whether one already does all of it"
-status: open
+status: done
 priority: P0
 size: M
 stage: stage-0-risks
@@ -29,3 +29,21 @@ What the preliminary chat said about them came from directory listings, not from
 - AC: research gains §1.7 with the table, every row citing `owner/repo` at the commit that was read.
 - AC: D8 stands, or is reopened with the tool that reopened it named.
 - Anchors: `docs/research/research-architecture.md`.
+
+## Findings, 2026-11-12
+
+All seven repositories were read at their head commits; Daisy was found through its site, the others
+by name. The table, the donor verdicts and eight consequences are in
+[research §1.6](../research/research-architecture.md#16-existing-tools-what-to-take-and-one-that-already-does-all-of-it).
+
+- **The flag is raised.** Daisy (`ca33u/daisy-app@f62361b`, Apache-2.0) meets every must-have. The
+  pause and the owner's decision are [B-32](B-32-adopt-or-build.md), which now blocks B-02, B-03, B-07
+  and B-10.
+- **D8 is reopened**, in the research document, pending B-32.
+- **Nothing is taken as code.** Ten parts are references or skips; none is a clean, permissively
+  licensed unit pisar's architecture can use as it is.
+- **What it changes for RQ1** whatever B-32 decides: five tools tap every process but their own
+  rather than one app; a denied permission is zeros by a second source; an inaudible-tone probe is a
+  positive control; ScreenCaptureKit is said to deliver nothing over Bluetooth output; practice uses a
+  14.4 floor.
+- Not done: running any of the tools. "Meets" is what their code and READMEs say.

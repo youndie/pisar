@@ -5,6 +5,7 @@ status: open
 priority: infra
 size: M
 stage: stage-0-risks
+blocked_by: [B-32]
 ---
 
 # B-02 — Repository skeleton: five modules that build, and a gate that runs them

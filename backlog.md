@@ -55,14 +55,14 @@ measurement that caused it.
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-01](docs/backlog/B-01-confirm-thresholds-and-defaults.md) `[?]` | The owner confirms the thresholds of RQ1–RQ9 and the open defaults | P0 | XS | - |
-| [B-03](docs/backlog/B-03-rq1-capture.md) `[ ]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01 |
+| [B-03](docs/backlog/B-03-rq1-capture.md) `[ ]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01, B-32 |
 | [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[ ]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[ ]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[ ]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
-| [B-09](docs/backlog/B-09-rq7-existing-tools.md) `[ ]` | RQ7: what to take from existing tools, and whether one already does all of it | P0 | M | - |
-| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
+| [B-32](docs/backlog/B-32-adopt-or-build.md) `[?]` | The owner decides: adopt Daisy, fork it, or build pisar | P0 | XS | B-09 |
+| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01, B-32 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[ ]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
-| [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[ ]` | RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll | P1 | M | B-01 |
+| [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[ ]` | RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll | P1 | M | B-01, B-32 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[ ]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-12](docs/backlog/B-12-companion-protocol.md) `[ ]` | The companion protocol: audio framing, control messages, events, a version handshake | P1 | M | B-03 |
 | [B-13](docs/backlog/B-13-companion-capture.md) `[ ]` | The companion captures the chosen source and the microphone as two channels | P1 | L | B-03, B-04, B-12 |
@@ -83,10 +83,14 @@ measurement that caused it.
 | [B-29](docs/backlog/B-29-desktop-components-home.md) `[?]` | Decide where the nine desktop components and the hover rule are built | P2 | XS | - |
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
-| [B-02](docs/backlog/B-02-repository-skeleton.md) `[ ]` | Repository skeleton: five modules that build, and a gate that runs them | infra | M | - |
+| [B-02](docs/backlog/B-02-repository-skeleton.md) `[ ]` | Repository skeleton: five modules that build, and a gate that runs them | infra | M | B-32 |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (0)
+## Closed (1)
+
+**One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
+
+- [B-09](docs/backlog/B-09-rq7-existing-tools.md) `[x]` - RQ7: what to take from existing tools, and whether one already does all of it
 
 <!-- END INDEX -->
 
@@ -105,6 +109,12 @@ reason. A result between green and red is amber, and the owner decides; it is no
 blocked by that question's item. They are split and rewritten when their stage opens. Stage 5 in
 particular gets one item per screen from the design's coverage table then, and one per desktop
 component once [B-29](docs/backlog/B-29-desktop-components-home.md) says whose they are.
+
+**RQ7 paused the project, 2026-11-12.** [B-09](docs/backlog/B-09-rq7-existing-tools.md) found that
+Daisy meets every must-have, which is the brief's pause trigger.
+[B-32](docs/backlog/B-32-adopt-or-build.md) is the owner's decision and blocks every item that writes
+code — B-02, B-03, B-07, B-10 directly, the rest through them. Work that writes no code (B-01, B-28,
+B-29) is not paused.
 
 **Blocking is a fact, not a plan.** RQ2, RQ3 and RQ4 are blocked by RQ1 because they record through
 its capture path. RQ7 is blocked by nothing, and it is the cheapest result that can stop the

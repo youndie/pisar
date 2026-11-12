@@ -5,7 +5,7 @@ status: open
 priority: P0
 size: L
 stage: stage-0-risks
-blocked_by: [B-01]
+blocked_by: [B-01, B-32]
 ---
 
 # B-03 — RQ1: a Swift companion captures a call through a process tap, microphone on its own channel
