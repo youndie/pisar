@@ -209,6 +209,11 @@ browsers always do. A second route-scoped plugin on the transport's node does it
 `Origin` cases into 403 without touching the clients. It belongs in kore-mcp rather than in every
 consumer of it; until it is there, pisar's `mcp` module carries it.
 
+**RQ5 is green, 2026-11-13** ([B-07](../backlog/B-07-rq5-mcp-in-process.md)): Claude Code 2.1.322 and
+the MCP Inspector 2.13.0 both called the tools over streamable HTTP at 2025-11-25; the three refusals
+hold with pisar's `Origin` guard (consequence 4). A client that receives 401 starts OAuth discovery, as
+the Inspector showed; the settings screen has to say a token is what the server wants.
+
 **Consequence 5 — the next protocol revision is already being asked for.** Today the fallback makes
 it harmless. A client that speaks only 2026-07-28 will not connect until the SDK knows that revision,
 so the SDK's version is watched, not pinned and forgotten.

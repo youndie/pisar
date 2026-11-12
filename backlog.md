@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (27)
+## Open (26)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -58,7 +58,6 @@ measurement that caused it.
 | [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[?]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[?]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
-| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-12](docs/backlog/B-12-companion-protocol.md) `[ ]` | The companion protocol: audio framing, control messages, events, a version handshake | P1 | M | - |
@@ -82,12 +81,13 @@ measurement that caused it.
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (7)
+## Closed (8)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
 - [B-01](docs/backlog/B-01-confirm-thresholds-and-defaults.md) `[x]` - The owner confirms the thresholds of RQ1–RQ9 and the open defaults
 - [B-02](docs/backlog/B-02-repository-skeleton.md) `[x]` - Repository skeleton: five modules that build, and a gate that runs them
+- [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[x]` - RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1
 - [B-09](docs/backlog/B-09-rq7-existing-tools.md) `[x]` - RQ7: what to take from existing tools, and whether one already does all of it
 - [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[x]` - RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
 - [B-32](docs/backlog/B-32-adopt-or-build.md) `[x]` - The owner decides: adopt Daisy, fork it, or build pisar

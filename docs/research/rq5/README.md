@@ -36,14 +36,28 @@ positive control.
 | `Origin: http://evil.example`, `http://localhost:3000`, `null`, with the token | **200 without pisar's guard**, 403 with it | `probe-without-origin-guard.txt`, `probe-with-origin-guard.txt` |
 | a connection to this Mac's LAN address | refused before HTTP: the socket listens on `127.0.0.1` only | both probes |
 | Claude Code 2.1.317 | opens with `server/discover` and `MCP-Protocol-Version: 2026-07-28`, is refused 400, falls back to `initialize` 2025-11-25, then `tools/list`; sends no `Origin` | `claude-code-2.1.317-requests.txt`, `server-warnings.txt` |
-| Claude Code calling a tool | **not observed**: the nested `claude -p` could not authenticate to the model ("OAuth session expired") | — |
-| a second, independent client | **not run** | — |
+| Claude Code calling a tool | **not observed on 2026-11-12**: the nested `claude -p` could not authenticate to the model ("OAuth session expired"); see below for 2026-11-13 | — |
+| a second, independent client | **not run on 2026-11-12**; see below | — |
 
-## What is left for the owner
+## Results, 2026-11-13: the two clients
 
-1. **A tool call from Claude Code.** In a session that is signed in, with the server running:
-   `claude mcp add --transport http pisar-rq5 http://127.0.0.1:54329/mcp --header "Authorization: Bearer $(cat <dir>/token)"`,
-   ask for "who said the release moves to Friday", and save the server's `requests.jsonl` lines for
-   that session under `runs/`. `claude mcp remove pisar-rq5` afterwards.
-2. **A second client** that is not Claude Code and not the Kotlin SDK: VS Code's MCP support, the MCP
-   Inspector, or Codex. Its requests are logged the same way.
+Same server, same guard, after the owner signed in to the CLI again. Logs in `runs/2026-11-13/`.
+
+| Client | What it did | Log |
+|---|---|---|
+| Claude Code 2.1.322 (`claude -p` with a one-off `--mcp-config`) | `server/discover` under 2026-07-28, refused; `initialize` at 2025-11-25; `tools/list`; two `tools/call`; answered "Anna — m-0001" to "who says the release moves to Friday", which only the tools could tell it | `claude-code-2.1.322-requests.txt`, `claude-code-answer.txt` |
+| MCP Inspector 2.13.0 CLI (`npx`, the newest release older than two weeks) | `initialize` at 2025-11-25, `tools/list`, `tools/call get_transcript` with the segments returned | `mcp-inspector-2.13.0-requests.txt` |
+| MCP Inspector with a wrong token | refused 401; the Inspector reads a 401 as a request to start OAuth and stops, saying it needs a terminal | the last line of the same log |
+
+Neither client sent an `Origin` header.
+
+## Verdict: green
+
+Both clients called the tools; the server refused a non-loopback peer, a wrong `Origin` and a wrong
+token. **With one condition**: the `Origin` refusal is pisar's own guard on the transport's route, not
+kore-mcp's, which lets a foreign `Origin` through (`runs/2026-11-12/probe-without-origin-guard.txt`).
+The shipped server carries that guard (B-24) until kore-mcp does.
+
+One thing for the settings screen: a client that gets a 401 reads it as "start OAuth", as the
+Inspector did. A user who pasted the wrong token sees an OAuth message, not "wrong token";
+`Settings_McpOn` says which header the token goes in.

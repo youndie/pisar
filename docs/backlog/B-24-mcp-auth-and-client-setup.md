@@ -17,6 +17,8 @@ Seed. Loopback bind, `Host` and `Origin` validation, a bearer token checked on t
 
 - The mount is kore-mcp, and a request carrying any `Origin` is refused on the same route node:
   kore-mcp 0.1.17 alone lets a foreign `Origin` through (research §1.3, consequence 4).
+- A client that gets 401 starts OAuth discovery (RQ5: the Inspector did); `Settings_McpOn` says the
+  token is a bearer header, so a wrong token is not read as a broken OAuth setup.
 - AC: the three refusals of RQ5 hold against the shipped server.
 - Anchors: `mcp/`, `app/`.
 

@@ -1,7 +1,7 @@
 ---
 id: B-07
 title: "RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1"
-status: open
+status: done
 priority: P1
 size: M
 stage: stage-0-risks
@@ -60,3 +60,11 @@ gets it) or stays in pisar: research §1.3, consequence 4, recommends kore-mcp.
   download).
 - **The Claude Code call:** the owner signs in to the CLI again, after which the loop makes the call
   itself with a one-off `--mcp-config`.
+
+## Result, 2026-11-13: green
+
+- Claude Code 2.1.322 called both tools and answered "Anna — m-0001" from them; the MCP Inspector
+  2.13.0 listed and called them. Logs in `docs/research/rq5/runs/2026-11-13/`.
+- The refusals hold: a non-loopback peer, a wrong token, a foreign `Origin` — the last through pisar's
+  own guard, because kore-mcp 0.1.17 does not check `Origin` (B-24 carries the guard).
+- Found: a client reads 401 as a request for OAuth; the settings screen says a bearer token is wanted.
