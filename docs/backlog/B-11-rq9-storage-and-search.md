@@ -1,7 +1,7 @@
 ---
 id: B-11
 title: "RQ9: SQLite FTS5 from the JVM finds inflected Russian"
-status: open
+status: question
 priority: P1
 size: M
 stage: stage-0-risks
@@ -31,3 +31,9 @@ a search for "перенос релиза" that has to find "переносим 
   setup.
 - AC: research §1.5 is amended with the driver, the setup that won and its score, or the refutation.
 - Anchors: `store/`, `docs/research/rq9/`.
+
+## Answer, 2026-11-12
+
+**Build to the end (research D17):** B-20 and B-21 are built now with the cheapest setup this item
+lists that handles Russian inflection, a stemmed column beside the raw text; the owner's twenty
+queries measure it in use. Until then this item is `question`.

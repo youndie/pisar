@@ -6,7 +6,6 @@ priority: P1
 size: M
 stage: stage-1-capture
 epic: feature-capture-call
-blocked_by: [B-03]
 ---
 
 # B-12 — The companion protocol: audio framing, control messages, events, a version handshake
@@ -28,3 +27,5 @@ is the capture interface of D7: another OS is another companion speaking it.
 - AC: the endpoint document lists every message with its direction, and a test on each side reads
   the other side's recorded frames.
 - Anchors: `companion-macos/`, `app/`, `docs/api/endpoint-companion-protocol.md`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.

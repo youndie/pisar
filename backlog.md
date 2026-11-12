@@ -18,8 +18,8 @@ is anything built to last.
 
 ## Stages
 
-A stage is a field on the item, not a directory. Stage 0 closes before stage 1 opens, the
-repository skeleton excepted.
+A stage is a field on the item, not a directory. The brief had stage 0 close before stage 1 opened;
+since research D17 the stages are built in order without waiting for the research verdicts.
 
 | Stage id | Contents | Exit |
 |---|---|---|
@@ -50,34 +50,35 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (27)
+## Open (28)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-03](docs/backlog/B-03-rq1-capture.md) `[?]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01 |
-| [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[ ]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
-| [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[ ]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
-| [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[ ]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
-| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[?]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
-| [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[ ]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
-| [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[ ]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
-| [B-12](docs/backlog/B-12-companion-protocol.md) `[ ]` | The companion protocol: audio framing, control messages, events, a version handshake | P1 | M | B-03 |
-| [B-13](docs/backlog/B-13-companion-capture.md) `[ ]` | The companion captures the chosen source and the microphone as two channels | P1 | L | B-03, B-04, B-12 |
+| [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[?]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
+| [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[?]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
+| [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
+| [B-34](docs/backlog/B-34-pre-run-on-public-corpora.md) `[ ]` | Pre-run RQ3 and RQ4 on public corpora: an early warning, not a verdict | P0 | M | - |
+| [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
+| [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
+| [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
+| [B-12](docs/backlog/B-12-companion-protocol.md) `[ ]` | The companion protocol: audio framing, control messages, events, a version handshake | P1 | M | - |
+| [B-13](docs/backlog/B-13-companion-capture.md) `[ ]` | The companion captures the chosen source and the microphone as two channels | P1 | L | B-12 |
 | [B-14](docs/backlog/B-14-app-records-a-call-to-a-file.md) `[ ]` | The app launches the companion and records a call to a file | P1 | M | B-13 |
 | [B-15](docs/backlog/B-15-silence-is-reported-not-recorded.md) `[ ]` | Capture reports silence instead of recording nothing | P1 | S | B-14 |
 | [B-16](docs/backlog/B-16-start-and-stop-from-the-app.md) `[ ]` | Start and stop a recording from the window and from the menu bar | P1 | M | B-14 |
-| [B-17](docs/backlog/B-17-transcription-pipeline.md) `[ ]` | A recorded call becomes a transcript | P1 | L | B-05, B-14 |
-| [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[ ]` | The transcript's segments carry a speaker | P1 | L | B-06, B-17 |
-| [B-20](docs/backlog/B-20-schema-and-store.md) `[ ]` | The store: meetings, segments, speakers, voice profiles, audio files | P1 | M | B-11 |
-| [B-21](docs/backlog/B-21-full-text-search.md) `[ ]` | A phrase from last week's call is found, inflected or not | P1 | M | B-11, B-20 |
-| [B-23](docs/backlog/B-23-mcp-read-tools.md) `[ ]` | The MCP tools: list, get, transcript, search, speakers — read-only | P1 | M | B-07, B-21 |
-| [B-24](docs/backlog/B-24-mcp-auth-and-client-setup.md) `[ ]` | MCP auth, and a config snippet the user pastes into a client | P1 | S | B-07, B-23 |
+| [B-17](docs/backlog/B-17-transcription-pipeline.md) `[ ]` | A recorded call becomes a transcript | P1 | L | - |
+| [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[ ]` | The transcript's segments carry a speaker | P1 | L | B-17 |
+| [B-20](docs/backlog/B-20-schema-and-store.md) `[ ]` | The store: meetings, segments, speakers, voice profiles, audio files | P1 | M | - |
+| [B-21](docs/backlog/B-21-full-text-search.md) `[ ]` | A phrase from last week's call is found, inflected or not | P1 | M | B-20 |
+| [B-23](docs/backlog/B-23-mcp-read-tools.md) `[ ]` | The MCP tools: list, get, transcript, search, speakers — read-only | P1 | M | B-21 |
+| [B-24](docs/backlog/B-24-mcp-auth-and-client-setup.md) `[ ]` | MCP auth, and a config snippet the user pastes into a client | P1 | S | B-23 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-19](docs/backlog/B-19-voice-profiles.md) `[ ]` | A named voice is recognised in the next meeting | P2 | M | B-06, B-18 |
+| [B-19](docs/backlog/B-19-voice-profiles.md) `[ ]` | A named voice is recognised in the next meeting | P2 | M | B-18 |
 | [B-22](docs/backlog/B-22-retention.md) `[ ]` | Audio is deletable per meeting, and old audio expires | P2 | S | B-20 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
 | [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[ ]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
-| [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
+| [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
@@ -121,6 +122,13 @@ brief's pause trigger. The owner chose to build, with Daisy as a reference arm i
 
 **The nine desktop components are toon-ui's.** [B-33](docs/backlog/B-33-toon-ui-desktop-components.md)
 tracks them from here; the window shell waits on it.
+
+**Build to the end, measure in use (research D17, 2026-11-12).** The owner chose to develop every
+stage now and to answer the research questions on the built app. Implementation items no longer wait
+on research items; RQ1–RQ4, RQ6 and RQ9 wait on the owner's calls, recordings and questions as
+`question`. The kill criteria still hold when those measurements arrive. The layer documents of a
+feature come with its first implementation item, from the draft branch `docs/feature-capture-call`
+where they exist.
 
 **Blocking is a fact, not a plan.** RQ2, RQ3 and RQ4 are blocked by RQ1 because they record through
 its capture path. RQ7 is blocked by nothing, and it is the cheapest result that can stop the

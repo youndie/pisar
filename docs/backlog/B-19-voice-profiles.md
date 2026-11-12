@@ -6,7 +6,7 @@ priority: P2
 size: M
 stage: stage-2-pipeline
 epic: feature-speakers
-blocked_by: [B-06, B-18]
+blocked_by: [B-18]
 ---
 
 # B-19 — A named voice is recognised in the next meeting
@@ -20,3 +20,5 @@ user can undo it per person (`Meeting_AutoNamed`).
 
 - AC: a voice named in one meeting is named automatically in the next, at RQ4's rate.
 - Anchors: `pipeline/`, `store/`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.

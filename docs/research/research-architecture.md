@@ -527,7 +527,9 @@ without code can keep its layer documents on `main`; the brief chose the pull re
 Every research question has its green and red outcome in the brief. The owner confirmed them on
 2026-11-12 in [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md), with one addition: RQ1 is
 also run with a Bluetooth headset, because Daisy reports that ScreenCaptureKit delivers nothing over
-a Bluetooth output (§1.6, consequence 4). From that date they do not move, and a result between green and red is amber and the owner's to decide. Each measurement
+a Bluetooth output (§1.6, consequence 4). One reading was added the same day: RQ1's "reports
+silence within 10 s" is met by the design's `captureSilent`, which fires after 10 s of a flat level,
+when the report comes within one IO cycle of the 10 s (B-03). From that date they do not move, and a result between green and red is amber and the owner's to decide. Each measurement
 is committed under `docs/research/<rq>/` with its method and raw logs.
 
 
@@ -571,6 +573,28 @@ Rubik 800 and Nunito without the kit's repository; toon-ui ships Rubik Italic 90
 with x-height scales (§1.4, consequence 4). The owner's answer: the design moves. The frozen copy of
 the design swaps `pisar-base.css`'s faces for the kit's before any reference is rendered, and says so.
 Rejected: moving the kit, which would change every consumer of toon-ui.
+
+
+### D17. Build to the end; the research questions are answered in use *(deviation from the brief)*
+
+Brief: stage 0 closes before stage 1 opens; every research question is green, red or amber in writing
+before product code. The owner's answer on 2026-11-12: develop the product to the end now, and verify
+"in battle" — the questions are measured on the built app in real use, not on spikes first.
+
+What changes:
+
+- Implementation items are no longer blocked by research items. Where a research question would have
+  chosen (a model, a tokenizer, a tap shape), the item takes the best-supported option from §1 and
+  says which, so the measurement can overturn it later in one place.
+- RQ1–RQ4, RQ6 and RQ9 stay open with their frozen thresholds (D12). They are measured when the
+  owner's calls, recordings and questions exist, on the app itself; their items are `question` until
+  then. RQ5's remaining client checks and a pre-run of RQ3 and RQ4 on public corpora (B-34) are the
+  loop's work.
+- The kill criteria still hold. A red measurement in use stops or re-scopes the project as the brief
+  says; what changes is how much is built before it can.
+
+The price: if RQ1 ends on ScreenCaptureKit, or RQ3 or RQ4 is red, code is rewritten or thrown away.
+The owner took that price for time.
 
 ---
 

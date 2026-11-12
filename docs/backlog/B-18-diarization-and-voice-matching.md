@@ -6,7 +6,7 @@ priority: P1
 size: L
 stage: stage-2-pipeline
 epic: feature-speakers
-blocked_by: [B-06, B-17]
+blocked_by: [B-17]
 ---
 
 # B-18 — The transcript's segments carry a speaker
@@ -22,3 +22,5 @@ channel.
 
 - AC: stage 2's exit — a recorded call becomes a transcript with speakers.
 - Anchors: `pipeline/`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.

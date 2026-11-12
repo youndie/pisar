@@ -83,3 +83,12 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
    event fires after a shorter flat stretch (the harness takes `--silence-after`, e.g. 8 s), or the
    threshold is read as "10 s plus one IO cycle". The thresholds are frozen (research D12), so this is
    the owner's call, not the harness's default.
+
+## Answers, 2026-11-12
+
+- **The silence boundary:** read as 10 s plus one IO cycle. The event keeps the design's 10 s flat
+  window; `score.py` allows the duration of one buffer of the silent stream past 10 s.
+- **Build to the end (research D17):** the companion and the recorder are built now (B-12–B-16) on the
+  global tap with the per-app tap by bundle id beside it; this item's calls are made on the built app,
+  in use, and amend research where they disagree with it. The item stays `question` until the owner's
+  calls exist.

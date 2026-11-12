@@ -17,8 +17,8 @@ What each figure means, so nobody reads more into it than it holds:
              Streams of one aggregate device share one sample counter, so between them the
              figure is zero by construction and says nothing; the run says which case it is.
 * silence  — seconds from the start of recording to the companion's `silent` event. Green: at most
-             10 s. With `--silence-after 10` the event cannot come before 10 s, so the boundary is
-             a question for the owner, recorded in B-03.
+             10 s plus one IO cycle of the silent stream — the owner's reading of 2026-11-12 (B-03):
+             the event fires after 10 s of a flat level, in the cycle that completes them.
 * peak     — the loudest sample of each stream. A call stream that stays under the flat floor
              while the probe said "granted" is RQ1's red outcome: silence with permission granted.
 """
@@ -78,6 +78,7 @@ def stream_figures(samples, rate):
         "gaps_over_threshold": [g for g in gaps if g["ms"] > GAP_MS],
         "drift_ms": (by_samples - by_host) * 1000.0,
         "peak": max(p for *_, p in samples),
+        "frames_max": max(f for _, _, f, _ in samples),
     }
 
 
@@ -102,6 +103,11 @@ def score(run):
     started = next((e["host_ns"] for e in events if e.get("type") == "record_started"), None)
     silent = [e for e in events if e.get("type") == "silent"]
     silence_s = (silent[0]["host_ns"] - started) / 1e9 if silent and started else None
+    # One IO cycle of the stream that went silent: the longest buffer it delivered.
+    flat = silent[0].get("stream") if silent else None
+    cycle_s = max((s["frames_max"] / s["rate"] for n, s in good.items() if n == flat), default=None)
+    if cycle_s is None:
+        cycle_s = max((s["frames_max"] / s["rate"] for s in good.values()), default=0.0)
     probe = next((e.get("result") for e in events if e.get("type") == "probe"), None)
 
     verdict = {
@@ -109,7 +115,7 @@ def score(run):
         "drift": ("not measured: one clock" if channel_drift is None
                   else "green" if channel_drift < DRIFT_MS else "red"),
         "silence": ("no silent event" if silence_s is None
-                    else "green" if silence_s <= SILENCE_S else "red"),
+                    else "green" if silence_s <= SILENCE_S + cycle_s else "red"),
         "flat_streams": sorted(n for n, s in good.items() if s["peak"] < FLAT_PEAK),
     }
     return {
@@ -167,6 +173,8 @@ def self_test():
         ("mic clock 0.1 % fast", {"mic_clock_error": 0.001}, {"drift": "green"}),
         ("silent at 9.6 s", {"silent_at": 9.6}, {"silence": "green"}),
         ("silent at 10.4 s", {"silent_at": 10.4}, {"silence": "red"}),
+        ("silent 5 ms past 10 s, inside one 10.7 ms cycle", {"silent_at": 10.005}, {"silence": "green"}),
+        ("silent 20 ms past 10 s, past one cycle", {"silent_at": 10.02}, {"silence": "red"}),
         ("one clock", {"mic_clock_error": None}, {"drift": "not measured: one clock"}),
     ]
     failures = 0

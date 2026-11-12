@@ -1,7 +1,7 @@
 ---
 id: B-07
 title: "RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1"
-status: question
+status: open
 priority: P1
 size: M
 stage: stage-0-risks
@@ -53,3 +53,10 @@ Green needs two things this environment cannot do, both small and both the owner
 
 Separately, whether the Origin refusal goes into kore-mcp (the owner's library, so every consumer
 gets it) or stays in pisar: research §1.3, consequence 4, recommends kore-mcp.
+
+## Answers, 2026-11-12
+
+- **The second client is the MCP Inspector**, run by the loop through `npx` (the owner allowed the
+  download).
+- **The Claude Code call:** the owner signs in to the CLI again, after which the loop makes the call
+  itself with a one-off `--mcp-config`.

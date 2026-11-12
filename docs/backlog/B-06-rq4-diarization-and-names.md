@@ -1,7 +1,7 @@
 ---
 id: B-06
 title: "RQ4: the transcript says who spoke, by name"
-status: open
+status: question
 priority: P0
 size: L
 stage: stage-0-risks
@@ -37,3 +37,9 @@ gives three sources of names; diarization on the call channel is what they are a
 - AC: research is amended: D9 stands, or names the source that carried the result; risk 4 gains its
   measured mitigation or its refutation.
 - Anchors: `pipeline/`, `docs/research/rq4/`.
+
+## Answer, 2026-11-12
+
+**Build to the end (research D17):** B-18 and B-19 are built now on the runtime's diarization and
+speaker embedding; this measurement needs the owner's meetings and is made in use. A pre-run on a
+public meeting corpus is B-34.

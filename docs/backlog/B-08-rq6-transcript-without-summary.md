@@ -1,7 +1,7 @@
 ---
 id: B-08
 title: "RQ6: an agent answers \"who decided what\" from the transcript alone"
-status: open
+status: question
 priority: P1
 size: M
 stage: stage-0-risks
@@ -29,3 +29,8 @@ read-only tools, is enough. This tests the decision and the tool design together
 - AC: research is amended: D3 stands or is reopened, and the tool candidates of the brief are
   confirmed or changed.
 - Anchors: `mcp/`, `docs/research/rq6/`.
+
+## Answer, 2026-11-12
+
+**Build to the end (research D17):** the owner's twenty questions are asked of the shipped tools on
+real meetings; this item is `question` until they exist.

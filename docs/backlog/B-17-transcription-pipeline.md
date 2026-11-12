@@ -6,7 +6,6 @@ priority: P1
 size: L
 stage: stage-2-pipeline
 epic: feature-transcribe
-blocked_by: [B-05, B-14]
 ---
 
 # B-17 — A recorded call becomes a transcript
@@ -23,3 +22,5 @@ cut.
 - AC: a recording of B-14 becomes segments with start and end times, within RQ3's speed threshold on
   the same Mac.
 - Anchors: `pipeline/`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.

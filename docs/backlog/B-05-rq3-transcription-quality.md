@@ -1,7 +1,7 @@
 ---
 id: B-05
 title: "RQ3: transcription quality and speed on the owner's recordings"
-status: open
+status: question
 priority: P0
 size: L
 stage: stage-0-risks
@@ -36,3 +36,11 @@ about the converted files or about calls that mix Russian with English terms.
 - AC: research §1.2 is amended with the measured table and the chosen configuration, or with the
   refutation.
 - Anchors: `pipeline/`, `docs/research/rq3/`.
+
+## Answers, 2026-11-12
+
+- **References are drafted by a model and corrected by the owner** — any model, the owner's choice.
+  The drafting model is named beside the result, because a reference corrected from one model's
+  output leans toward that model's WER.
+- **Build to the end (research D17):** B-17 takes the transcription models now on the evidence of §1.2
+  and B-34; this measurement is made on the owner's recordings when they exist.

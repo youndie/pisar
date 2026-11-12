@@ -1,7 +1,7 @@
 ---
 id: B-04
 title: "RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name"
-status: open
+status: question
 priority: P0
 size: M
 stage: stage-0-risks
@@ -31,3 +31,8 @@ is not shippable, and a grant lost on every update is not usable.
 - AC: research is amended: lead L3's attribution claim becomes a fact or a refutation; D2 stands or
   is reopened.
 - Anchors: `app/`, `companion-macos/`, `docs/research/rq2/`.
+
+## Answer, 2026-11-12
+
+**Build to the end (research D17):** packaging is built as B-30; the prompts and the grant across an
+update are observed when the owner installs a signed build. Until then this item is `question`.

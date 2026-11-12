@@ -6,7 +6,6 @@ priority: P1
 size: M
 stage: stage-3-store-search
 epic: feature-library-and-search
-blocked_by: [B-11]
 ---
 
 # B-20 — The store: meetings, segments, speakers, voice profiles, audio files
@@ -20,3 +19,5 @@ Seed. One SQLite file owns everything but the audio, with the driver RQ9 chose.
 
 - AC: a processed meeting survives a restart and reads back segment for segment.
 - Anchors: `store/`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.

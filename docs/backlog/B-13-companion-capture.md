@@ -6,7 +6,7 @@ priority: P1
 size: L
 stage: stage-1-capture
 epic: feature-capture-call
-blocked_by: [B-03, B-04, B-12]
+blocked_by: [B-12]
 ---
 
 # B-13 — The companion captures the chosen source and the microphone as two channels
@@ -28,3 +28,5 @@ bundle layout RQ2 proved.
   drift thresholds, measured by the test harness of RQ1.
 - AC: revoking the permission during a recording produces `silent` within 10 s.
 - Anchors: `companion-macos/`.
+
+Unblocked from its research item on 2026-11-12 by research D17: it is built now on the evidence of research §1, and the measurement overturns it later if it must.
