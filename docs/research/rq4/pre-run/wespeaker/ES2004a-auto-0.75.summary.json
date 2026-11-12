@@ -1,0 +1,1 @@
+{"wav":"ES2004a","audio_s":1049.3546875,"process_ms":341119.095541,"rtf":0.32507511483432533,"speakers_found":24,"segments":169,"threshold":0.75,"speakers_given":-1,"embedding":"wespeaker_en_voxceleb_resnet34_LM.onnx","segmentation":"int8"}

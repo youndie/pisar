@@ -1,0 +1,63 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.k2fsa.sherpa.onnx.LibraryUtils in an unnamed module (file:/Users/youndie/Documents/GitHub/pisar/spikes/pre-run/build/install/pisar-pre-run/lib/sherpa-onnx-jvm-2.0.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/offline-speaker-diarization.cc:Java_com_k2fsa_sherpa_onnx_OfflineSpeakerDiarization_newFromFile:137 config:
+OfflineSpeakerDiarizationConfig(segmentation=OfflineSpeakerSegmentationModelConfig(pyannote=OfflineSpeakerSegmentationPyannoteModelConfig(model="/Users/youndie/.cache/pisar-research/models/sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx", window_shift_ratio=0.1), num_threads=4, debug=True, provider="cpu"), embedding=SpeakerEmbeddingExtractorConfig(model="/Users/youndie/.cache/pisar-research/models/wespeaker_en_voxceleb_resnet34_LM.onnx", num_threads=4, debug=True, provider="cpu"), clustering=FastClusteringConfig(num_clusters=-1, threshold=0.9, compute_confidence=False), min_duration_on=0.3, min_duration_off=0.5)
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-segmentation-pyannote-model.cc:Init:88 url_2=https://huggingface.co/csukuangfj/pyannote-models/tree/main/segmentation-3.0
+version=1
+model_author=pyannote
+num_classes=7
+maintainer=k2-fsa
+model_type=pyannote-segmentation-3.0
+receptive_field_shift=270
+window_size=160000
+license=https://huggingface.co/pyannote/segmentation-3.0/blob/main/LICENSE
+receptive_field_size=991
+onnx.infer=onnxruntime.quant
+sample_rate=16000
+num_speakers=3
+powerset_max_classes=2
+url_1=https://huggingface.co/pyannote/segmentation-3.0
+
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-segmentation-pyannote-model.cc:Init:117 Pyannote window shift: 16000 samples
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/speaker-embedding-extractor-impl.cc:GetModelType:55 normalize_samples=0
+output_dim=256
+language=English
+sample_rate=16000
+comment=no comment
+url=https://wespeaker-1256283475.cos.ap-shanghai.myqcloud.com/models/voxceleb/voxceleb_resnet34_LM.onnx
+framework=wespeaker
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/speaker-embedding-extractor-model.cc:Init:91 normalize_samples=0
+output_dim=256
+language=English
+sample_rate=16000
+comment=no comment
+url=https://wespeaker-1256283475.cos.ap-shanghai.myqcloud.com/models/voxceleb/voxceleb_resnet34_LM.onnx
+framework=wespeaker
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: segmentation 64.336 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: embedding 249.641 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: clustering 0.039 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-diarization-pyannote-impl.h:LogTotal:254 OfflineSpeakerDiarization: total 314.079 s, audio 1049.355 s, RTF 0.299
+      314.75 real      1099.10 user         9.48 sys
+           450396160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               50183  page reclaims
+                 443  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                 349  voluntary context switches
+             1313656  involuntary context switches
+       7595319823319  instructions retired
+       1978480404870  cycles elapsed
+           433947920  peak memory footprint

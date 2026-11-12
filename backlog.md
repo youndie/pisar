@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (28)
+## Open (27)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -58,7 +58,6 @@ measurement that caused it.
 | [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[?]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[?]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
-| [B-34](docs/backlog/B-34-pre-run-on-public-corpora.md) `[ ]` | Pre-run RQ3 and RQ4 on public corpora: an early warning, not a verdict | P0 | M | - |
 | [B-07](docs/backlog/B-07-rq5-mcp-in-process.md) `[ ]` | RQ5: MCP over HTTP from inside the JVM app, on 127.0.0.1 | P1 | M | B-01 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
@@ -83,7 +82,7 @@ measurement that caused it.
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (6)
+## Closed (7)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -92,6 +91,7 @@ measurement that caused it.
 - [B-09](docs/backlog/B-09-rq7-existing-tools.md) `[x]` - RQ7: what to take from existing tools, and whether one already does all of it
 - [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[x]` - RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
 - [B-32](docs/backlog/B-32-adopt-or-build.md) `[x]` - The owner decides: adopt Daisy, fork it, or build pisar
+- [B-34](docs/backlog/B-34-pre-run-on-public-corpora.md) `[x]` - Pre-run RQ3 and RQ4 on public corpora: an early warning, not a verdict
 
 **The screens per the design, with parity against the references**
 

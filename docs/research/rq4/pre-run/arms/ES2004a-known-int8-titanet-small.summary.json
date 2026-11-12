@@ -1,0 +1,1 @@
+{"wav":"ES2004a","audio_s":1049.3546875,"process_ms":170127.476334,"rtf":0.1621258077564932,"speakers_found":4,"segments":152,"threshold":0.5,"speakers_given":4,"embedding":"nemo_en_titanet_small.onnx","segmentation":"int8"}

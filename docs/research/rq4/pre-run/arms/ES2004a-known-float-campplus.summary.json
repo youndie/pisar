@@ -1,0 +1,1 @@
+{"wav":"ES2004a","audio_s":1049.3546875,"process_ms":160173.265,"rtf":0.15263977652932534,"speakers_found":4,"segments":183,"threshold":0.5,"speakers_given":4,"embedding":"3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx","segmentation":"float"}

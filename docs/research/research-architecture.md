@@ -141,6 +141,29 @@ with a size and a checksum per file, and `Onboarding_ModelDownload` and `Setting
 show real progress over minutes. Parakeet's CC BY 4.0 asks for attribution, so the app has a place
 that names its models.
 
+**Pre-run on public corpora, 2026-11-12/13** ([B-34](../backlog/B-34-pre-run-on-public-corpora.md);
+`docs/research/rq3/pre-run/`, `docs/research/rq4/pre-run/`). Not RQ3's or RQ4's verdict — read speech
+and English meetings, not the owner's calls — but the first numbers from this runtime on this Mac:
+
+| Fact | Where verified |
+|---|---|
+| FLEURS Russian: Parakeet 6.9 %, GigaAM 7.0 %, Whisper turbo 4.8 % WER; English: Parakeet 8.8 %, Whisper 5.5 % | `docs/research/rq3/pre-run/README.md` |
+| On the M1, Parakeet transcribes 60 minutes in about 4–5, GigaAM in about 2, Whisper turbo in 38–48 | the same |
+| Part of Whisper's lead is spelling: it writes digits and Latin names as FLEURS does; GigaAM spells every number out | the same |
+| Diarization with the WeSpeaker ResNet34-LM embedding: DER 16–25 % on three AMI meetings with the number of speakers given, 24–32 % with it found by a threshold; with the 3D-Speaker CAM++ embedding, 54 % | `docs/research/rq4/pre-run/README.md` |
+| A clustering threshold tuned on one meeting splits another into 15 speakers and merges a third into 2 | the same |
+| WeSpeaker diarization runs at RTF 0.30–0.43 — 18–26 minutes for an hour | the same |
+
+**Consequence 6 — B-17 starts with Parakeet v3 for both languages**: one model, no language router,
+inside the speed bar with room; GigaAM stays RQ3's Russian alternative, Whisper turbo is out on speed
+unless a faster path is found. Before RQ3 is scored, the owner fixes how the reference writes numbers
+and English terms, or the comparison measures spelling.
+
+**Consequence 7 — B-18 diarizes with WeSpeaker ResNet34-LM, and with the expected participants' count
+as the number of clusters when it is known.** A threshold alone is the worst arm measured. The cost is
+time: diarization, not transcription, is the slow stage, and whether RQ3's 10-minute bar covers the
+whole pipeline is a reading the owner has not made.
+
 **Not verified here.** Whether the runtime is published under a Maven coordinate (a search of
 Maven Central for the name returned nothing, which proves little); what the native jar contains;
 how long any model takes on the owner's Mac. The Mac this document was written on is a

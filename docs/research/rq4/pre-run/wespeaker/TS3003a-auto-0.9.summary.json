@@ -1,0 +1,1 @@
+{"wav":"TS3003a","audio_s":1505.642625,"process_ms":640769.920041,"rtf":0.4255790247974681,"speakers_found":15,"segments":203,"threshold":0.9,"speakers_given":-1,"embedding":"wespeaker_en_voxceleb_resnet34_LM.onnx","segmentation":"int8"}

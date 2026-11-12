@@ -1,0 +1,71 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.k2fsa.sherpa.onnx.LibraryUtils in an unnamed module (file:/Users/youndie/Documents/GitHub/pisar/spikes/pre-run/build/install/pisar-pre-run/lib/sherpa-onnx-jvm-2.0.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/offline-speaker-diarization.cc:Java_com_k2fsa_sherpa_onnx_OfflineSpeakerDiarization_newFromFile:137 config:
+OfflineSpeakerDiarizationConfig(segmentation=OfflineSpeakerSegmentationModelConfig(pyannote=OfflineSpeakerSegmentationPyannoteModelConfig(model="/Users/youndie/.cache/pisar-research/models/sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx", window_shift_ratio=0.1), num_threads=4, debug=True, provider="cpu"), embedding=SpeakerEmbeddingExtractorConfig(model="/Users/youndie/.cache/pisar-research/models/nemo_en_titanet_small.onnx", num_threads=4, debug=True, provider="cpu"), clustering=FastClusteringConfig(num_clusters=4, threshold=0.5, compute_confidence=False), min_duration_on=0.3, min_duration_off=0.5)
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-segmentation-pyannote-model.cc:Init:88 url_2=https://huggingface.co/csukuangfj/pyannote-models/tree/main/segmentation-3.0
+version=1
+model_author=pyannote
+num_classes=7
+maintainer=k2-fsa
+model_type=pyannote-segmentation-3.0
+receptive_field_shift=270
+window_size=160000
+license=https://huggingface.co/pyannote/segmentation-3.0/blob/main/LICENSE
+receptive_field_size=991
+onnx.infer=onnxruntime.quant
+sample_rate=16000
+num_speakers=3
+powerset_max_classes=2
+url_1=https://huggingface.co/pyannote/segmentation-3.0
+
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-segmentation-pyannote-model.cc:Init:117 Pyannote window shift: 16000 samples
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/speaker-embedding-extractor-impl.cc:GetModelType:55 window_stride_ms=10
+feature_normalize_type=per_feature
+feat_dim=80
+output_dim=192
+language=English
+sample_rate=16000
+comment=This model is from NeMo.
+url=https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/titanet_small
+window_size_ms=25
+framework=nemo
+window_type=hann
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/speaker-embedding-extractor-nemo-model.cc:Init:96 window_stride_ms=10
+feature_normalize_type=per_feature
+feat_dim=80
+output_dim=192
+language=English
+sample_rate=16000
+comment=This model is from NeMo.
+url=https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/titanet_small
+window_size_ms=25
+framework=nemo
+window_type=hann
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: segmentation 61.251 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: embedding 108.739 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/timer.cc:Log:53 OfflineSpeakerDiarization: clustering 0.076 s
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-speaker-diarization-pyannote-impl.h:LogTotal:254 OfflineSpeakerDiarization: total 170.116 s, audio 1049.355 s, RTF 0.162
+      170.78 real       620.05 user         2.63 sys
+           608649216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               46619  page reclaims
+                  14  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                 161  voluntary context switches
+              287574  involuntary context switches
+       3069739703144  instructions retired
+        707210628673  cycles elapsed
+           570131824  peak memory footprint
