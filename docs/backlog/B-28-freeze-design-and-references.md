@@ -5,7 +5,6 @@ status: open
 priority: P2
 size: M
 stage: stage-5-ui
-blocked_by: [B-32]
 ---
 
 # B-28 — Freeze the design in the repository and export one reference PNG per artboard
@@ -25,5 +24,5 @@ point at a `references` directory that does not exist yet.
   snapshot changes no file.
 - Anchors: `reference/design/`, `app/`.
 
-- Paused by [B-32](B-32-adopt-or-build.md) since 2026-11-12: the export is a script in this
-  repository, and the references are worth nothing if the owner adopts another tool.
+- Paused by [B-32](B-32-adopt-or-build.md) on 2026-11-12 and released the same day, when the owner
+  chose to build.

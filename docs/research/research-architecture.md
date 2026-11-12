@@ -62,7 +62,8 @@ as served on 2026-11-12.
 **Consequence 1 — the floor is 14.2 by the header.** The brief's lead L1 gave "14.2, another source
 says 14.4". The declaration says 14.2 and nothing that was read says 14.4. The owner's default
 ("whatever RQ1 needs, no lower than 14.4") therefore stands as a choice, not as a requirement of
-the API.
+the API. *Amended 2026-11-12: the owner set the floor at 26.0 (D13), which also brings taps by bundle
+id.*
 
 **Consequence 2 — the source list of `Recording_Setup` has an API.** "Applications that are playing
 sound now" is the list of process objects whose running-output property is true. The companion's
@@ -419,9 +420,12 @@ Rejected: cross-platform capture in the first version.
 Why: the stack and the UI differ from all of them. Rejected: forking one. RQ7 may reopen this: a
 tool that meets every must-have pauses the work before any code.
 
-**Reopened 2026-11-12 by RQ7:** Daisy meets every must-have (§1.6). The work is paused before any
-code until the owner decides between adopting, forking and building
-([B-32](../backlog/B-32-adopt-or-build.md)).
+**Reopened 2026-11-12 by RQ7, and closed the same day by the owner: build.** Daisy meets every
+must-have (§1.6), which paused the work; the owner chose to build pisar as planned
+([B-32](../backlog/B-32-adopt-or-build.md)). The reasons stand where pisar and Daisy differ: Kotlin/JVM
+and toon-ui (D2, D6), no LLM (D3), no network but model downloads (D5), read-only MCP. Daisy becomes a
+reference arm: RQ3 and RQ4 run it on the same recordings, so pisar's numbers are read against a
+shipping tool rather than only against a threshold. Forking stays rejected.
 
 ### D9. Speaker names come from three sources
 
@@ -445,10 +449,44 @@ without code can keep its layer documents on `main`; the brief chose the pull re
 
 ### D12. The thresholds are frozen before the first measurement
 
-Every research question has its green and red outcome in the brief. They are proposals until the
-owner confirms them in [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md); after that they
-do not move, and a result between green and red is amber and the owner's to decide. Each measurement
+Every research question has its green and red outcome in the brief. The owner confirmed them on
+2026-11-12 in [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md), with one addition: RQ1 is
+also run with a Bluetooth headset, because Daisy reports that ScreenCaptureKit delivers nothing over
+a Bluetooth output (§1.6, consequence 4). From that date they do not move, and a result between green and red is amber and the owner's to decide. Each measurement
 is committed under `docs/research/<rq>/` with its method and raw logs.
+
+
+### D13. macOS 26.0 is the floor *(deviation from the brief's default)*
+
+Brief: "whatever RQ1 needs, no lower than 14.4". The owner's answer: 26.0.
+
+What it buys, from the header (§1.1): a tap can name processes by bundle id, and can restore a tapped
+process by bundle id when it exits and starts again. That is the answer to the case Daisy's comment
+gives against per-app taps — an app that "respawns a helper" — so per-source capture, which the setup
+sheet offers, becomes a measured option rather than the harder path (§1.6, consequence 1). It also
+gives ScreenCaptureKit's microphone capture (15.0) to the fallback.
+
+The price: users on macOS 14 and 15 are out, and the Macs that cannot run 26 with them. Transcripted
+made the same choice.
+
+### D14. The nine desktop components and the hover rule are built in toon-ui
+
+Asked in [B-29](../backlog/B-29-desktop-components-home.md). All nine — title bar, sidebar, split
+handle, scrollbar, transcript turn, speaker sticker, level meter, record button, search field — and
+the hover and focus rule go into the kit, by the kit's own recipe and parity, as kit components any
+desktop app can use. pisar assembles screens from a published `toon-core` build.
+
+Rejected: building them in pisar, and the split that kept the four transcript-specific ones here.
+The price: stage 5 waits on another repository's backlog and release
+([B-33](../backlog/B-33-toon-ui-desktop-components.md)), and the transcript turn has to be general
+enough to be a kit component.
+
+### D15. The app says nothing about consent to being recorded
+
+Asked in B-01. The owner's answer: nothing — whether to tell the other participants is the user's
+responsibility, and the app neither reminds nor asks. Rejected: a line in onboarding; a reminder in
+the setup sheet. Recorded because it was a question the brief did not ask, not because it changes a
+screen: the design already has no such text.
 
 ---
 
@@ -498,27 +536,26 @@ recordings. Mitigation: the brief's time box of two working days per question fo
 overrun is reported with what is known, not continued silently, and each item closes by amending
 this document.
 
-**Open questions for the owner.** The brief runs on defaults until these are answered; they are
-collected in [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md).
+**The owner's answers, 2026-11-12.** Asked in [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md),
+[B-29](../backlog/B-29-desktop-components-home.md) and [B-32](../backlog/B-32-adopt-or-build.md);
+nothing here is open any more.
 
-| Question | Default taken | Affects |
+| Question | Answer | Affects |
 |---|---|---|
-| The product's name | `pisar`, a placeholder | repository, package, bundle id |
-| Minimum macOS version | whatever RQ1 needs, no lower than 14.4 (the API's own floor is 14.2, §1.1) | RQ1, packaging |
-| Apple Silicon only | yes | RQ3 timings, the native runtime |
-| Languages RQ3 must pass | Russian and English | model choice |
-| Keep the raw audio | yes, deletable per meeting | storage size, playback, re-running the pipeline |
-| Live transcript during a call | no | pipeline shape, the `Recording` screen |
-| MCP auth | a bearer token on loopback | the MCP contract, client setup |
-| Offer to record when a call starts | no, manual start only | the companion's events, the menu bar |
-| Thresholds in RQ1–RQ9 | as proposed | confirmed before the first measurement |
-| Licence, and whether the repository is public | not decided; nothing is published | the repository, what may be cited in it |
-| Where the nine desktop components are built | not decided | [B-29](../backlog/B-29-desktop-components-home.md) |
-
-**Open question, not in the brief.** The people on the call are not told they are being recorded;
-that is what "no bot" means. Whether the app says anything about consent, at onboarding or at the
-start of a recording, is not in the design and not in the brief. Not researched; raised here so
-that it is a decision and not an omission.
+| The product's name | **`pisar`**, no longer a placeholder; the package is `io.github.youndie.pisar` | repository, package, bundle id |
+| Minimum macOS version | **26.0** — a change from the brief's default of 14.4; see D13 | RQ1, packaging |
+| Apple Silicon only | **yes** | RQ3 timings, the native runtime |
+| Languages RQ3 must pass | **Russian and English** | model choice |
+| Keep the raw audio | **yes, deletable per meeting** | storage size, playback, re-running the pipeline |
+| Live transcript during a call | **no** | pipeline shape, the `Recording` screen |
+| MCP auth | **a bearer token on loopback** | the MCP contract, client setup |
+| Offer to record when a call starts | **no, manual start only** | the companion's events, the menu bar |
+| Thresholds in RQ1–RQ9 | **as proposed, frozen**; RQ1 gains a run with a Bluetooth headset (D12) | every measurement |
+| The stand for RQ3 and RQ8 | **MacBook Air M1 (MacBookAir10,1), 16 GB, macOS 27.0.1** | RQ3, RQ8 |
+| Licence, and whether the repository is public | **private while stage 0 runs**; the licence is chosen when it closes | the repository |
+| Where the nine desktop components are built | **all nine, and the hover rule, in toon-ui**; see D14 | stage 5 |
+| Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
+| What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
 
 ---
 
@@ -530,10 +567,10 @@ closes before stage 1 opens, the repository skeleton excepted.
 The first three steps, because everything else waits on them:
 
 1. [B-01](../backlog/B-01-confirm-thresholds-and-defaults.md) — the owner confirms the thresholds
-   and the defaults. No measurement starts before it.
+   and the defaults. *Done 2026-11-12.*
 2. [B-09](../backlog/B-09-rq7-existing-tools.md) — read the existing tools. *Done 2026-11-12, and it
-   paused the project* (§1.6): [B-32](../backlog/B-32-adopt-or-build.md), the owner's choice between
-   adopting and building, now blocks every item that writes code.
+   paused the project* (§1.6); the owner chose to build the same day
+   ([B-32](../backlog/B-32-adopt-or-build.md)), and the pause is lifted.
 3. [B-03](../backlog/B-03-rq1-capture.md) — capture. Without it there is no product, and RQ2, RQ3
    and RQ4 all record through its path.
 

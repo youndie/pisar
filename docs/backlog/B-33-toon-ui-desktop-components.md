@@ -1,0 +1,30 @@
+---
+id: B-33
+title: "toon-ui ships the nine desktop components and the hover rule"
+status: open
+priority: P2
+size: XL
+stage: stage-5-ui
+---
+
+# B-33 — toon-ui ships the nine desktop components and the hover rule
+
+The owner decided that the nine desktop components the design adds, and its hover and focus rule,
+are built in toon-ui, not here (research D14). The screens of stage 5 are assembled from them, so the
+window shell ([B-26](B-26-window-shell.md)) waits on this item.
+
+- **The decision and its reason.** One item per component in toon-ui's own backlog, built by the
+  kit's recipe and held to its parity, plus one item for the hover rule across the existing
+  components. This item tracks them from pisar's side and closes when a published `toon-core` build
+  carries all of them.
+- The design lives in pisar's Claude Design project (`fc2c88bc-3b5a-4dc2-a976-c589ef695d0b`), not in
+  the kit's: its `Toon*.dc.html` files for the nine and `pisar-engine.js` are what the kit imports.
+  The designer marked the components' state sheets as not done; the kit's items say so.
+- The transcript turn and the speaker sticker are the least general of the nine. Their props are
+  pisar's vocabulary (a voice, a participant, "me"), and the kit's items name them in the kit's terms.
+- Not covered: the screens; the design references ([B-28](B-28-freeze-design-and-references.md)).
+
+- AC: toon-ui's backlog has an item per component and one for the hover rule, each citing the
+  design file it is built from.
+- AC: a published `toon-core` build contains all nine and the hover rule; this item names the build.
+- Anchors: `youndie/toon-ui@e61604e!/toon-core/src/commonMain/`, `docs/research/research-architecture.md`.

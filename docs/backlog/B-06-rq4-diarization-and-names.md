@@ -24,6 +24,9 @@ gives three sources of names; diarization on the call channel is what they are a
 - **Fallback before the kill.** The active speaker read from the call app's UI through
   Accessibility. If that also fails: stop, or re-scope to an unnamed transcript only on the owner's
   explicit decision.
+- **Daisy as a reference arm** (research D8). The same four meetings through Daisy, scored the same
+  way, its text-level echo suppression included in the loudspeaker run (research §1.6,
+  consequence 7).
 - The loudspeaker run is not optional: research risk 4 is the case where the transcript says the
   owner said everything.
 - Time box: two working days, not counting the labelling.

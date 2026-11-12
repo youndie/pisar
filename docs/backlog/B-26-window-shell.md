@@ -5,7 +5,7 @@ status: open
 priority: P2
 size: M
 stage: stage-5-ui
-blocked_by: [B-10, B-29]
+blocked_by: [B-10, B-33]
 ---
 
 # B-26 — The window: title bar, sidebar, split handle, two sizes

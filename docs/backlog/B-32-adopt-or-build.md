@@ -1,7 +1,7 @@
 ---
 id: B-32
 title: "The owner decides: adopt Daisy, fork it, or build pisar"
-status: question
+status: done
 priority: P0
 size: XS
 stage: stage-0-risks
@@ -42,3 +42,10 @@ The research takes no side. It records that the brief's own rule triggered.
 - AC: if the answer is build, the `blocked_by: [B-32]` lines are removed from B-02, B-03, B-07, B-10
   and B-28; if it is anything else, the items it makes pointless are `dropped` with this item named.
 - Anchors: `docs/research/research-architecture.md`.
+
+## Answer, 2026-11-12
+
+**Build, with Daisy as a reference arm** (research D8). Daisy is run on the same recordings in RQ3
+and RQ4 ([B-05](B-05-rq3-transcription-quality.md), [B-06](B-06-rq4-diarization-and-names.md)), so
+pisar's numbers are read beside a shipping tool's. The pause is lifted: the `blocked_by: [B-32]`
+lines are gone from B-02, B-03, B-07, B-10 and B-28.

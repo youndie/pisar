@@ -1,7 +1,7 @@
 ---
 id: B-01
 title: "The owner confirms the thresholds of RQ1–RQ9 and the open defaults"
-status: question
+status: done
 priority: P0
 size: XS
 stage: stage-0-risks
@@ -29,3 +29,16 @@ be changed without the result looking chosen.
   questions has an answer or an explicit "default kept".
 - AC: the stand for RQ3 (which Mac) is named.
 - Anchors: `docs/research/research-architecture.md`, `reference/brief/docs-bootstrap-brief.md`.
+
+## Answers, 2026-11-12
+
+Asked interactively; every answer is in
+[research §3](../research/research-architecture.md#3-risks-and-open-questions).
+
+- **Thresholds:** as proposed, frozen from today. One addition: RQ1 is also run with a Bluetooth
+  headset ([B-03](B-03-rq1-capture.md)).
+- **Kept defaults:** Apple Silicon only; Russian and English; keep raw audio, deletable per meeting;
+  no live transcript; a bearer token for MCP; manual start only.
+- **Changed:** the macOS floor is 26.0, not 14.4 (research D13). The name `pisar` is final.
+- **New:** the repository stays private while stage 0 runs; the app says nothing about consent
+  (research D15); the stand for RQ3 and RQ8 is this MacBook Air M1, 16 GB, macOS 27.0.1.

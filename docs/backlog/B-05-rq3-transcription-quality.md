@@ -23,6 +23,9 @@ about the converted files or about calls that mix Russian with English terms.
 - **What the write-up has to say besides the numbers.** If the answer is a model per language, how
   the language is chosen for a meeting or a segment (consequence 3). How a long call is cut
   (consequence 4).
+- **Daisy as a reference arm** (research D8). The same six recordings through Daisy's own
+  transcription, scored the same way. It is not a candidate: its number says whether the
+  thresholds are reachable on this kind of app and this Mac, beside pisar's.
 - Rejected: taking the WER from the cards. Lead L6 already records a measurement that did not
   reproduce the card's gap.
 - Time box: two working days, not counting the hand-correction of the references.

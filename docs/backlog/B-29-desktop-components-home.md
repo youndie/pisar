@@ -1,7 +1,7 @@
 ---
 id: B-29
 title: "Decide where the nine desktop components and the hover rule are built"
-status: question
+status: done
 priority: P2
 size: XS
 stage: stage-5-ui
@@ -24,3 +24,9 @@ rule for the whole kit. None is in toon-ui (research §1.4).
 
 - AC: research D6 records the answer and its reason.
 - Anchors: `docs/research/research-architecture.md`.
+
+## Answer, 2026-11-12
+
+**All nine, and the hover rule, in toon-ui** (research D14). The split was offered and not taken.
+The work is tracked here as [B-33](B-33-toon-ui-desktop-components.md); its items live in toon-ui's
+own backlog.

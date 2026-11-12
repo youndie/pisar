@@ -5,7 +5,7 @@ status: open
 priority: P1
 size: M
 stage: stage-0-risks
-blocked_by: [B-01, B-32]
+blocked_by: [B-01]
 ---
 
 # B-10 — RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
