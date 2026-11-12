@@ -233,6 +233,26 @@ access to the kit's repository and chose Cyrillic pairs alone. If the kit's pair
 reference PNG with Russian text differs from the app by its typeface. The pairs are compared before
 references are exported: [B-28](../backlog/B-28-freeze-design-and-references.md).
 
+**Measured 2026-11-12 by RQ8's spike** ([B-10](../backlog/B-10-rq8-toon-ui-and-appframe.md),
+`docs/research/rq8/`):
+
+| Fact | Where verified |
+|---|---|
+| `toon-core-desktop` 0.1.0.13 is published for JVM 25; appframe for 21. The app therefore runs on JVM 25 | `io.github.youndie:toon-core-desktop:0.1.0.13!/toon-core-desktop-0.1.0.13.module` |
+| `AppFrame` passes no colours to its `TitleBar`; the bar takes them, and its title's type, from `MaterialTheme`. A `MaterialTheme` built from toon-ui's tokens is enough for the bar to carry no Material look in any of the three themes | `youndie/appframe@4a305ac!/appframe/src/desktopMain/kotlin/io/github/youndie/appframe/AppFrame.kt:180-195`, `docs/research/rq8/runs/2026-11-12/TitleBar_light.png` |
+| The macOS title bar style is 28 dp tall and clips the kit's 48 dp icon buttons; 52 dp, the design's height, holds them | `youndie/appframe@4a305ac!/appframe/src/desktopMain/kotlin/io/github/youndie/appframe/TitleBarStyle.kt:122-126`, the same images |
+| 1,500 turns scroll at 60 frames a second in all three themes with a drawn ink sticker on every turn; the frame's work is 0.9–1.2 ms at p95, 1.4–1.9 ms with a full list row per turn; a 25 ms control reads 25.6 ms and 38 FPS | `docs/research/rq8/runs/2026-11-12/` |
+
+**Consequence 6 — appframe stays, with a bridge.** RQ8 is green on both halves: the title bar is
+toon-ui's at the price of one `MaterialTheme` mapping and one height, and the reading area has two
+orders of magnitude of headroom at 60 Hz. D6's "candidate" becomes the decision (D6). Material stays
+on the classpath, unseen. A colour parameter on `AppFrame` would remove the bridge; that is appframe's
+change to make, not a blocker.
+
+**Consequence 7 — JVM 25 reaches packaging.** RQ2 packages a JDK 25 runtime. *Hypothesis:* some JDK
+25 builds ship without `jmods`, and jpackage then links from the run-time image instead; RQ2 finds out
+on the JDK it uses.
+
 **Consequence 5 — the 8 dp rule is already in the design.** The design brief forbids content closer
 than 8 dp to the window edge, which is the resize strip's default thickness. A scrollbar flush with
 the edge is a defect of a screen, not of the shell.
@@ -430,9 +450,12 @@ No account, no telemetry, no network except model downloads. Why: the recordings
 speech. Rejected: cloud transcription. RQ3 red therefore stops the project instead of moving
 transcription to a service.
 
-### D6. The UI is Compose Desktop with toon-ui; appframe is the window shell candidate
+### D6. The UI is Compose Desktop with toon-ui; appframe is the window shell
 
 Why: the owner's kit and shell. Rejected: Material.
+
+*Settled 2026-11-12 by RQ8* (§1.4, consequence 6): appframe is the shell, its title bar themed from
+toon-ui's tokens through a `MaterialTheme` and 52 dp tall.
 The price, from §1.4: nine components and a hover rule to build, and Material on the classpath
 through the shell.
 
