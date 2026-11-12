@@ -1,0 +1,117 @@
+---
+id: endpoint-companion-protocol
+title: The companion protocol
+type: api_endpoints
+status: active
+services:
+  - companion-macos
+  - app
+contract_source:
+  - "companion-macos: Companion WireFrame, ControlMessage, AudioFrame"
+  - "app: io.github.youndie.pisar.app.companion WireFrame, ControlMessage, AudioFrame"
+  - "protocol/fixtures/ — the recorded frames both ends are tested against"
+---
+
+# API: the companion protocol
+
+The protocol between the app and the capture companion (research D2, D7): the app speaks it to
+whatever captures audio on the machine. On macOS that is `companion-macos`; another OS is another
+companion speaking the same frames.
+
+**What exists:** the wire format, both ends' encoders and decoders, and the recorded frames each end is
+tested against ([B-12](../backlog/B-12-companion-protocol.md)). **What is target:** capture behind it
+([B-13](../backlog/B-13-companion-capture.md)) and the app launching the companion and recording
+([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)).
+
+## Transport
+
+The app starts the companion as its child process. Frames go app → companion on the companion's
+**stdin** and companion → app on its **stdout**; **stderr** is the companion's log, read as text and
+never parsed. Nothing listens on a port, so there is no auth tier: the channel is held by the two
+processes alone. The companion's end of stdin closing is the app's death, and the companion exits.
+
+## Framing
+
+Every frame, either direction:
+
+| Bytes | Field |
+|---|---|
+| 4 | length of what follows, unsigned, little-endian; at most 16 MiB |
+| 1 | kind: `1` control, `2` audio |
+| length − 1 | payload |
+
+A length of 0, above 16 MiB, or an unknown kind is a broken stream: the reader stops and reports it,
+it does not skip ahead.
+
+**Control payload:** one UTF-8 JSON object with a `type` field. Unknown fields are ignored, so a
+minor version may add them. The companion writes keys sorted; the app writes them in declaration
+order; neither depends on the order it reads.
+
+**Audio payload** (companion → app only), little-endian:
+
+| Bytes | Field |
+|---|---|
+| 1 | channel: `0` the call, `1` the microphone |
+| 4 | sample rate, Hz |
+| 2 | channels interleaved in this frame |
+| 8 | index of the frame's first sample on this channel's own counter |
+| 8 | host time of the first sample, nanoseconds |
+| rest | 32-bit float samples, interleaved |
+
+The sample index lets the app see a gap as a gap and the host time lines the two channels up
+(research risk 5); a frame whose index is not the previous one's end is a gap the app records with
+the meeting, never closes up.
+
+## Messages — all of them
+
+| `type` | Direction | Fields | Meaning |
+|---|---|---|---|
+| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version. Majors differ: the app shows both and stops; nothing else is sent |
+| `listSources` | app → companion | `id` | Which sources can be recorded now |
+| `sources` | companion → app | `id`, `sources`: `[{id, name, bundleId?}]` | The applications playing sound now, and `system`, all system sound |
+| `start` | app → companion | `id`, `source` (`system` or `app:<bundle id>`), `microphone` (`default` or a device UID) | Begin capturing the source and the microphone |
+| `started` | companion → app | `id` | Capture runs; audio frames follow |
+| `stop` | app → companion | `id` | End the capture |
+| `stopped` | companion → app | `id` | Sent after the last audio frame |
+| `error` | companion → app | `id?`, `code`, `message` | A request failed (`id`) or capture broke (no `id`) |
+| `silent` | companion → app | `channel`, `flatSinceNanos` | The channel's level has been flat for 10 s (D12's reading: reported within one IO cycle) |
+| `sound` | companion → app | `channel` | A channel reported silent has a level again |
+| `deviceChanged` | companion → app | `which` (`input` / `output`) | The default device changed under the recording |
+| `permissionDenied` | companion → app | `permission` (`microphone`) | A permission is known to be missing |
+
+`id`s are the app's, and every answer carries the `id` of its request.
+
+## Handlers (code anchors)
+
+| Side | Code |
+|---|---|
+| Companion: frames, messages, the incremental reader | `companion-macos/Sources/Companion/Protocol/` |
+| App: the same | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` |
+| The recorded frames | `protocol/fixtures/` |
+| Companion tests | `companion-macos/Tests/CompanionTests/WireProtocolTests.swift` |
+| App tests | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` |
+
+## Request and response bodies
+
+The two `ControlMessage` types — a Swift struct and a Kotlin data class with the same optional fields —
+are the bodies; this document does not copy them. `protocol/fixtures/companion-to-app.bin` is written
+by the companion's encoder and read by the app's tests, `app-to-companion.bin` the other way round:
+a change on one side that the other cannot read fails the other side's test.
+
+## Errors
+
+| Condition | What the app sees |
+|---|---|
+| Versions with different majors | `hello` with the companion's version; the app refuses to go on and shows both |
+| `start` for a source that is gone, or capture that cannot be created | `error` with the request's `id` |
+| Capture that breaks while running | `error` without an `id`, then `stopped` is never sent |
+| A broken frame | the reader stops with the offset; the app ends the recording with what it has |
+| The companion exits | stdout closes; the app ends the recording with what it has |
+
+## Quirks
+
+* **`permissionDenied` cannot be sent for audio capture.** A denied tap delivers zeros and no error
+  (research §1.6, consequence 3); `silent` is the only signal for that case, and this event is for the
+  microphone alone.
+* **A source is a live thing.** It is a set of processes playing sound now (research §1.1); a source
+  listed a minute ago may be gone at `start`.

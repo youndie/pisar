@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (26)
+## Open (25)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -60,7 +60,6 @@ measurement that caused it.
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
-| [B-12](docs/backlog/B-12-companion-protocol.md) `[ ]` | The companion protocol: audio framing, control messages, events, a version handshake | P1 | M | - |
 | [B-13](docs/backlog/B-13-companion-capture.md) `[ ]` | The companion captures the chosen source and the microphone as two channels | P1 | L | B-12 |
 | [B-14](docs/backlog/B-14-app-records-a-call-to-a-file.md) `[ ]` | The app launches the companion and records a call to a file | P1 | M | B-13 |
 | [B-15](docs/backlog/B-15-silence-is-reported-not-recorded.md) `[ ]` | Capture reports silence instead of recording nothing | P1 | S | B-14 |
@@ -81,7 +80,7 @@ measurement that caused it.
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (8)
+## Closed (9)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -92,6 +91,10 @@ measurement that caused it.
 - [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[x]` - RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
 - [B-32](docs/backlog/B-32-adopt-or-build.md) `[x]` - The owner decides: adopt Daisy, fork it, or build pisar
 - [B-34](docs/backlog/B-34-pre-run-on-public-corpora.md) `[x]` - Pre-run RQ3 and RQ4 on public corpora: an early warning, not a verdict
+
+**The companion, its protocol, recording to a file**
+
+- [B-12](docs/backlog/B-12-companion-protocol.md) `[x]` - The companion protocol: audio framing, control messages, events, a version handshake
 
 **The screens per the design, with parity against the references**
 

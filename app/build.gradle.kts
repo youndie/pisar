@@ -2,6 +2,7 @@ plugins {
     alias(wip.plugins.kotlinJvm)
     alias(wip.plugins.composeMultiplatform)
     alias(wip.plugins.composeCompiler)
+    alias(wip.plugins.kotlinSerialization)
     id("io.github.youndie.sborka.jvm")
     id("io.github.youndie.sborka.lint")
 }
@@ -16,6 +17,8 @@ dependencies {
     implementation(projects.store)
     implementation(projects.mcp)
     implementation(compose.desktop.currentOs)
+    // The companion protocol's control messages (endpoint-companion-protocol).
+    implementation(wip.kotlinx.serialization.json)
     // The kit and the shell (research D6). toon-core has no release; the build is pinned.
     implementation("io.github.youndie:toon-core-desktop:0.1.0.13")
     implementation("io.github.youndie:appframe-desktop:0.3.0")

@@ -74,3 +74,12 @@ machine only guards the membership.
 ### Research (1)
 
 - [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D12, eight risks, the fate of the brief's twelve leads
+
+### Services (2/5)
+
+- [x] [companion-macos](services/companion-macos.md) — the Swift capture process: its end of the companion protocol; capture is B-13
+- [x] [app](services/app.md) — the Compose Desktop app: the window, the app's end of the companion protocol
+
+### API (1)
+
+- [x] [endpoint-companion-protocol](api/endpoint-companion-protocol.md) — stdin/stdout frames between the app and the companion, every message, the recorded fixtures
