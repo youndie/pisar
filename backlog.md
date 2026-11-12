@@ -79,7 +79,7 @@ measurement that caused it.
 | [B-19](docs/backlog/B-19-voice-profiles.md) `[ ]` | A named voice is recognised in the next meeting | P2 | M | B-06, B-18 |
 | [B-22](docs/backlog/B-22-retention.md) `[ ]` | Audio is deletable per meeting, and old audio expires | P2 | S | B-20 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-29 |
-| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[ ]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
+| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[ ]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | B-32 |
 | [B-29](docs/backlog/B-29-desktop-components-home.md) `[?]` | Decide where the nine desktop components and the hover rule are built | P2 | XS | - |
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
@@ -113,8 +113,8 @@ component once [B-29](docs/backlog/B-29-desktop-components-home.md) says whose t
 **RQ7 paused the project, 2026-11-12.** [B-09](docs/backlog/B-09-rq7-existing-tools.md) found that
 Daisy meets every must-have, which is the brief's pause trigger.
 [B-32](docs/backlog/B-32-adopt-or-build.md) is the owner's decision and blocks every item that writes
-code — B-02, B-03, B-07, B-10 directly, the rest through them. Work that writes no code (B-01, B-28,
-B-29) is not paused.
+code or builds toward the product — B-02, B-03, B-07, B-10 and B-28 directly, the rest through them.
+The owner's own questions (B-01, B-29) are not paused.
 
 **Blocking is a fact, not a plan.** RQ2, RQ3 and RQ4 are blocked by RQ1 because they record through
 its capture path. RQ7 is blocked by nothing, and it is the cheapest result that can stop the

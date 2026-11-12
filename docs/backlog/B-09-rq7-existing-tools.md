@@ -37,8 +37,8 @@ by name. The table, the donor verdicts and eight consequences are in
 [research §1.6](../research/research-architecture.md#16-existing-tools-what-to-take-and-one-that-already-does-all-of-it).
 
 - **The flag is raised.** Daisy (`ca33u/daisy-app@f62361b`, Apache-2.0) meets every must-have. The
-  pause and the owner's decision are [B-32](B-32-adopt-or-build.md), which now blocks B-02, B-03, B-07
-  and B-10.
+  pause and the owner's decision are [B-32](B-32-adopt-or-build.md), which now blocks B-02, B-03, B-07,
+  B-10 and B-28.
 - **D8 is reopened**, in the research document, pending B-32.
 - **Nothing is taken as code.** Ten parts are references or skips; none is a clean, permissively
   licensed unit pisar's architecture can use as it is.

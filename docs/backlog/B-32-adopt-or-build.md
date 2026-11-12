@@ -16,8 +16,8 @@ meetings, MCP over HTTP. The kill criteria say what follows: **pause before any 
 decides between adopting and building.** Research §1.6 has the evidence and what Daisy does that
 pisar's decisions do not.
 
-This item blocks every item that writes code. Research, the backlog and design work that writes no
-code (B-01, B-28, B-29) go on.
+This item blocks every item that writes code or builds toward the product, B-28's design export
+included. The owner's own questions (B-01, B-29) go on.
 
 ## The question
 
@@ -39,6 +39,6 @@ The research takes no side. It records that the brief's own rule triggered.
 
 - AC: the owner's answer is written into research D8 with the date and the reason, and this item is
   `done`.
-- AC: if the answer is build, the `blocked_by: [B-32]` lines are removed from B-02, B-03, B-07 and
-  B-10; if it is anything else, the items it makes pointless are `dropped` with this item named.
+- AC: if the answer is build, the `blocked_by: [B-32]` lines are removed from B-02, B-03, B-07, B-10
+  and B-28; if it is anything else, the items it makes pointless are `dropped` with this item named.
 - Anchors: `docs/research/research-architecture.md`.
