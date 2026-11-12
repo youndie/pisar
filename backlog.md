@@ -79,7 +79,7 @@ measurement that caused it.
 | [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[?]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | B-04 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
-| [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[ ]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
+| [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[?]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-02](docs/backlog/B-02-repository-skeleton.md) `[ ]` | Repository skeleton: five modules that build, and a gate that runs them | infra | M | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 

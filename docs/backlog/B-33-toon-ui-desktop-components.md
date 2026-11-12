@@ -1,7 +1,7 @@
 ---
 id: B-33
 title: "toon-ui ships the nine desktop components and the hover rule"
-status: open
+status: question
 priority: P2
 size: XL
 stage: stage-5-ui
@@ -28,3 +28,18 @@ window shell ([B-26](B-26-window-shell.md)) waits on this item.
   design file it is built from.
 - AC: a published `toon-core` build contains all nine and the hover rule; this item names the build.
 - Anchors: `youndie/toon-ui@e61604e!/toon-core/src/commonMain/`, `docs/research/research-architecture.md`.
+
+## The question, 2026-11-12
+
+The item's work is in `youndie/toon-ui`: a branch there, ten backlog items, a pull request into a
+public repository whose own loop merges what it is given. The go-ahead to merge on its own that this
+loop has covers pisar's backlog; it does not cover pushing to another public repository, so the loop
+stops here instead of guessing.
+
+What the owner decides:
+
+1. **The loop files the items in toon-ui** — a branch and a pull request in `youndie/toon-ui` with one
+   item per component and one for the hover rule, each citing its file in the pisar design project;
+   toon-ui's own loop then takes them. Recommended: it is the work D14 asked for.
+2. **The owner files them, or tells toon-ui's own loop to** — this item then only waits for a
+   published `toon-core` build carrying them.
