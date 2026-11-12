@@ -114,6 +114,12 @@ def self_test():
         with open(hyp, "w") as f:
             f.write(line.format(0, 10, "x")); f.write(line.format(10, 10, "y"))
         check("DER: relabelled but identical", der(ref, hyp)["der"], 0.0)
+        swapped = os.path.join(t, "swapped.rttm")
+        with open(swapped, "w") as f:
+            # Labels in the opposite order: the first pairing tried is the wrong one, so only the
+            # search for the best mapping makes this 0.
+            f.write(line.format(0, 10, "y")); f.write(line.format(10, 10, "x"))
+        check("DER: labels in the opposite order, still identical", der(ref, swapped)["der"], 0.0)
         with open(bad, "w") as f:
             f.write(line.format(0, 20, "x"))
         check("DER: one speaker for two, half the time confused", der(ref, bad)["der"], 0.5)
