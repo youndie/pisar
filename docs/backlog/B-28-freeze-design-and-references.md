@@ -1,7 +1,7 @@
 ---
 id: B-28
 title: "Freeze the design in the repository and export one reference PNG per artboard"
-status: question
+status: open
 priority: P2
 size: M
 stage: stage-5-ui
@@ -57,3 +57,10 @@ Which side moves:
    or the frozen copy here changes it and records a departure.
 2. **The kit takes the design's pairs** — a toon-ui change across all its consumers, with its own
    parity work.
+
+## Answer, 2026-11-12
+
+**The design takes the kit's pairs.** The frozen copy uses toon-ui's Cyrillic faces — Rubik Italic
+900 and Onest for Ink & Gouache, Nunito for Bright Cel — in place of `pisar-base.css`'s, and records
+the change as a departure from the design (research D16). The references are rendered after that,
+so every artboard with Russian text is drawn in the faces the app ships.

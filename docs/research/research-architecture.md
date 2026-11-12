@@ -563,6 +563,15 @@ responsibility, and the app neither reminds nor asks. Rejected: a line in onboar
 the setup sheet. Recorded because it was a question the brief did not ask, not because it changes a
 screen: the design already has no such text.
 
+
+### D16. The design's Cyrillic faces give way to the kit's *(departure from the design)*
+
+Asked in [B-28](../backlog/B-28-freeze-design-and-references.md). The design chose Lobster, Golos Text,
+Rubik 800 and Nunito without the kit's repository; toon-ui ships Rubik Italic 900, Onest and Nunito,
+with x-height scales (§1.4, consequence 4). The owner's answer: the design moves. The frozen copy of
+the design swaps `pisar-base.css`'s faces for the kit's before any reference is rendered, and says so.
+Rejected: moving the kit, which would change every consumer of toon-ui.
+
 ---
 
 ## 3. Risks and open questions
@@ -631,6 +640,7 @@ nothing here is open any more.
 | Where the nine desktop components are built | **all nine, and the hover rule, in toon-ui**; see D14 | stage 5 |
 | Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
+| Whose Cyrillic faces the references use | **the kit's**; see D16 | every reference with Russian text |
 
 ---
 

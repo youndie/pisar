@@ -1,7 +1,7 @@
 ---
 id: B-33
 title: "toon-ui ships the nine desktop components and the hover rule"
-status: question
+status: wip
 priority: P2
 size: XL
 stage: stage-5-ui
@@ -43,3 +43,16 @@ What the owner decides:
    toon-ui's own loop then takes them. Recommended: it is the work D14 asked for.
 2. **The owner files them, or tells toon-ui's own loop to** — this item then only waits for a
    published `toon-core` build carrying them.
+
+## Answer and progress, 2026-11-12
+
+The owner: file them. Filed as stage 5 of toon-ui's backlog in
+[youndie/toon-ui#38](https://github.com/youndie/toon-ui/pull/38): B-68 vendors the design, B-69 is the
+pointer rule, B-70–B-78 are the nine components, each naming its design file, renderer, props and
+blockers. Written without this project's name, because toon-ui is public and pisar is not.
+
+- **toon-ui's B-68 is a question for the owner**: the design files carry the working name `pisar` in
+  `pisar-engine.js`, in the `PISAR` token object and in the pointer page's title, and vendored byte for
+  byte they put it into the public repository. Rename on the way in, or keep the names.
+- The first acceptance criterion holds once #38 merges. The second — a published `toon-core` build
+  carrying all ten — is toon-ui's work; this item stays `wip` until then.
