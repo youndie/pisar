@@ -22,6 +22,7 @@ internal class FakeCompanion(
     private val refuseStart: Boolean = false,
     private val dieAfterFrames: Boolean = false,
     private val events: List<ControlMessage> = emptyList(),
+    private val sources: List<ControlMessage.Source> = listOf(SystemSource),
 ) : CompanionProcess {
     private val appToCompanion = PipedInputStream(1 shl 20)
     private val companionToApp = PipedOutputStream()
@@ -70,6 +71,10 @@ internal class FakeCompanion(
 
                         "stop" -> {
                             send(WireFrame.Control(ControlMessage.stopped(m.id!!)))
+                        }
+
+                        "listSources" -> {
+                            send(WireFrame.Control(ControlMessage.sources(m.id!!, sources)))
                         }
                     }
                 }

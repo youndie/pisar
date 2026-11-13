@@ -96,6 +96,7 @@ the meeting, never closes up.
 | App tests | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` |
 | The app's client: requests by `id`, the reader thread, the close reason | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` |
 | The app and the real companion binary over its pipes | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RealCompanionTest.kt` |
+| The app asking a companion of its own for the sources, before a recording | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` |
 
 ## Request and response bodies
 
@@ -109,7 +110,8 @@ a change on one side that the other cannot read fails the other side's test.
 | Condition | What the app sees |
 |---|---|
 | Versions with different majors | `hello` with the companion's version; the app refuses to go on and shows both |
-| `start` for a source that is gone, or capture that cannot be created | `error` with the request's `id` |
+| `start` while a capture runs, with a source it cannot read, or capture that cannot be created | `error` with the request's `id`: `busy`, `bad_source`, `capture_failed` |
+| `start` for an application that is not playing | no check that it plays: the tap is by bundle id with process restore on. Whether the system creates it for an application that is not running — `started`, then `silent` — or refuses it — `capture_failed` — is not observed (B-03) |
 | Capture that breaks while running | `error` without an `id`, then `stopped` is never sent |
 | A broken frame | the reader stops with the offset; the app ends the recording with what it has |
 | The companion exits | stdout closes; the app ends the recording with what it has |

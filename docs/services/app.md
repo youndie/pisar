@@ -26,9 +26,12 @@ recording only in memory until stop.
 ([B-12](../backlog/B-12-companion-protocol.md)); and the recorder, which launches the companion and
 writes a call to a directory of its own ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and
 the recording phase's state holder, which turns the companion's `silent` into `Recording_Silent` and
-discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md)).
-**What is target:** every screen, starting with `Recording` and its setup sheet (B-16). **Not yet
-observed:** a real call recorded end to end — it needs the system's permissions (B-03, research D17).
+discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md));
+and the [`Recording` screen](../screens/screen-recording.md) with plain controls, its three entries —
+the title bar's button, the menu bar item, the empty screen — and the last source the menu bar's quick
+start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)). **What is target:** every other
+screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
+it needs the system's permissions (B-03, research D17).
 
 ## 2. API contracts
 
@@ -39,12 +42,16 @@ observed:** a real call recorded end to end — it needs the system's permission
 | File | What is there |
 |---|---|
 | `app/build.gradle.kts` | the module: Compose Desktop, toon-ui, appframe, kotlinx.serialization |
-| `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` | the source list from a companion of its own, the last source, the default title |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` | every state of the screen reached by clicks |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` | the companion protocol: frames, messages, audio frames, the reader |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` | writes `protocol/fixtures/app-to-companion.bin`, reads the companion's |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Recorder.kt` | a recording's directory: `meta.json`, `call.wav`, `mic.wav`, `gaps.jsonl`, `events.jsonl`, `end.json` |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` | the conversation with one companion process |
-| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/RecordingController.kt` | `Idle` → `Starting` → `Recording` ⇄ `Silent` → `Stopping` → `Ended`, `StartFailed`; fires `recordStart`, `captureSilent`, `recordStop` |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/RecordingController.kt` | the screen's states: `Setup` / `SetupNoSource` → `Starting` → `Recording` ⇄ `Silent` → `Stopping` → `Ended`, `StartFailed`; fires `recordStart`, `captureSilent`, `recordStop` |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingControllerTest.kt` | the states and events, and the brief's silence scenario on the real recorder |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/WavWriter.kt` | 16-bit PCM WAV written as frames arrive, sizes patched on close |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecorderTest.kt` | a fake companion over pipes: stop, a gap, a crash, a refusal, a version, an event |
@@ -53,6 +60,14 @@ observed:** a real call recorded end to end — it needs the system's permission
 
 `./gradlew :app:run` opens the window; `make build` builds and tests every module and the companion.
 The module runs on JVM 25: toon-core is published for it (research §1.4).
+
+| Setting | Default | What for |
+|---|---|---|
+| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `last-source.json`, and the companion's log in logs |
+| `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, packaging's (B-30) |
+
+A binary that is not there is the companion's refusal `no_companion`, which the screen shows as
+`Recording_StartFailed`.
 
 ## 4. Dependencies
 
@@ -68,7 +83,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 
 | File | What it holds |
 |---|---|
-| `meta.json` | title, source, microphone, start time, the companion's protocol version |
+| `meta.json` | title, source, microphone, the expected participants, start time, the companion's protocol version |
 | `call.wav`, `mic.wav` | 16-bit PCM at the channel's own rate and channel count, written as frames arrive |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
@@ -88,3 +103,8 @@ does not count: a meeting is the call.
   toon-ui's tokens and sets the bar to 52 dp; without that the bar is Material-coloured and clips the
   kit's 48 dp buttons (research §1.4, consequence 6).
 * **Content keeps 8 dp from the window's edges**, where appframe's resize strip lies.
+* **Closing the window while recording only hides it.** The recording keeps running and the menu bar
+  item brings the window back; «Выйти» stops the recording first, because a WAV header is patched on
+  close.
+* **The kit's buttons animate on their own clock.** A UI test drives `mainClock` by hand
+  (`autoAdvance = false`), as toon-ui's own sample test does, or it never goes idle.

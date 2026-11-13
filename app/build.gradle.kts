@@ -25,6 +25,8 @@ dependencies {
     implementation("io.github.youndie:toon-core-desktop:0.1.0.13")
     implementation("io.github.youndie:appframe-desktop:0.3.0")
     testImplementation(kotlin("test"))
+    // The Recording screen's states, clicked through on the real content (B-16).
+    testImplementation(wip.compose.ui.test)
 }
 
 compose.desktop {

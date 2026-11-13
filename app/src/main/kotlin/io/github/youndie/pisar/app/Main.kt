@@ -1,41 +1,140 @@
 package io.github.youndie.pisar.app
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
+import io.github.youndie.pisar.app.recording.CompanionSourceLister
+import io.github.youndie.pisar.app.recording.FileLastSource
+import io.github.youndie.pisar.app.recording.OsCompanionProcess
+import io.github.youndie.pisar.app.recording.Recorder
+import io.github.youndie.pisar.app.recording.RecordingController
+import io.github.youndie.pisar.app.recording.RecordingState
+import io.github.youndie.pisar.app.ui.ControllerActions
+import io.github.youndie.pisar.app.ui.RecordButton
+import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
 import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** The window and nothing in it yet: the shell research D6 settled, at the design's reference size. */
-fun main() =
+/**
+ * The window, on the shell research D6 settled, at the design's reference size, and the menu bar
+ * item. Both drive one [RecordingController]: the title bar's button and the empty library open the
+ * setup sheet, the menu bar's «Записать» starts with the last source and no sheet (B-16).
+ */
+fun main() {
+    val paths = AppPaths.fromEnvironment()
+    val launch = { OsCompanionProcess(paths.companion, paths.companionLog) }
+    val controller =
+        RecordingController(
+            starter = Recorder(paths.data, launch),
+            sources = CompanionSourceLister(launch),
+            lastSource = FileLastSource(paths.lastSource),
+        )
     application {
+        val scope = rememberCoroutineScope()
+        val actions = remember { ControllerActions(controller, scope) }
+        val state by controller.state.collectAsState()
+        var windowVisible by remember { mutableStateOf(true) }
+        val running = state is RecordingState.Recording || state is RecordingState.Silent
+
+        // The quick start with no last source opens the sheet, which needs the window.
+        LaunchedEffect(state) {
+            if (state is RecordingState.Setup || state is RecordingState.SetupNoSource) windowVisible = true
+        }
+
+        // A recording is closed before the app goes: its WAV headers are patched on close (B-14).
+        fun quit() {
+            scope.launch(Dispatchers.IO) {
+                controller.stop()
+                withContext(Dispatchers.Main) { exitApplication() }
+            }
+        }
+
         ToonTheme {
+            Tray(
+                icon = remember(running) { DotPainter(filled = running) },
+                tooltip = if (running) "pisar — идёт запись" else "pisar",
+                onAction = { windowVisible = true },
+                menu = {
+                    if (running) {
+                        Item("Остановить запись", onClick = actions::stop)
+                    } else {
+                        Item("Записать", enabled = !isBusy(state), onClick = actions::quickStart)
+                    }
+                    Item("Открыть окно", onClick = { windowVisible = true })
+                    Separator()
+                    Item("Выйти", onClick = ::quit)
+                },
+            )
             ToonTitleBarColors {
                 AppFrame(
-                    onCloseRequest = ::exitApplication,
+                    // Closing the window while recording keeps the recording: it stays in the menu bar.
+                    onCloseRequest = { if (running) windowVisible = false else quit() },
                     state = rememberWindowState(size = DpSize(1280.dp, 800.dp)),
+                    visible = windowVisible,
                     title = "pisar",
                     // macOS's own 28 dp clips the kit's 48 dp buttons; the design's bar is 52 dp (RQ8).
                     style = TitleBarStyle.forHost().copy(height = 52.dp),
+                    actions = { RecordButton(state, actions) },
                 ) {
-                    ToonStage(Modifier.fillMaxSize())
+                    ToonStage(Modifier.fillMaxSize()) {
+                        // Content keeps 8 dp from the edges, where appframe's resize strip lies.
+                        RecordingScreen(state, actions, Modifier.padding(8.dp))
+                    }
                 }
             }
         }
     }
+}
+
+private fun isBusy(state: RecordingState): Boolean =
+    state is RecordingState.Starting || state is RecordingState.Stopping ||
+        state is RecordingState.Setup || state is RecordingState.SetupNoSource
+
+/** The menu bar's mark: a ring while nothing records, a red dot while something does. */
+private class DotPainter(
+    private val filled: Boolean,
+) : Painter() {
+    override val intrinsicSize: Size = Size(22f, 22f)
+
+    override fun DrawScope.onDraw() {
+        val radius = size.minDimension * 0.32f
+        if (filled) {
+            drawCircle(Color(0xFFD0342C), radius)
+        } else {
+            drawCircle(Color.Black, radius, style = Stroke(width = size.minDimension * 0.1f))
+        }
+    }
+}
 
 /**
  * appframe's title bar takes its colours and title type from `MaterialTheme` only; this one is

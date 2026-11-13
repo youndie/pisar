@@ -4,13 +4,14 @@ pisar (a working name) is a macOS desktop app that records Zoom and Google Meet 
 local machine without joining them, transcribes and diarizes them locally, stores the result
 locally and serves it to agents over MCP. It does not summarise.
 
-**There is no code yet.** The repository holds research, a backlog and the documentation gate. Nine
-research questions stand before the first product code; three of them can stop the project.
+**Stage 1's capture is built** — the Swift companion, its protocol, the recorder and the `Recording`
+screen with plain controls — and the rest of the product is built after it. The nine research questions
+are answered in use, not before the code (research D17); three of them can still stop the project.
 
 ## How to start a session
 
 1. **[docs/research/research-architecture.md](docs/research/research-architecture.md)** — first,
-   every time. It says what was verified and against what, which decisions are the owner's (D1–D9)
+   every time. It says what was verified and against what, which decisions are the owner's (D1–D17)
    and what each rejected, and which hypotheses are still open and which item settles each. A task
    read without it looks like "write the capture code", and the capture code is exactly what has to
    be measured before it is written.

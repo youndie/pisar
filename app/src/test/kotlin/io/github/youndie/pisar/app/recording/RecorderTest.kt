@@ -41,7 +41,11 @@ class RecorderTest {
                     frame(AudioFrame.Channel.Call, 160, 160, channels = 2),
                 ),
             )
-        val recording = Recorder(root, { companion }).start("app:us.zoom.xos", "Release sync")
+        val recording =
+            Recorder(
+                root,
+                { companion },
+            ).start("app:us.zoom.xos", "Release sync", participants = listOf("Аня", "Борис"))
         Thread.sleep(200)
         val end = recording.stop()
 
@@ -56,6 +60,12 @@ class RecorderTest {
                 .resolve("meta.json")
                 .readText()
                 .contains("\"title\":\"Release sync\""),
+        )
+        assertTrue(
+            end.directory
+                .resolve("meta.json")
+                .readText()
+                .contains("\"participants\":[\"Аня\",\"Борис\"]"),
         )
         assertTrue(
             end.directory

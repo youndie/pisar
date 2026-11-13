@@ -24,10 +24,11 @@ The documentation is layered; links run top to bottom.
 | API | `api/` | the two contracts: the MCP tools and the companion protocol | the modules on both sides |
 | Service | `services/` | the modules of this repository: what each owns, how it is built | this repository |
 
-**`main` describes what exists, and on 2026-11-12 that is research and a backlog.** There is no
-code. A feature, screen, contract or module that is not built is `status: draft` in an open pull
-request (research D11), so `features/`, `screens/`, `api/` and `services/` are empty here until the
-code they describe is.
+**`main` describes what exists.** On 2026-11-13 that is the research, the backlog and stage 1's
+capture: the companion, its protocol, the recorder and the `Recording` screen with plain controls. A
+feature, screen, contract or module that is not built is `status: draft` in an open pull request
+(research D11); one partly built says, at its top, what exists, what is target and what has not been
+observed in use (research D17).
 
 **Backlog** — [backlog.md](../backlog.md): the index and the decisions; the items themselves are
 one file each in [`backlog/`](backlog/), cited as `[B-03](backlog/B-03-rq1-capture.md)`.
@@ -77,8 +78,20 @@ machine only guards the membership.
 
 ### Services (2/5)
 
-- [x] [companion-macos](services/companion-macos.md) — the Swift capture process: its end of the companion protocol; capture is B-13
-- [x] [app](services/app.md) — the Compose Desktop app: the window, the app's end of the companion protocol
+- [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
+- [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
+
+### Features (1)
+
+One of the seven the brief lists:
+
+- [x] [feature-capture-call](features/feature-capture-call.md) — record a call's audio and the microphone as two channels without joining; silence is reported, not recorded
+
+### Screens / flows (1)
+
+One of seven:
+
+- [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, with plain controls until stage 5
 
 ### API (1)
 

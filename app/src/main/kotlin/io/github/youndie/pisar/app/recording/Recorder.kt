@@ -3,12 +3,14 @@ package io.github.youndie.pisar.app.recording
 import io.github.youndie.pisar.app.companion.AudioFrame
 import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.companion.WireFrame
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
@@ -25,15 +27,23 @@ interface CompanionProcess {
     fun destroy()
 }
 
-/** The companion as a child process; its stderr goes to [log]. */
+/**
+ * The companion as a child process; its stderr goes to [log]. A binary that cannot be started is a
+ * [CompanionException] like any other refusal, so the screen says why instead of the app failing.
+ */
 class OsCompanionProcess(
     binary: File,
     log: File,
 ) : CompanionProcess {
     private val process =
-        ProcessBuilder(binary.absolutePath)
-            .redirectError(ProcessBuilder.Redirect.appendTo(log))
-            .start()
+        try {
+            log.parentFile?.mkdirs()
+            ProcessBuilder(binary.absolutePath)
+                .redirectError(ProcessBuilder.Redirect.appendTo(log))
+                .start()
+        } catch (e: IOException) {
+            throw CompanionException("no_companion", "the companion cannot be started: ${e.message}")
+        }
     override val stdout: InputStream get() = process.inputStream
     override val stdin: OutputStream get() = process.outputStream
 
@@ -44,10 +54,12 @@ class OsCompanionProcess(
 
 /** Something that starts recordings: the [Recorder], or a fake in tests. */
 interface RecordingStarter {
+    /** [participants] are the expected others, by name; the owner is the microphone channel and is not listed. */
     fun start(
         source: String,
         title: String,
         microphone: String = "default",
+        participants: List<String> = emptyList(),
         onEvent: (ControlMessage) -> Unit = {},
     ): RecordingHandle
 }
@@ -98,13 +110,15 @@ class Recorder(
         source: String,
         title: String,
         microphone: String,
+        participants: List<String>,
         onEvent: (ControlMessage) -> Unit,
     ): ActiveRecording {
+        // Launched first: a companion that cannot start leaves no empty directory behind.
+        val process = launch()
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(now())
         val directory = root.resolve("recordings/$stamp-${UUID.randomUUID().toString().take(8)}")
         directory.mkdirs()
         val recording = ActiveRecording(directory, now, onEvent)
-        val process = launch()
         val client =
             CompanionClient(
                 process.stdout,
@@ -116,7 +130,7 @@ class Recorder(
         recording.attach(client, process)
         try {
             val version = client.handshake()
-            recording.meta(source, title, microphone, version.toString())
+            recording.meta(source, title, microphone, participants, version.toString())
             client.request { ControlMessage.start(it, source, microphone) }
         } catch (e: CompanionException) {
             client.close()
@@ -155,6 +169,7 @@ class ActiveRecording internal constructor(
         source: String,
         title: String,
         microphone: String,
+        participants: List<String>,
         protocol: String,
     ) {
         directory.resolve("meta.json").writeText(
@@ -162,6 +177,8 @@ class ActiveRecording internal constructor(
                 put("title", title)
                 put("source", source)
                 put("microphone", microphone)
+                // The expected others: a hint for matching voices later (B-18), not a list of voices.
+                put("participants", JsonArray(participants.map(::JsonPrimitive)))
                 put("startedAt", now().toString())
                 put("companionProtocol", protocol)
             }.toString() + "\n",

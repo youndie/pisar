@@ -1,0 +1,176 @@
+---
+id: feature-capture-call
+title: Capture a call
+type: feature
+status: active
+owner: unassigned
+involved_services:
+  - companion-macos
+  - app
+client_entries:
+  - screen-recording
+api:
+  - endpoint-companion-protocol
+tags: [capture]
+---
+
+# Capture a call
+
+**What exists:** the capture companion and its protocol (B-12, B-13), the recorder that writes a call
+to a directory (B-14), silence reported and an unheard call not stored (B-15), and the `Recording`
+screen with its three entries (B-16), all exercised through a companion over pipes and the real
+companion's source list. **Not yet observed:** a real call recorded end to end. Capture asks for the
+audio-capture and microphone permissions, which only the owner grants, and is measured in use as RQ1
+([B-03](../backlog/B-03-rq1-capture.md), research D17). **Target:** the design's drawing (stage 5), the
+participants' suggestions, `Library_Recording` and `Meeting_Processing`; the levels and the
+microphone's choice ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)).
+
+## 1. Overview
+
+The user is on a call in Zoom or in Google Meet in a browser. They start a recording in pisar, and
+pisar records what the call app plays and what the user's microphone hears, as two channels, without
+joining the call and without the other participants' software knowing. When the user stops, the
+recording is a meeting waiting to be transcribed.
+
+Why two channels: the microphone channel is the owner, by construction, and everything on the call
+channel is somebody else. That is the first of the three sources of speaker names (research D9), and
+it costs nothing to get right at capture and cannot be recovered afterwards.
+
+## 2. Business rules
+
+* pisar never joins a call and adds nothing to it (D1). It captures from the local machine.
+* A recording starts only when the user starts it: the owner's answer is a manual start only
+  (research §3). Nothing offers to record when a call begins.
+* A recording has two channels, the chosen source and the microphone. Each frame carries its sample
+  index and host time, so the channels line up by host time though the microphone runs on a clock of
+  its own (companion-macos, section 3).
+* The source is one application that is playing sound now, or all system sound. An application found
+  playing is preselected — the last one recorded, if it plays again; when none plays, all system sound
+  is still offered.
+* The user keeps hearing the call: capture does not mute the source.
+* A running recording is visible outside its panel: the title bar's button shows its timer, and the
+  menu bar's mark turns red. Closing the window does not stop it.
+* The companion stores nothing. Audio is written by the app, under the app's data directory.
+* Silence is reported, not recorded: after 10 s of a flat level on the call channel the user is told,
+  and a recording whose call never had a level stores no meeting.
+* A recording that loses its companion ends with what was captured, and says why.
+* A gap in capture is kept with the meeting as a gap, never closed up.
+* A meeting gets a title, by default «Созвон 12 ноя, 18:10» — the word for a call, the date and the
+  time — and an optional list of the expected others. The owner is always there and is not listed:
+  they are the microphone channel. *Target:* suggestions from known participants (they need the store).
+* The app says nothing about consent to being recorded (D15).
+* Nothing recorded leaves the machine (D5).
+
+## 3. Flow
+
+1. The user opens the setup sheet: from the record button in the title bar, or from the button of the
+   empty library.
+2. The app launches a companion, asks it for the sources (`listSources`) and closes it.
+3. The user confirms. The app launches the companion that records, sends `start` with the source; the
+   companion creates the capture and begins streaming frames.
+4. While it runs, the companion streams both channels and sends events; the app writes the audio and
+   shows the timer.
+5. The user stops. The app sends `stop`, closes the files, and the recording is a meeting.
+
+From the menu bar the user can skip steps 1–2: «Записать» starts at once with the last source.
+
+Both processes are local and one starts the other; there is no credential between them.
+
+## 4. Code anchors
+
+| Service | Code |
+|---|---|
+| companion-macos | `companion-macos/Sources/Companion/` — capture and the companion's end of the protocol |
+| app | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/` — the companion's lifecycle, the recorder, the screen's states |
+| app | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` — the `Recording` screen |
+| app | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` — the window and the menu bar |
+| app | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) — the contract both ends are written against |
+
+What the capture is built on, as read for the research (§1.1):
+
+| What | Where |
+|---|---|
+| Process taps | `$SDKROOT/System/Library/Frameworks/CoreAudio.framework/Headers/AudioHardwareTapping.h` |
+| What a tap can name and how it mixes | `$SDKROOT/System/Library/Frameworks/CoreAudio.framework/Headers/CATapDescription.h` |
+
+## 5. Scenarios (BDD / test cases)
+
+The automated scenarios run against a companion over pipes, which sends what a real one would; none
+has run on a real call (B-03).
+
+### Scenario: A call is recorded from the setup sheet
+* **Given:** an application is playing sound, and both permissions are granted
+* **When:** the user opens the setup sheet and presses Enter
+* **Then:** the screen passes through `Recording_Starting` to `Recording_Recording`, the event
+  `recordStart` fires
+* **And:** when the user stops, the screen passes through `Recording_Stopping`, the event `recordStop`
+  fires, and a meeting with two channels of audio is stored
+* **Automated:** `RecordingScreenTest`, `RecorderTest.a recording writes both channels and says it was stopped`
+* *Target:* both levels move; `Meeting_Processing` follows
+
+### Scenario: Capture reports silence instead of recording nothing
+* **Given:** the audio-capture permission is denied
+* **When:** a recording has run for 10 seconds
+* **Then:** the app is in `Recording_Silent`, and the event `captureSilent` has fired
+* **And:** no empty meeting is stored
+* **Automated:** `RecordingControllerTest.capture reports silence instead of recording nothing`
+
+### Scenario: No application is playing sound
+* **Given:** no application is playing sound
+* **When:** the user opens the setup sheet
+* **Then:** the screen is `Recording_SetupNoSource`: it says so and records all system sound
+* **Automated:** `RecordingScreenTest.the title bar opens Recording_SetupNoSource, and Enter records all system sound`
+
+### Scenario: The recording does not start
+* **Given:** the companion refuses to start the capture
+* **When:** the user confirms the setup sheet
+* **Then:** the screen is `Recording_StartFailed` with the reason in one line
+* **And:** no meeting is stored
+* **Automated:** `RecordingScreenTest.a refused start is Recording_StartFailed, and its retry opens the sheet again`, `RecorderTest`
+* *Target:* a way to `Settings_PermissionMissing`; until it is built, a line points at the system's settings
+
+### Scenario: A quick start from the menu bar
+* **Given:** a recording was made before, from some source
+* **When:** the user chooses «Записать» in the menu bar
+* **Then:** a recording starts with that source, the default title and no sheet
+* **Automated:** `RecordingControllerTest.a quick start records the last source with the default title and no sheet`
+* *Target:* the menu bar shows `MenuBar_Recording`
+
+### Scenario: The user reads another meeting while recording
+* *Target:* the library and its meetings are not built.
+* **Given:** a recording is running
+* **When:** the user opens another meeting in the library
+* **Then:** the library is in `Library_Recording`: the running recording is its first row, with the
+  timer, and a click on it returns to the recording panel
+
+### Scenario: The companion dies during a call
+* **Given:** a recording is running
+* **When:** the companion process exits
+* **Then:** the recording ends, what was captured is kept as a meeting, and the screen says why it ended
+* **And:** the app does not restart the companion into the same recording
+* **Automated:** `RecorderTest`, `RecordingControllerTest.a companion that dies ends the recording by itself`
+
+## 6. Out of scope
+
+* Turning the recording into text and speakers: `feature-transcribe` and `feature-speakers`, not
+  written yet.
+* A live transcript during the call. The owner's answer is no.
+* Detecting that a call has started.
+* Granting the permissions: `feature-onboarding-permissions`, not written yet.
+* Video and screen capture; Windows and Linux.
+
+## 7. Quirks
+
+None of these has been observed on a real call yet. They are what the research expects, each with the
+item that will observe it.
+
+* **A denied capture permission is expected to produce silence, not an error** (lead L3). The whole
+  `Silent` path exists because of it. Observed in [B-03](../backlog/B-03-rq1-capture.md).
+* **A browser may play a call from a helper process**, not from the process the user sees. A tap of
+  the application by bundle id takes its helpers in (D13); if it did not, the tap would be silent with
+  every permission granted — indistinguishable, from the app's side, from the quirk above. Observed in
+  [B-03](../backlog/B-03-rq1-capture.md).
+* **Without headphones the microphone channel also holds the remote voices.** Capture does nothing
+  about it; whether anything can is [B-06](../backlog/B-06-rq4-diarization-and-names.md).
+* **The capture path itself is not final.** If RQ1 falls back to ScreenCaptureKit, the permission is
+  a different one and the states that mention it change their text (research §1.1, consequence 5).

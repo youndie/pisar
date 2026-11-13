@@ -31,4 +31,12 @@ class RealCompanionTest {
             client.close()
         }
     }
+
+    @Test
+    fun `the sheet's source list comes from the real companion`() {
+        if (!binary.canExecute()) return
+        val log = Files.createTempFile("companion", ".log").toFile()
+        val listed = CompanionSourceLister { OsCompanionProcess(binary, log) }.list()
+        assertEquals(SystemSource.id, listed.first().id)
+    }
 }
