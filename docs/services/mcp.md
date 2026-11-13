@@ -1,0 +1,69 @@
+---
+id: mcp
+title: mcp
+type: service
+module: mcp
+tech_stack: [Kotlin/JVM, Ktor, MCP Kotlin SDK, kore-mcp]
+owner: unassigned
+depends_on:
+  - store
+publishes: []
+---
+
+# mcp
+
+## 1. Responsibility
+
+Serves the store to agents over MCP (research D4): a server inside the app's process, streamable HTTP on
+loopback, five read-only tools that return meetings, speakers and segments in the store's shape.
+
+It deliberately does **not**: write anything — write tools are a non-goal of the first version (B-23);
+listen anywhere but `127.0.0.1`; summarise (D3); keep the token or start itself — the app does (B-24).
+
+**What exists** ([B-23](../backlog/B-23-mcp-read-tools.md)): `PisarMcpServer` with kore-mcp's token
+guard and the `Origin` refusal; `PisarTools`; a `serve` command for a client pointed at it by hand.
+**What is target:** the app hosting it, the token kept, the settings snippet (B-24). **Not yet
+observed:** RQ6's questions (B-25).
+
+## 2. API contracts
+
+* **Contract:** [endpoint-mcp-tools](../api/endpoint-mcp-tools.md).
+* **Auth tiers:** one — a bearer token on the transport's route, and no `Origin`.
+
+## 2a. Code anchors
+
+| File | What is there |
+|---|---|
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarMcpServer.kt` | the server: CIO on loopback, kore-mcp, the `Origin` refusal |
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarTools.kt` | the five tools and their JSON |
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/McpTool.kt` | the wire names |
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/Serve.kt` | `serve`: a store over MCP from the command line |
+| `mcp/src/test/kotlin/io/github/youndie/pisar/mcp/PisarMcpServerTest.kt` | the tools through the SDK's client; 401 and 403 |
+
+## 3. How it is built
+
+`./gradlew :mcp:check`; `make build` runs it with the rest. By hand:
+
+```
+./gradlew :mcp:serve -Pstore=<pisar.db> -Pstate=<dir> [-Pimport=<recording>]
+```
+
+writes the token to `<dir>/token`, readable by its owner alone and never printed, and prints one line per
+tool called. A client is pointed at `http://127.0.0.1:54329/mcp` with `Authorization: Bearer <token>`.
+
+## 4. Dependencies
+
+| Kind | Name | What for |
+|---|---|---|
+| Module | store | what the tools read |
+| Library | `io.github.youndie:kore-mcp:0.1.17` | the guarded mount: token on the route, over kotlin-sdk-server 0.15.0 |
+| Library | `io.ktor:ktor-server-cio`, at the catalog's Ktor (3.6.0) | the HTTP engine |
+| Library, tests | `io.modelcontextprotocol:kotlin-sdk-client:0.15.0`, `ktor-client-cio` | a real MCP client |
+
+## 8. Quirks
+
+* **Port 54329**, clear of Daisy's 54321 (research §1.6), so both can run on one Mac.
+* **kore-mcp alone lets a foreign `Origin` through** (research §1.3, consequence 4): the refusal is pisar's,
+  installed on the route node kore-mcp mounts on. It belongs in kore-mcp; until it is there it is here.
+* **Inside kore-mcp's block, `tools` is the SDK server's own map**: a field of that name in
+  `PisarMcpServer` is shadowed there, so it is named as `this@PisarMcpServer.tools`.

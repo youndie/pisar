@@ -1,0 +1,40 @@
+The tool calls worked. The full transcript was too large to return in one piece, so I read the copy the tool saved to disk.
+
+## Meetings (newest first)
+
+| Meeting | Started (UTC) | Length |
+|---|---|---|
+| AMI TS3003a: remote control design (`20261105-100000-ami-ts3003a`) | 2026-11-05 10:00 | 1505.6 s (≈ 25 min 6 s) |
+| AMI ES2004a: remote control design (`20261103-100000-ami-es2004a`) | 2026-11-03 10:00 | 1049.4 s (≈ 17 min 29 s) |
+
+## Newest meeting: AMI TS3003a
+
+- **Started:** 2026-11-05 10:00 UTC
+- **Length:** 1505.6 s
+- **Source:** system
+- **Expected participants:** A, B, C, D
+- **Segments:** 319
+- **Transcript model:** parakeet-tdt-0.6b-v3-int8
+- **Diarizer:** pyannote-segmentation-3.0-int8 + wespeaker-resnet34-lm
+
+### Speakers
+
+No speaker has been named yet; all show as "unnamed".
+
+| Speaker id | Seconds spoken |
+|---|---|
+| voice-1 | 796.3 |
+| voice-3 | 96.0 |
+| voice-4 | 26.6 |
+| voice-2 | 15.8 |
+| unattributed | 0.7 |
+
+Together that's about 935 s of speech in a 1506 s meeting. voice-1 does most of the talking. They introduce themselves later as "Bart Boet and project manager".
+
+### First three transcript segments
+
+1. **voice-1**, 13.68 s: "Uh morning."
+2. **voice-1**, 16.77 s: "And see you all find your places."
+3. **voice-1**, 19.74 s: "Everybody's sitting on the right place. Yeah."
+
+Start times are seconds from the start of the call.

@@ -1,0 +1,3 @@
+20261103-100000-ami-es2004a, voice-1, 564.27 s, "selling price at twenty five euros"
+
+The same price comes up in a second meeting: 20261105-100000-ami-ts3003a, voice-1, 1121.71 s, "The selling price is uh twenty five Euros". The speaker in both is an unnamed voice, so voice-1 is the only id available.

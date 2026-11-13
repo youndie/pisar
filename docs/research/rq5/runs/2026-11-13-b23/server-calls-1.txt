@@ -1,0 +1,7 @@
+2026-11-13T03:12:55.161617Z listening on http://127.0.0.1:54339/mcp, 2 meetings
+2026-11-13T03:13:37.973892Z search_transcripts
+2026-11-13T03:13:37.974948Z search_transcripts
+2026-11-13T03:14:03.042201Z list_meetings
+2026-11-13T03:14:05.764630Z get_meeting
+2026-11-13T03:14:06.171161Z list_speakers
+2026-11-13T03:14:06.446555Z get_transcript

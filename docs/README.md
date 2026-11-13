@@ -26,7 +26,7 @@ The documentation is layered; links run top to bottom.
 
 **`main` describes what exists.** On 2026-11-13 that is the research, the backlog and stage 1's
 capture — the companion, its protocol, the recorder and the `Recording` screen with plain controls —
-and stage 2's transcription with speakers, and stage 3's store and search. A
+and stage 2's transcription with speakers, stage 3's store and search, and stage 4's MCP tools. A
 feature, screen, contract or module that is not built is `status: draft` in an open pull request
 (research D11); one partly built says, at its top, what exists, what is target and what has not been
 observed in use (research D17).
@@ -77,21 +77,23 @@ machine only guards the membership.
 
 - [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D12, eight risks, the fate of the brief's twelve leads
 
-### Services (4/5)
+### Services (5/5)
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
 - [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
 - [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and WeSpeaker; the models' manifest and store
 - [x] [store](services/store.md) — one SQLite file: meetings, participants, speakers and their embeddings, segments, audio files, the search index
+- [x] [mcp](services/mcp.md) — the MCP server on loopback and its five read-only tools
 
-### Features (4)
+### Features (5)
 
-Four of the seven the brief lists:
+Five of the seven the brief lists:
 
 - [x] [feature-capture-call](features/feature-capture-call.md) — record a call's audio and the microphone as two channels without joining; silence is reported, not recorded
 - [x] [feature-transcribe](features/feature-transcribe.md) — a recorded call becomes segments per channel, on the Mac, an hour in under ten minutes
 - [x] [feature-speakers](features/feature-speakers.md) — the owner is the microphone, the call's voices are diarized, the microphone's echo of the call is dropped
 - [x] [feature-library-and-search](features/feature-library-and-search.md) — meetings in one SQLite file, and a phrase found across them in any of its forms
+- [x] [feature-mcp-access](features/feature-mcp-access.md) — agents read meetings, transcripts, speakers and search over MCP, read-only
 
 ### Screens / flows (1)
 
@@ -99,6 +101,7 @@ One of seven:
 
 - [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, with plain controls until stage 5
 
-### API (1)
+### API (2)
 
 - [x] [endpoint-companion-protocol](api/endpoint-companion-protocol.md) — stdin/stdout frames between the app and the companion, every message, the recorded fixtures
+- [x] [endpoint-mcp-tools](api/endpoint-mcp-tools.md) — the MCP server's transport, auth tier and five read-only tools

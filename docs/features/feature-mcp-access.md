@@ -1,0 +1,89 @@
+---
+id: feature-mcp-access
+title: Agents read the meetings over MCP
+type: feature
+status: active
+owner: unassigned
+involved_services:
+  - mcp
+  - store
+client_entries: []
+api:
+  - endpoint-mcp-tools
+tags: [mcp]
+---
+
+# Agents read the meetings over MCP
+
+**What exists** ([B-23](../backlog/B-23-mcp-read-tools.md)): five read-only tools on a loopback server
+behind a bearer token, answered from the store; Claude Code called all five by hand. **Target:** the app
+running the server, the token kept between launches, and the snippet the owner pastes into a client
+(B-24, `Settings_McpOn`). **Not yet observed:** RQ6 — whether twenty real questions get answered through
+these tools (B-25).
+
+## 1. Overview
+
+pisar does not summarise (D3): it gives an agent the owner's meetings to work with. An agent — Claude
+Code, or any MCP client — asks for the meetings, a transcript, who spoke, or where something was said,
+and gets segments that say who said what and when.
+
+## 2. Business rules
+
+* The server listens on `127.0.0.1` and nowhere else.
+* Every request carries the bearer token; one without it is refused before any tool sees it.
+* A request with an `Origin` is refused: browsers send one, MCP clients do not.
+* Every tool is read-only.
+* A segment always carries its meeting, start, end, speaker id, speaker name or `unnamed`, and text.
+* A long transcript is read a page at a time.
+* A tool's refusal — an unknown meeting, a missing argument — is its result, which the agent reads.
+
+## 3. Flow
+
+1. *Target (B-24):* the owner turns MCP on; the app starts the server and shows the address, the token
+   and a snippet.
+2. The client connects with the token and lists the tools.
+3. The agent calls them as its question needs: a search first, then a meeting or a transcript.
+
+## 4. Code anchors
+
+| Service | Code |
+|---|---|
+| mcp | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/` — the server and the tools |
+| store | `store/src/main/kotlin/io/github/youndie/pisar/store/MeetingStore.kt` — what they read |
+| mcp | [endpoint-mcp-tools](../api/endpoint-mcp-tools.md) — the contract |
+
+## 5. Scenarios (BDD / test cases)
+
+### Scenario: An agent finds who said something, and when
+* **Given:** last week's meeting where Anna said the release moves to Friday
+* **When:** a client calls `search_transcripts` with "перенос релиза"
+* **Then:** it gets the segment with "Анна", the meeting's id and title, and the time
+* **Automated:** `PisarMcpServerTest.search_transcripts finds the release moved, with the meeting it is in`
+
+### Scenario: Every tool is listed read-only and answers in the store's shape
+* **Given:** a stored meeting
+* **When:** a client lists the tools and calls each
+* **Then:** the five are there, each read-only, and each segment has the six fields
+* **Automated:** `PisarMcpServerTest.the five read-only tools are listed, each marked read-only`, `PisarMcpServerTest.get_transcript returns every segment in the store's shape`
+
+### Scenario: A long transcript is read to its end
+* **Given:** a meeting longer than one page
+* **When:** a client asks again from `next_offset` until it is null
+* **Then:** the pages add up to the transcript
+* **Automated:** `PisarMcpServerTest.a long transcript comes a page at a time, and the pages add up to it`
+
+### Scenario: A browser page cannot reach the tools
+* **Given:** the server is running
+* **When:** a request comes with an `Origin`, or without the token
+* **Then:** it is refused, 403 or 401
+* **Automated:** `PisarMcpServerTest.a request with an Origin is refused, and one without the token too`
+
+## 6. Out of scope
+
+* Write tools: naming a voice, deleting a meeting. A non-goal of the first version.
+* MCP over stdio, or any address but loopback.
+
+## 7. Quirks
+
+* **A client that gets 401 may start OAuth** instead of saying the token is wrong (research §1.3); the
+  settings screen has to say the token is a bearer header (B-24).

@@ -250,6 +250,18 @@ the Inspector showed; the settings screen has to say a token is what the server 
 it harmless. A client that speaks only 2026-07-28 will not connect until the SDK knows that revision,
 so the SDK's version is watched, not pinned and forgotten.
 
+*Amended 2026-11-13 by B-23, the shipped tools from a real client* (`docs/research/rq5/runs/2026-11-13-b23/`):
+
+| Fact | Where verified |
+|---|---|
+| Claude Code 2.1.322 called all five tools against two AMI meetings and answered from them: the selling price with its meeting, voice and time; the meetings, a meeting, its speakers, its first segments | `claude-code-2.1.322-price.txt`, `claude-code-2.1.322-four-tools.txt`, `server-calls-1.txt` |
+| A 319-segment transcript was too large for Claude Code's tool result: it read a copy it saved to disk | `claude-code-2.1.322-four-tools.txt` |
+| Paged, Claude Code read `total`, asked from the right offset and returned the last two segments | `claude-code-2.1.322-paged.txt`, `server-calls-2.txt` |
+
+**Consequence 6 — a tool's result is bounded by the client, not by the server.** A transcript is paged
+(`get_transcript` takes `offset` and `limit`, and says `next_offset`); any tool added later that can
+return a meeting's worth of text is paged the same way.
+
 **Consequence 3 — the SDK sets a floor for the build.** kotlin-stdlib 2.4.21 and Ktor 3.5.2 arrive
 transitively. The repository skeleton ([B-02](../backlog/B-02-repository-skeleton.md)) checks that
 the compiler the build conventions bring is not older than the standard library the SDK pulls.

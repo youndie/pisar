@@ -1,0 +1,10 @@
+Meeting **20261105-100000-ami-ts3003a** has **319 segments**.
+
+The last two:
+
+| # | Start | Speaker | Text |
+|---|---|---|---|
+| 318 (offset 317) | 1472.42 s (≈ 24:32) | voice-1 (unnamed) | "Half an hour, I think." |
+| 319 (offset 318) | 1473.98 s (≈ 24:34) | voice-1 (unnamed) | "Okay. So good luck." |
+
+Both lines come from the same voice, `voice-1`, which nobody has named yet. `next_offset` came back as `null`, so these two really are the end of the transcript.
