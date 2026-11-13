@@ -19,14 +19,15 @@ when, and where the audio files are; and the full-text index that finds a phrase
 It is what the MCP tools will read (B-23).
 
 It deliberately does **not**: hold audio — a recording's WAV files stay in its directory, and the store
-lists them; transcribe or diarize (`pipeline`); expire or delete audio (B-22); decide when a recording is
-imported (the app, B-36).
+lists them; transcribe or diarize (`pipeline`); decide when a recording is imported or how long audio is
+kept (the app, B-36, B-22).
 
 **What exists:** the schema, the import of a processed recording, and the reads — meetings, segments in
 the contract's shape, speakers with their embeddings, audio files ([B-20](../backlog/B-20-schema-and-store.md));
 the search index, `search`, and naming a speaker of a meeting ([B-21](../backlog/B-21-full-text-search.md)).
 voice profiles: made by naming a voice, matched on import, undone or deleted by the owner
-([B-19](../backlog/B-19-voice-profiles.md)). **What is target:** retention (B-22).
+([B-19](../backlog/B-19-voice-profiles.md)); deleting a meeting, deleting its audio, and expiring audio
+older than a date ([B-22](../backlog/B-22-retention.md)).
 **Not yet observed:** a meeting the app recorded, processed and imported end to end (B-36).
 
 ## 2. API contracts
@@ -50,6 +51,7 @@ voice profiles: made by naming a voice, matched on import, undone or deleted by 
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Stems.kt` | words and their Snowball stems, Russian or English by script |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/VoiceMatching.kt` | which profile a voice is: cosine, mean, the measured thresholds |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/ProfilesTest.kt` | naming, the next meeting, a guess between two, undo, delete, the thresholds |
+| `store/src/test/kotlin/io/github/youndie/pisar/store/RetentionTest.kt` | a deleted meeting leaves no row, entry or file; profiles made again; audio deleted or expired |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/SearchTest.kt` | the brief's search, every word, English forms, the prefix, syntax, reindexing |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Segment.kt` | the segment as the MCP contract has it |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/MeetingStoreTest.kt` | a restart, the speakers, a second import, the schema, FTS5 in the driver |
@@ -91,6 +93,8 @@ voices unnamed (`ON DELETE SET NULL`).
 * **One connection, calls serialised on it**, in WAL mode: the MCP server's reads (B-23) will not block
   the writer once they come.
 * **Embeddings are little-endian float32 blobs**; a voice too short to embed has none, and is never matched.
+* **A profile is made again from the voices people named after it** each time one joins or leaves it,
+  so deleting a meeting takes its voices out of every profile; a profile with none left is deleted.
 * **A profile learns only from people.** A voice a profile named is not folded into it; only a voice a
   person names is, so a wrong guess does not drift the profile towards the wrong voice.
 * **The index is written in Kotlin, not by SQL**: a store at schema 1 has segments and no index, and is

@@ -262,8 +262,52 @@ public class MeetingStore private constructor(
                 meetingId,
                 speakerId,
             )
+            // The profile the voice left, if any, and the one it joined, each made again from its voices.
+            setOfNotNull(speaker.profileId?.takeIf { !speaker.autoNamed }, profile).forEach(::remake)
         }
     }
+
+    /** `Meeting_AudioDeleted`: the meeting's WAV files go; its transcript, speakers and index stay. */
+    @Synchronized
+    public fun deleteAudio(meetingId: String) {
+        val files = audio(meetingId)
+        update("DELETE FROM audio_files WHERE meeting_id = ?", meetingId)
+        val left = files.map { it.file }.filter { it.exists() && !it.delete() }
+        if (left.isNotEmpty()) throw StoreException("could not delete $left")
+    }
+
+    /**
+     * Deletes a meeting (B-22): its rows and its index entries in one transaction, then its recording's
+     * directory, audio and all. A profile its voices were named into is made again from the voices left,
+     * or deleted if none is.
+     */
+    @Synchronized
+    public fun deleteMeeting(meetingId: String) {
+        val meeting = meeting(meetingId) ?: return
+        val touched =
+            query(
+                "SELECT DISTINCT profile_id FROM speakers WHERE meeting_id = ? AND profile_id IS NOT NULL AND auto_named = 0",
+                meetingId,
+            ) { it.getString(1) }
+        transaction {
+            update("DELETE FROM segment_index WHERE meeting_id = ?", meetingId)
+            update("DELETE FROM meetings WHERE id = ?", meetingId)
+            touched.forEach(::remake)
+        }
+        if (meeting.directory.exists() && !meeting.directory.deleteRecursively()) {
+            throw StoreException("${meeting.directory} could not be deleted whole")
+        }
+    }
+
+    /** The audio of every meeting that started before [before] is deleted (B-22); the meetings' ids. */
+    @Synchronized
+    public fun expireAudio(before: Instant): List<String> =
+        meetings()
+            .filter { it.startedAt.isBefore(before) && audio(it.id).isNotEmpty() }
+            .map { m ->
+                deleteAudio(m.id)
+                m.id
+            }
 
     /** `Meeting_AutoNamed`, undone for one voice: the name a profile gave it is taken back. */
     @Synchronized
@@ -348,31 +392,45 @@ public class MeetingStore private constructor(
         connection.close()
     }
 
-    /** The profile named [name], made or with [embedding] folded into its mean; its id. */
+    /** The profile named [name], made from [embedding] if there is none; its id. Its mean is [remake]'s. */
     private fun enrol(
         name: String,
         embedding: FloatArray,
     ): String {
-        val existing = profiles().firstOrNull { it.name == name }
-        if (existing == null) {
-            val id = UUID.randomUUID().toString()
-            update(
-                "INSERT INTO profiles (id, name, embedding, created_at, samples) VALUES (?, ?, ?, ?, 1)",
-                id,
-                name,
-                blob(VoiceMatching.normalized(embedding)),
-                now().toString(),
-            )
-            return id
+        profiles().firstOrNull { it.name == name }?.let { return it.id }
+        val id = UUID.randomUUID().toString()
+        update(
+            "INSERT INTO profiles (id, name, embedding, created_at, samples) VALUES (?, ?, ?, ?, 1)",
+            id,
+            name,
+            blob(VoiceMatching.normalized(embedding)),
+            now().toString(),
+        )
+        return id
+    }
+
+    /**
+     * A profile made again from the voices people named after it, wherever they still are: their mean,
+     * and how many. A profile no voice is left of is deleted, with the names it gave by itself — so a
+     * deleted meeting leaves nothing of its voices behind (B-22).
+     */
+    private fun remake(profileId: String) {
+        val voices =
+            query(
+                "SELECT embedding FROM speakers WHERE profile_id = ? AND auto_named = 0 AND embedding IS NOT NULL",
+                profileId,
+            ) { floats(it.getBytes(1)) }
+        if (voices.isEmpty()) {
+            update("UPDATE speakers SET name = NULL, auto_named = 0 WHERE profile_id = ? AND auto_named = 1", profileId)
+            update("DELETE FROM profiles WHERE id = ?", profileId)
+            return
         }
-        val mean = VoiceMatching.fold(existing.embedding, existing.samples, embedding)
         update(
             "UPDATE profiles SET embedding = ?, samples = ? WHERE id = ?",
-            blob(mean),
-            existing.samples + 1,
-            existing.id,
+            blob(VoiceMatching.mean(voices)),
+            voices.size,
+            profileId,
         )
-        return existing.id
     }
 
     /** A new meeting's voices named by the profiles they match (B-19), marked as named by a profile. */

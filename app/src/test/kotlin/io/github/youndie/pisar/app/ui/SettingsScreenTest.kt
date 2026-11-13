@@ -75,6 +75,39 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `the audio's keeping is chosen from the storage section`() {
+        val chosen = mutableListOf<Int?>()
+        val none =
+            object : McpActions {
+                override fun turnOn() = Unit
+
+                override fun turnOff() = Unit
+
+                override fun newToken() = Unit
+
+                override fun copy(text: String) = Unit
+            }
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            setContent {
+                ToonTheme {
+                    SettingsScreen(McpState.Off(), none, retentionDays = null, onRetention = {
+                        chosen +=
+                            it
+                    })
+                }
+            }
+            awaitTag("settings-storage")
+            onNode(
+                androidx.compose.ui.test
+                    .hasText("30 дней"),
+            ).performClick()
+            mainClock.advanceTimeBy(500)
+        }
+        assertEquals(listOf<Int?>(30), chosen)
+    }
+
+    @Test
     fun `the last request is shown in the owner's time, or that there was none`() {
         assertEquals("Запросов с момента включения не было", lastCall(null, ZoneId.of("UTC")))
         assertEquals(

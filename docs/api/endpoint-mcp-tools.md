@@ -45,7 +45,7 @@ Every tool is marked `readOnlyHint`; nothing writes. Each answers one text conte
 | Tool | Arguments | Returns |
 |---|---|---|
 | `list_meetings` | `limit` (default 50) | `[{id, title, started_at, duration_seconds, participants}]`, newest first |
-| `get_meeting` | `meeting_id` | `{id, title, started_at, duration_seconds, source, participants, speakers, segments, transcript_model, diarizer?}` — `segments` is a count |
+| `get_meeting` | `meeting_id` | `{id, title, started_at, duration_seconds, source, participants, speakers, segments, audio, transcript_model, diarizer?}` — `segments` is a count, `audio` the channels whose audio is still kept (B-22) |
 | `get_transcript` | `meeting_id`, `offset` (default 0), `limit` (default 100, at most 500) | `{meeting_id, total, offset, segments, next_offset}`; `next_offset` is null on the last page |
 | `search_transcripts` | `query`, `limit` (default 20) | `[segment + {meeting_title, meeting_started_at}]`, best first — every word of the query, in any of its forms |
 | `list_speakers` | `meeting_id` | `[{id, speaker, named, auto_named, seconds}]` — `auto_named` when a voice profile, not a person, gave the name (B-19) |

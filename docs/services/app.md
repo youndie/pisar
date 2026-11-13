@@ -49,6 +49,7 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` | MCP on and off, the kept token, the last request; the snippets |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/storage/AudioRetention.kt` | how long audio is kept, applied at launch and when changed |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/ProcessingPanel.kt` | the panel above the open screen: models needed, downloading, the three stages, done, failed |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/processing/ProcessorTest.kt` | the wait for models, the download, the order, a failure and its retry |
@@ -73,7 +74,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 
 | Setting | Default | What for |
 |---|---|---|
-| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, and the companion's log in logs |
+| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |
 | `PISAR_MODELS` | the data directory's `models` | the model packages; a directory that already holds them, such as a cache |
 | `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, packaging's (B-30) |
 

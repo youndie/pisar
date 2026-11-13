@@ -29,15 +29,11 @@ internal object VoiceMatching {
         return x.indices.sumOf { x[it].toDouble() * y[it] }
     }
 
-    /** The mean of [samples] voices folded into [mean] and one more, both normalized first. */
-    fun fold(
-        mean: FloatArray,
-        samples: Int,
-        added: FloatArray,
-    ): FloatArray {
-        val m = normalized(mean)
-        val a = normalized(added)
-        return normalized(FloatArray(m.size) { (m[it] * samples + a[it]) / (samples + 1) })
+    /** A profile's embedding: the voices normalized, summed and normalized again. */
+    fun mean(voices: List<FloatArray>): FloatArray {
+        val sum = FloatArray(voices.first().size)
+        voices.map(::normalized).forEach { v -> v.indices.forEach { sum[it] += v[it] } }
+        return normalized(sum)
     }
 
     /**

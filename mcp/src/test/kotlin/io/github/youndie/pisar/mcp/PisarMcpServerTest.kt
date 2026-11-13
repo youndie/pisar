@@ -110,6 +110,8 @@ class PisarMcpServerTest {
             assertEquals("Release sync", meeting["title"]!!.jsonPrimitive.content)
             assertEquals(3, meeting["segments"]!!.jsonPrimitive.content.toInt())
             assertEquals(listOf("Анна", "Олег"), meeting["participants"]!!.jsonArray.map { it.jsonPrimitive.content })
+            // The test meeting has no WAV files: its audio reads as deleted.
+            assertEquals(emptyList(), meeting["audio"]!!.jsonArray.map { it.jsonPrimitive.content })
         }
     }
 

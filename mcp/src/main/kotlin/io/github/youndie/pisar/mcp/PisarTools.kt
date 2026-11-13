@@ -62,6 +62,8 @@ public class PisarTools(
             putJsonArray("participants") { m.participants.forEach { add(it) } }
             put("speakers", listSpeakers(id))
             put("segments", store.segments(id).size)
+            // The channels whose audio is still kept; empty once it is deleted or expired (B-22).
+            putJsonArray("audio") { store.audio(id).forEach { add(it.channel) } }
             put("transcript_model", m.transcriptModel)
             m.diarizer?.let { put("diarizer", it) }
         }

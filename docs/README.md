@@ -85,15 +85,16 @@ machine only guards the membership.
 - [x] [store](services/store.md) — one SQLite file: meetings, participants, speakers and their embeddings, segments, audio files, the search index
 - [x] [mcp](services/mcp.md) — the MCP server on loopback and its five read-only tools
 
-### Features (5)
+### Features (6)
 
-Five of the seven the brief lists:
+Six of the seven the brief lists:
 
 - [x] [feature-capture-call](features/feature-capture-call.md) — record a call's audio and the microphone as two channels without joining; silence is reported, not recorded
 - [x] [feature-transcribe](features/feature-transcribe.md) — a recorded call becomes segments per channel, on the Mac, an hour in under ten minutes
 - [x] [feature-speakers](features/feature-speakers.md) — the owner is the microphone, the call's voices are diarized, the microphone's echo of the call is dropped
 - [x] [feature-library-and-search](features/feature-library-and-search.md) — meetings in one SQLite file, and a phrase found across them in any of its forms
 - [x] [feature-mcp-access](features/feature-mcp-access.md) — agents read meetings, transcripts, speakers and search over MCP, read-only
+- [x] [feature-retention](features/feature-retention.md) — a meeting deleted whole or its audio alone, nothing of it left behind; audio kept for good or for a chosen number of days
 
 ### Screens / flows (2)
 

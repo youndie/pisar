@@ -53,9 +53,42 @@ fun SettingsScreen(
     state: McpState,
     actions: McpActions,
     modifier: Modifier = Modifier,
+    retentionDays: Int? = null,
+    onRetention: (Int?) -> Unit = {},
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
-    Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.TopStart) {
+    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Storage(retentionDays, onRetention)
+        Mcp(state, actions, zone)
+    }
+}
+
+/** How long audio is kept (B-22): the part of `Settings`' storage section that exists. */
+@Composable
+private fun Storage(
+    days: Int?,
+    onChange: (Int?) -> Unit,
+) {
+    val choices = io.github.youndie.pisar.app.storage.AudioRetention.CHOICES
+    Column(Modifier.testTag("settings-storage"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Line("Хранение аудио", ToonTypeScale.Title)
+        Line("Расшифровка остаётся всегда; по сроку удаляются только записи звука.", ToonTypeScale.Label)
+        io.github.youndie.toon.component.ToonRadioGroup(
+            options = choices.map { if (it == null) "Хранить всегда" else "$it дней" },
+            selected = choices.indexOf(days).coerceAtLeast(0),
+            onSelectedChange = { onChange(choices[it]) },
+            modifier = Modifier.testTag("settings-retention"),
+        )
+    }
+}
+
+@Composable
+private fun Mcp(
+    state: McpState,
+    actions: McpActions,
+    zone: ZoneId,
+) {
+    Box(contentAlignment = Alignment.TopStart) {
         when (state) {
             is McpState.Off -> {
                 Column(Modifier.testTag("Settings_McpOff"), verticalArrangement = Arrangement.spacedBy(16.dp)) {

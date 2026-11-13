@@ -96,7 +96,7 @@ class ProfilesTest {
         store.nameSpeaker(second, "voice-1", "Анна")
         val profile = store.profiles().single()
         assertEquals(2, profile.samples)
-        val expected = VoiceMatching.fold(anna, 1, stranger)
+        val expected = VoiceMatching.mean(listOf(anna, stranger))
         assertTrue(profile.embedding.indices.all { kotlin.math.abs(profile.embedding[it] - expected[it]) < 1e-6 })
         assertFalse(speaker(second, "voice-1").autoNamed)
     }

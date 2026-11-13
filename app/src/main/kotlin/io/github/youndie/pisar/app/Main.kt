@@ -36,6 +36,7 @@ import io.github.youndie.pisar.app.recording.OsCompanionProcess
 import io.github.youndie.pisar.app.recording.Recorder
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
+import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.McpActions
 import io.github.youndie.pisar.app.ui.ProcessingActions
@@ -66,6 +67,8 @@ fun main() {
     val paths = AppPaths.fromEnvironment()
     val launch = { OsCompanionProcess(paths.companion, paths.companionLog) }
     val store = MeetingStore.open(paths.store)
+    // Audio past the chosen days goes at launch; by default it is kept (B-22).
+    val retention = AudioRetention(paths.data.resolve("audio-retention-days")).also { it.apply(store) }
     // A stored recording becomes a meeting by itself: transcribed, diarized, imported (B-36).
     val processor = Processor(ModelStore(paths.models), store)
     val processingActions =
@@ -101,6 +104,7 @@ fun main() {
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
         val processing by processor.state.collectAsState()
+        var retentionDays by remember { mutableStateOf(retention.days()) }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -158,7 +162,16 @@ fun main() {
                         Column(Modifier.padding(8.dp)) {
                             ProcessingPanel(processing, processingActions)
                             if (settingsOpen) {
-                                SettingsScreen(mcpState, mcpActions)
+                                SettingsScreen(
+                                    mcpState,
+                                    mcpActions,
+                                    retentionDays = retentionDays,
+                                    onRetention = { days ->
+                                        retention.set(days)
+                                        retentionDays = days
+                                        scope.launch(Dispatchers.IO) { retention.apply(store) }
+                                    },
+                                )
                             } else {
                                 RecordingScreen(state, actions)
                             }
