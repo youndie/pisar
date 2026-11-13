@@ -13,6 +13,7 @@ data class AppPaths(
 ) {
     val companionLog: File get() = data.resolve("logs/companion.log")
     val lastSource: File get() = data.resolve("last-source.json")
+    val store: File get() = data.resolve("pisar.db")
 
     companion object {
         fun fromEnvironment(

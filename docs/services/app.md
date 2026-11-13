@@ -29,7 +29,9 @@ the recording phase's state holder, which turns the companion's `silent` into `R
 discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md));
 and the [`Recording` screen](../screens/screen-recording.md) with plain controls, its three entries —
 the title bar's button, the menu bar item, the empty screen — and the last source the menu bar's quick
-start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)). **What is target:** every other
+start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)); the store, opened at launch, and
+the MCP server, run when the owner turns it on in [`Settings`](../screens/screen-settings.md)
+([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)). **What is target:** every other
 screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
@@ -44,6 +46,9 @@ it needs the system's permissions (B-03, research D17).
 | `app/build.gradle.kts` | the module: Compose Desktop, toon-ui, appframe, kotlinx.serialization |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` | MCP on and off, the kept token, the last request; the snippets |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` | `Settings_McpOff`, `Settings_McpOn` |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt` | on, off, the token across launches and its mode, a new token, a taken port, the last request |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` | the source list from a companion of its own, the last source, the default title |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` | every state of the screen reached by clicks |
@@ -63,7 +68,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 
 | Setting | Default | What for |
 |---|---|---|
-| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `last-source.json`, and the companion's log in logs |
+| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, and the companion's log in logs |
 | `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, packaging's (B-30) |
 
 A binary that is not there is the companion's refusal `no_companion`, which the screen shows as

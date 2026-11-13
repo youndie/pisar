@@ -15,11 +15,11 @@ tags: [mcp]
 
 # Agents read the meetings over MCP
 
-**What exists** ([B-23](../backlog/B-23-mcp-read-tools.md)): five read-only tools on a loopback server
-behind a bearer token, answered from the store; Claude Code called all five by hand. **Target:** the app
-running the server, the token kept between launches, and the snippet the owner pastes into a client
-(B-24, `Settings_McpOn`). **Not yet observed:** RQ6 — whether twenty real questions get answered through
-these tools (B-25).
+**What exists:** five read-only tools on a loopback server behind a bearer token, answered from the store;
+Claude Code called all five by hand ([B-23](../backlog/B-23-mcp-read-tools.md)); the app runs the server
+when the owner turns it on in `Settings`, keeps the token across launches and shows the snippet to paste
+([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)). **Not yet observed:** RQ6 — whether twenty real
+questions get answered through these tools (B-25).
 
 ## 1. Overview
 
@@ -29,6 +29,9 @@ and gets segments that say who said what and when.
 
 ## 2. Business rules
 
+* MCP is off until the owner turns it on, and stays as they left it across launches.
+* The token is made once, kept readable by the owner alone, and replaced only when they ask; the old one
+  is refused at once.
 * The server listens on `127.0.0.1` and nowhere else.
 * Every request carries the bearer token; one without it is refused before any tool sees it.
 * A request with an `Origin` is refused: browsers send one, MCP clients do not.
@@ -39,8 +42,8 @@ and gets segments that say who said what and when.
 
 ## 3. Flow
 
-1. *Target (B-24):* the owner turns MCP on; the app starts the server and shows the address, the token
-   and a snippet.
+1. The owner turns MCP on in `Settings`; the app starts the server and shows the address, the token and
+   the snippet, which they paste into a client.
 2. The client connects with the token and lists the tools.
 3. The agent calls them as its question needs: a search first, then a meeting or a transcript.
 
@@ -72,11 +75,18 @@ and gets segments that say who said what and when.
 * **Then:** the pages add up to the transcript
 * **Automated:** `PisarMcpServerTest.a long transcript comes a page at a time, and the pages add up to it`
 
+### Scenario: A snippet pasted once keeps working
+* **Given:** the owner turned MCP on and pasted the snippet into a client
+* **When:** the app is quit and opened again
+* **Then:** MCP is on again with the same token, and the snippet still works
+* **And:** a new token from `Settings` locks the old one out
+* **Automated:** `McpAccessTest.the token and being on outlive the app, and the token is the owner's alone to read`, `McpAccessTest.a new token replaces the old, which is refused from then on`
+
 ### Scenario: A browser page cannot reach the tools
 * **Given:** the server is running
 * **When:** a request comes with an `Origin`, or without the token
 * **Then:** it is refused, 403 or 401
-* **Automated:** `PisarMcpServerTest.a request with an Origin is refused, and one without the token too`
+* **Automated:** `PisarMcpServerTest.a request with an Origin is refused, and one without the token too`, `RefusalsTest`
 
 ## 6. Out of scope
 
@@ -85,5 +95,5 @@ and gets segments that say who said what and when.
 
 ## 7. Quirks
 
-* **A client that gets 401 may start OAuth** instead of saying the token is wrong (research §1.3); the
-  settings screen has to say the token is a bearer header (B-24).
+* **A client that gets 401 may start OAuth** instead of saying the token is wrong (research §1.3);
+  `Settings_McpOn` says the token is a bearer header, and what an OAuth offer means.

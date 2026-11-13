@@ -95,11 +95,12 @@ Five of the seven the brief lists:
 - [x] [feature-library-and-search](features/feature-library-and-search.md) — meetings in one SQLite file, and a phrase found across them in any of its forms
 - [x] [feature-mcp-access](features/feature-mcp-access.md) — agents read meetings, transcripts, speakers and search over MCP, read-only
 
-### Screens / flows (1)
+### Screens / flows (2)
 
-One of seven:
+Two of seven:
 
 - [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, with plain controls until stage 5
+- [x] [screen-settings](screens/screen-settings.md) — the MCP part: off, and on with the address, the token and the snippet; the other three states are target
 
 ### API (2)
 

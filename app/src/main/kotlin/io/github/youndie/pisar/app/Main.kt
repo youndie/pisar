@@ -27,6 +27,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
+import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
 import io.github.youndie.pisar.app.recording.FileLastSource
 import io.github.youndie.pisar.app.recording.OsCompanionProcess
@@ -34,8 +35,14 @@ import io.github.youndie.pisar.app.recording.Recorder
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.ui.ControllerActions
+import io.github.youndie.pisar.app.ui.McpActions
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
+import io.github.youndie.pisar.app.ui.SettingsScreen
+import io.github.youndie.pisar.app.ui.copyToClipboard
+import io.github.youndie.pisar.store.MeetingStore
+import io.github.youndie.toon.component.ToonButton
+import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
@@ -59,11 +66,26 @@ fun main() {
             sources = CompanionSourceLister(launch),
             lastSource = FileLastSource(paths.lastSource),
         )
+    val store = MeetingStore.open(paths.store)
+    // Off until the owner turns it on in Settings; then on at every launch (B-24).
+    val mcp = McpAccess(paths.data, store).also { it.restore() }
+    val mcpActions =
+        object : McpActions {
+            override fun turnOn() = mcp.turnOn()
+
+            override fun turnOff() = mcp.turnOff()
+
+            override fun newToken() = mcp.newToken()
+
+            override fun copy(text: String) = copyToClipboard(text)
+        }
     application {
         val scope = rememberCoroutineScope()
         val actions = remember { ControllerActions(controller, scope) }
         val state by controller.state.collectAsState()
         var windowVisible by remember { mutableStateOf(true) }
+        var settingsOpen by remember { mutableStateOf(false) }
+        val mcpState by mcp.state.collectAsState()
         val running = state is RecordingState.Recording || state is RecordingState.Silent
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -75,6 +97,8 @@ fun main() {
         fun quit() {
             scope.launch(Dispatchers.IO) {
                 controller.stop()
+                mcp.close()
+                store.close()
                 withContext(Dispatchers.Main) { exitApplication() }
             }
         }
@@ -104,11 +128,22 @@ fun main() {
                     title = "pisar",
                     // macOS's own 28 dp clips the kit's 48 dp buttons; the design's bar is 52 dp (RQ8).
                     style = TitleBarStyle.forHost().copy(height = 52.dp),
-                    actions = { RecordButton(state, actions) },
+                    actions = {
+                        RecordButton(state, actions)
+                        ToonButton(
+                            if (settingsOpen) "Назад" else "Настройки",
+                            onClick = { settingsOpen = !settingsOpen },
+                            variant = ToonButtonVariant.Text,
+                        )
+                    },
                 ) {
                     ToonStage(Modifier.fillMaxSize()) {
                         // Content keeps 8 dp from the edges, where appframe's resize strip lies.
-                        RecordingScreen(state, actions, Modifier.padding(8.dp))
+                        if (settingsOpen) {
+                            SettingsScreen(mcpState, mcpActions, Modifier.padding(8.dp))
+                        } else {
+                            RecordingScreen(state, actions, Modifier.padding(8.dp))
+                        }
                     }
                 }
             }

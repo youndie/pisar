@@ -1,0 +1,85 @@
+package io.github.youndie.pisar.app.ui
+
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import io.github.youndie.pisar.app.mcp.McpAccess
+import io.github.youndie.pisar.app.mcp.McpSnippets
+import io.github.youndie.pisar.app.mcp.McpState
+import io.github.youndie.pisar.store.MeetingStore
+import io.github.youndie.toon.theme.ToonTheme
+import java.nio.file.Files
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.fail
+
+/** `Settings`' MCP part on its real content, with the real access behind it (B-24). */
+@OptIn(ExperimentalTestApi::class)
+class SettingsScreenTest {
+    private fun ComposeUiTest.awaitTag(tag: String) {
+        repeat(300) {
+            mainClock.advanceTimeByFrame()
+            if (onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
+            Thread.sleep(10)
+        }
+        fail("$tag never appeared")
+    }
+
+    @Test
+    fun `Settings_McpOff to Settings_McpOn and back, by hand, copying what a client needs`() {
+        val data = Files.createTempDirectory("pisar-settings").toFile()
+        val store = MeetingStore.open(data.resolve("pisar.db"))
+        val access = McpAccess(data, store, port = 0)
+        val copied = mutableListOf<String>()
+        val actions =
+            object : McpActions {
+                override fun turnOn() = access.turnOn()
+
+                override fun turnOff() = access.turnOff()
+
+                override fun newToken() = access.newToken()
+
+                override fun copy(text: String) {
+                    copied += text
+                }
+            }
+        try {
+            runComposeUiTest {
+                mainClock.autoAdvance = false
+                setContent {
+                    val state by access.state.collectAsState()
+                    ToonTheme { SettingsScreen(state, actions) }
+                }
+                awaitTag("Settings_McpOff")
+                onNodeWithTag("settings-mcp-on").performClick()
+                awaitTag("Settings_McpOn")
+                val on = assertIs<McpState.On>(access.state.value)
+                onNodeWithTag("settings-copy-token").performClick()
+                onNodeWithTag("settings-copy-command").performClick()
+                assertEquals(listOf(on.token, McpSnippets.claudeCode(on.url, on.token)), copied)
+                onNodeWithTag("settings-mcp-off").performClick()
+                awaitTag("Settings_McpOff")
+            }
+        } finally {
+            access.close()
+            store.close()
+        }
+    }
+
+    @Test
+    fun `the last request is shown in the owner's time, or that there was none`() {
+        assertEquals("Запросов с момента включения не было", lastCall(null, ZoneId.of("UTC")))
+        assertEquals(
+            "Последний запрос: 13.11, 15:05:03",
+            lastCall(Instant.parse("2026-11-13T12:05:03Z"), ZoneId.of("Europe/Moscow")),
+        )
+    }
+}

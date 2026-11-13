@@ -22,8 +22,8 @@ listen anywhere but `127.0.0.1`; summarise (D3); keep the token or start itself 
 
 **What exists** ([B-23](../backlog/B-23-mcp-read-tools.md)): `PisarMcpServer` with kore-mcp's token
 guard and the `Origin` refusal; `PisarTools`; a `serve` command for a client pointed at it by hand.
-**What is target:** the app hosting it, the token kept, the settings snippet (B-24). **Not yet
-observed:** RQ6's questions (B-25).
+The app hosts it since [B-24](../backlog/B-24-mcp-auth-and-client-setup.md), which also holds RQ5's
+refusals against it (`RefusalsTest`). **Not yet observed:** RQ6's questions (B-25).
 
 ## 2. API contracts
 
@@ -39,6 +39,7 @@ observed:** RQ6's questions (B-25).
 | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/McpTool.kt` | the wire names |
 | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/Serve.kt` | `serve`: a store over MCP from the command line |
 | `mcp/src/test/kotlin/io/github/youndie/pisar/mcp/PisarMcpServerTest.kt` | the tools through the SDK's client; 401 and 403 |
+| `mcp/src/test/kotlin/io/github/youndie/pisar/mcp/RefusalsTest.kt` | RQ5's refusals on raw HTTP: the token, the paths, `Host`, `Origin`, a LAN peer, a taken port |
 
 ## 3. How it is built
 

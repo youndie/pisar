@@ -14,7 +14,10 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
+import java.net.BindException
 
 /**
  * The MCP server inside the app's process (research D4): streamable HTTP on loopback only, mounted with
@@ -30,15 +33,28 @@ public class PisarMcpServer(
 ) : AutoCloseable {
     private var server: EmbeddedServer<*, *>? = null
 
-    /** Starts listening; returns the port, which is the one asked for unless that was 0. */
+    /**
+     * Starts listening; returns the port, which is the one asked for unless that was 0. A port another
+     * program holds is an [IOException]: Ktor reports it as its start's coroutine cancelled, with the
+     * bind failure somewhere down the causes, which a caller should not have to dig for.
+     */
     public fun start(): Int {
-        val started = embeddedServer(CIO, host = LOOPBACK, port = port) { module() }.start(wait = false)
-        server = started
-        return runBlocking {
-            started.engine
-                .resolvedConnectors()
-                .first()
-                .port
+        val started = embeddedServer(CIO, host = LOOPBACK, port = port) { module() }
+        try {
+            started.start(wait = false)
+            val bound =
+                runBlocking {
+                    started.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
+            server = started
+            return bound
+        } catch (e: CancellationException) {
+            started.stop(gracePeriodMillis = 0, timeoutMillis = 500)
+            val cause = generateSequence<Throwable>(e) { it.cause }.firstOrNull { it is BindException }
+            throw IOException("cannot listen on $LOOPBACK:$port: ${cause?.message ?: e.message}", e)
         }
     }
 

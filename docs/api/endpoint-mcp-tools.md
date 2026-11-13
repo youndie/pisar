@@ -16,9 +16,9 @@ parent_feature: feature-mcp-access
 
 What an agent reads of the owner's meetings (research D4): one MCP server inside the app's process,
 streamable HTTP, five tools, all read-only (B-23). **What exists:** the server and the tools, called from
-the SDK's own client in tests and from Claude Code 2.1.322 by hand. **What is target:** the app starting
-the server, the token kept between launches and the snippet a user pastes (B-24). **Not yet observed:**
-RQ6's twenty questions through these tools (B-25).
+the SDK's own client in tests and from Claude Code 2.1.322 by hand; the app starting the server from
+`Settings`, its token kept between launches, the snippet to paste, and RQ5's refusals held against it
+(B-24). **Not yet observed:** RQ6's twenty questions through these tools (B-25).
 
 ## Transport
 
@@ -87,6 +87,7 @@ A tool's refusal is its result, not a protocol error, so the agent reads it and 
 | Client | What it did | Raw lines |
 |---|---|---|
 | Kotlin SDK client 0.15.0, in the tests | listed the five tools, called each, read pages, got 401 and 403 | `PisarMcpServerTest` |
+| Raw HTTP, as RQ5's probe sent it | 401 without the token, wrong or not `Bearer`, and on `//mcp`, `/%6Dcp`, `/mcp/`, `/./mcp`, `/MCP` never 200; 403 for three `Origin`s; 400 for `Host: evil.example`; no connection on a LAN address | `RefusalsTest` |
 | Claude Code 2.1.322 (`claude -p`, one-off `--mcp-config`), 2026-11-13 | answered from two AMI meetings: the selling price with the meeting, the voice and the time (`search_transcripts`); the meetings, a meeting, its speakers and its first segments (the other four); the last two segments of 319 by paging | `docs/research/rq5/runs/2026-11-13-b23/` |
 
 ## Quirks
@@ -95,3 +96,6 @@ A tool's refusal is its result, not a protocol error, so the agent reads it and 
   319-segment transcript from a copy it saved to disk, saying it was too large for one result; a
   two-hour call is some 1,500 segments.
 * **The SDK logs through SLF4J and none is bound**: it warns once on stderr and logs nothing.
+* **A port another program holds is reported by Ktor as a cancelled coroutine**, the bind failure deep in
+  its causes; `PisarMcpServer.start` turns it into an `IOException` naming the port, and `Settings` shows
+  it.

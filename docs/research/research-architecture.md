@@ -258,6 +258,11 @@ so the SDK's version is watched, not pinned and forgotten.
 | A 319-segment transcript was too large for Claude Code's tool result: it read a copy it saved to disk | `claude-code-2.1.322-four-tools.txt` |
 | Paged, Claude Code read `total`, asked from the right offset and returned the last two segments | `claude-code-2.1.322-paged.txt`, `server-calls-2.txt` |
 
+*Amended 2026-11-13 by B-24: RQ5's refusals hold against the server pisar ships, the probe's cases
+rewritten as a test on raw HTTP (`mcp/src/test/kotlin/io/github/youndie/pisar/mcp/RefusalsTest.kt`). Ktor
+reports a port another program holds as its start's coroutine cancelled, the bind failure deep in the
+causes; the server turns it into an error that names the port.*
+
 **Consequence 6 — a tool's result is bounded by the client, not by the server.** A transcript is paged
 (`get_transcript` takes `offset` and `limit`, and says `next_offset`); any tool added later that can
 return a meeting's worth of text is paged the same way.
