@@ -25,7 +25,8 @@ The documentation is layered; links run top to bottom.
 | Service | `services/` | the modules of this repository: what each owns, how it is built | this repository |
 
 **`main` describes what exists.** On 2026-11-13 that is the research, the backlog and stage 1's
-capture: the companion, its protocol, the recorder and the `Recording` screen with plain controls. A
+capture — the companion, its protocol, the recorder and the `Recording` screen with plain controls —
+and stage 2's transcription. A
 feature, screen, contract or module that is not built is `status: draft` in an open pull request
 (research D11); one partly built says, at its top, what exists, what is target and what has not been
 observed in use (research D17).
@@ -76,16 +77,18 @@ machine only guards the membership.
 
 - [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D12, eight risks, the fate of the brief's twelve leads
 
-### Services (2/5)
+### Services (3/5)
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
 - [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
+- [x] [pipeline](services/pipeline.md) — a recording to a transcript with Parakeet v3, and the models' manifest and store
 
-### Features (1)
+### Features (2)
 
-One of the seven the brief lists:
+Two of the seven the brief lists:
 
 - [x] [feature-capture-call](features/feature-capture-call.md) — record a call's audio and the microphone as two channels without joining; silence is reported, not recorded
+- [x] [feature-transcribe](features/feature-transcribe.md) — a recorded call becomes segments per channel, on the Mac, an hour in under ten minutes
 
 ### Screens / flows (1)
 

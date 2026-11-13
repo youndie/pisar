@@ -133,7 +133,13 @@ that decides which. RQ3's write-up says how the choice is made, not only which m
 
 **Consequence 4 — a long call is cut before it is transcribed.** The 24-minute figure is for a
 GPU with 80 GB. A 60-minute call goes through voice activity detection and is transcribed in
-segments; peak memory is one of RQ3's three measured figures for this reason.
+segments; peak memory is one of RQ3's three measured figures for this reason. *Amended 2026-11-13
+([B-17](../backlog/B-17-transcription-pipeline.md)): the cut is by level, not by a voice detector —
+each channel's frames above about +12 dB over its own floor, joined across pauses under 0.6 s, at most
+25 s a piece. It needs no model, and the call channel's silence is digital. What it cannot tell, a
+cough from a word, the recognizer answers with no text. The runtime's Silero VAD (`Vad`,
+`silero_vad.onnx` of 644 KB in the `asr-models` release) is the alternative if RQ3 (B-05) finds the
+level cut splitting words or the microphone's room transcribed.*
 
 **Consequence 5 — model downloads are the only network traffic (D5), and they are large.** Between
 163 MB and 564 MB per transcription model, plus diarization models. The downloads need a manifest
@@ -153,6 +159,15 @@ and English meetings, not the owner's calls — but the first numbers from this 
 | Diarization with the WeSpeaker ResNet34-LM embedding: DER 16–25 % on three AMI meetings with the number of speakers given, 24–32 % with it found by a threshold; with the 3D-Speaker CAM++ embedding, 54 % | `docs/research/rq4/pre-run/README.md` |
 | A clustering threshold tuned on one meeting splits another into 15 speakers and merges a third into 2 | the same |
 | WeSpeaker diarization runs at RTF 0.30–0.43 — 18–26 minutes for an hour | the same |
+
+**Measured 2026-11-13 by B-17** (`docs/research/rq3/b17/README.md`), the pipeline as built on two AMI
+meetings shaped as the recorder writes them, 48 kHz, the microphone carrying the whole call:
+
+| Fact | Where verified |
+|---|---|
+| Both channels transcribed at RTF 0.150 and 0.106 — an hour in 9.0 and 6.4 minutes — with a peak of 1.60 and 1.39 GB | `docs/research/rq3/b17/runs/2026-11-13/` |
+| The runtime resamples any rate to 16 kHz inside `acceptWaveform`, with a windowed-sinc filter, logging once per stream | `k2-fsa/sherpa-onnx@v2.0.1!/sherpa-onnx/csrc/offline-stream.cc:136-160` |
+| The model package's own English sample, at 24 kHz, comes back word for word | `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/ParakeetTest.kt` |
 
 **Consequence 6 — B-17 starts with Parakeet v3 for both languages**: one model, no language router,
 inside the speed bar with room; GigaAM stays RQ3's Russian alternative, Whisper turbo is out on speed

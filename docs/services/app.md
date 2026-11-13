@@ -87,7 +87,7 @@ A binary that is not there is the companion's refusal `no_companion`, which the 
 | `call.wav`, `mic.wav` | 16-bit PCM at the channel's own rate and channel count, written as frames arrive |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
-| `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — and the frames per channel |
+| `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — the frames per channel, and each channel's first sample on the host clock, `firstHostTimeNanos`, by which the pipeline lines the channels up |
 
 **A gap becomes silence of its length**, so the file's time stays the call's time, and the list says
 where it is. The WAV header is patched on close; a file left by a crash before the close claims no data.

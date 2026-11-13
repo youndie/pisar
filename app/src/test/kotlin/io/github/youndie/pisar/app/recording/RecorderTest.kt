@@ -32,6 +32,25 @@ class RecorderTest {
     private val root: File = Files.createTempDirectory("pisar-recorder").toFile()
 
     @Test
+    fun `each channel's first host time goes into end_json, so the pipeline can line them up`() {
+        val companion =
+            FakeCompanion(
+                listOf(
+                    frame(AudioFrame.Channel.Call, 0, 160),
+                    frame(AudioFrame.Channel.Microphone, 1600, 160),
+                    frame(AudioFrame.Channel.Call, 160, 160),
+                ),
+            )
+        val end = Recorder(root, { companion }).start("system", "Clocks").also { Thread.sleep(200) }.stop()
+        assertTrue(
+            end.directory
+                .resolve("end.json")
+                .readText()
+                .contains("\"firstHostTimeNanos\":{\"call\":0,\"microphone\":100000000}"),
+        )
+    }
+
+    @Test
     fun `a recording writes both channels and says it was stopped`() {
         val companion =
             FakeCompanion(

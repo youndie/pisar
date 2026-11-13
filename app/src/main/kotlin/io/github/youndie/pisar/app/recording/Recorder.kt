@@ -151,6 +151,9 @@ class ActiveRecording internal constructor(
     private var process: CompanionProcess? = null
     private val writers = mutableMapOf<AudioFrame.Channel, WavWriter>()
     private val expected = mutableMapOf<AudioFrame.Channel, Long>()
+
+    /** Each channel's first sample on the host clock: where its file's time 0 is (research risk 5). */
+    private val firstHost = mutableMapOf<AudioFrame.Channel, Long>()
     private var gaps = 0
     private var callHeard = false
     private val done = CompletableFuture<RecordingEnd>()
@@ -205,6 +208,7 @@ class ActiveRecording internal constructor(
                 )
             }
         val next = expected[frame.channel] ?: frame.firstSample
+        firstHost.putIfAbsent(frame.channel, frame.hostTimeNanos)
         if (frame.firstSample > next) {
             val missing = frame.firstSample - next
             writer.writeSilence(missing)
@@ -276,6 +280,11 @@ class ActiveRecording internal constructor(
                 put("callFrames", end.callFrames)
                 put("microphoneFrames", end.microphoneFrames)
                 put("gaps", gaps)
+                // The pipeline lines the channels up by these: the microphone runs on a clock of its own.
+                put(
+                    "firstHostTimeNanos",
+                    buildJsonObject { firstHost.forEach { (channel, nanos) -> put(channel.name.lowercase(), nanos) } },
+                )
             }.toString() + "\n",
         )
         done.complete(end)
