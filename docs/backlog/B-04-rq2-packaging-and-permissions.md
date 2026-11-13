@@ -43,4 +43,4 @@ the owner's signed and notarized build installed on a Mac that has never seen it
 *2026-11-13, later:* the owner dropped notarization (B-30's answer): the app is used on this Mac only, so
 the build measured is `make app`'s, signed with the owner's `Apple Development` identity. The run: install
 it from a new user account on this Mac (the grants are per user), start a recording, read both prompts,
-then rebuild, reinstall and record again.
+then change something, `make install` again ([B-31](B-31-updates-keep-the-grant.md)) and record again.

@@ -91,7 +91,7 @@ report: docs-report
 
 # The product build: the four Gradle modules and the Swift companion, with their tests. Not part of
 # `check`, which is the documentation gate; CI runs both (.github/workflows/build.yaml).
-.PHONY: build package app references references-check
+.PHONY: build package app install references references-check
 build:
 	./gradlew build
 	cd companion-macos && swift build && swift test
@@ -104,10 +104,16 @@ package:
 
 # The app for this Mac (B-30): built, then signed with an Apple Development identity - the one that
 # expires last, or PISAR_SIGN_IDENTITY (a name or a SHA-1 hash) - with no notarization and no network.
-# Install it with `ditto app/build/compose/binaries/main/app/pisar.app /Applications/pisar.app`.
 app:
 	./gradlew :app:createDistributable
 	app/macos/sign-for-this-mac.sh app/build/compose/binaries/main/app/pisar.app $(PISAR_SIGN_IDENTITY)
+
+# An update (B-31): `make app`, then the installed app replaced - in /Applications, or PISAR_INSTALL_DIR.
+# The data directory is not touched; a build the installed app's grants would not carry over to is
+# refused unless PISAR_INSTALL_ANYWAY=1. Quit pisar first.
+PISAR_INSTALL_DIR ?= /Applications
+install: app
+	app/macos/install.sh app/build/compose/binaries/main/app/pisar.app "$(PISAR_INSTALL_DIR)"
 
 # The design's reference PNGs, one per artboard, drawn from the frozen project (B-28,
 # reference/design/README.md); `references-check` draws them again and fails on any byte that moved.
