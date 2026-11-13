@@ -48,8 +48,8 @@ Raw lines in `runs/2026-11-13/`: the main's own summary (`<meeting>.json`) and t
 - **With headphones the microphone holds the owner alone**, so the speech to transcribe is about the
   call's length once, not twice; that halves the ES2004a figure. Not measured: there is no such
   recording to time until the owner makes one (B-03).
-- **Diarization is not in these numbers.** The pre-run measured it at RTF 0.30–0.43 (research §1.2);
-  whether the 10-minute bar covers transcription alone or the whole pipeline is still the owner's
-  reading (consequence 7).
+- **Diarization is not in these numbers**, and need not be: the 10-minute bar is transcription's
+  alone (the owner, 2026-11-13; research §1.2, consequence 7). The pre-run measured diarization at
+  RTF 0.30–0.43, and B-18 the whole pipeline at 26–30 minutes an hour; those are reported, not scored.
 - **The runtime resamples each piece itself** — 48 kHz to the model's 16 kHz — and says so on stderr
   once per piece (392 and 664 times here). That cost is inside the wall time.

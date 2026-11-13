@@ -176,8 +176,9 @@ and English terms, or the comparison measures spelling.
 
 **Consequence 7 — B-18 diarizes with WeSpeaker ResNet34-LM, and with the expected participants' count
 as the number of clusters when it is known.** A threshold alone is the worst arm measured. The cost is
-time: diarization, not transcription, is the slow stage, and whether RQ3's 10-minute bar covers the
-whole pipeline is a reading the owner has not made.
+time: diarization, not transcription, is the slow stage. *Amended 2026-11-13, the owner's reading:*
+RQ3's 10-minute bar is transcription's alone, so diarization's minutes are reported beside it and
+are under no bar of RQ3's.
 
 **Measured 2026-11-13 by B-18** (`docs/research/rq4/b18/README.md`), the pipeline as built on the same
 two AMI meetings, four participants expected:
@@ -771,6 +772,7 @@ nothing here is open any more.
 | Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
 | Whose Cyrillic faces the references use | **the kit's**; see D16 | every reference with Russian text |
+| Whether RQ3's "a 60-minute call in at most 10 minutes" covers the whole pipeline (2026-11-13) | **no, transcription alone**; the pipeline's time is reported beside it (consequence 7 of §1.2) | RQ3's speed verdict |
 
 ---
 

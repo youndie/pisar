@@ -44,3 +44,10 @@ about the converted files or about calls that mix Russian with English terms.
   output leans toward that model's WER.
 - **Build to the end (research D17):** B-17 takes the transcription models now on the evidence of §1.2
   and B-34; this measurement is made on the owner's recordings when they exist.
+
+## Answer, 2026-11-13
+
+- **The speed bar is transcription's alone.** "A 60-minute call processed in at most 10 minutes" is
+  the time to transcribe both channels, model loading reported apart; diarization and the rest of the
+  pipeline are timed and reported beside it, not scored against it. On the AMI meetings that is 6.4–9.0
+  minutes an hour for transcription (B-17) against 26–30 for the whole pipeline (B-18).

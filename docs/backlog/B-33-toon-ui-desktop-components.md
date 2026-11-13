@@ -56,3 +56,12 @@ blockers. Written without this project's name, because toon-ui is public and pis
   byte they put it into the public repository. Rename on the way in, or keep the names.
 - The first acceptance criterion holds once #38 merges. The second — a published `toon-core` build
   carrying all ten — is toon-ui's work; this item stays `wip` until then.
+
+## Progress, 2026-11-13
+
+- **The first acceptance criterion holds**: #38 merged on 2026-11-12 as `youndie/toon-ui@fe69d34`, with
+  B-68–B-78 open in toon-ui's backlog, and B-68's question answered there — the working name is
+  replaced by `desktop` on the way in.
+- **The second does not yet**: no component is built. toon-ui's B-68 vendors the design project's
+  files, which reached this Mac on 2026-11-13 for [B-28](B-28-freeze-design-and-references.md); every
+  later item there waits on it. The item stays `wip`.

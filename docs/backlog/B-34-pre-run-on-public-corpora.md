@@ -37,6 +37,7 @@ pipeline should start with.
   24–32 % with a threshold, which does not carry from one meeting to another.
 - B-17 starts with Parakeet v3; B-18 with WeSpeaker and the expected participants' count (research
   §1.2, consequences 6 and 7). Two readings are the owner's before RQ3 is scored: how the reference
-  writes numbers and English terms, and whether the 10-minute bar covers diarization.
+  writes numbers and English terms, and whether the 10-minute bar covers diarization (answered
+  2026-11-13: it does not, the bar is transcription's alone).
 - Corpora and models live in `~/.cache/pisar-research` (2.4 GB), outside the repository; nothing of
   their audio is committed.

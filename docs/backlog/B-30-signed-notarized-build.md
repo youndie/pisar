@@ -59,3 +59,35 @@ Stage 6's exit needs three things only the owner has:
 3. **Whether the release comes from CI** now or when the repository gets a remote; until then the
    `.dmg` is built here with `make package`.
 
+## The owner's follow-up, 2026-11-13: is the certificate needed without publishing?
+
+**No, not for this Mac.** `Developer ID` and notarization exist for Gatekeeper, which assesses an app
+that arrived quarantined — downloaded, or copied from a mounted image someone sent. A bundle built
+here and run here carries no quarantine flag, and nothing asks for either.
+
+**What signing still decides is whether the permissions survive a rebuild.** Read with `codesign -d
+-r-` on 2026-11-13:
+
+| Signed with | Designated requirement | So a rebuild is |
+|---|---|---|
+| nothing given — the bundle as `make package` builds it now, `Signature=adhoc` | `cdhash H"3b4d97be…"` | a different program to the system: its own hash |
+| the `Apple Development` identity this Mac already holds, on a copy of the companion | `identifier "io.github.youndie.pisar.companion" and anchor apple generic and certificate leaf[subject.CN] = "Apple Development: …"` | the same program: the bundle id and the certificate, not the bytes |
+
+The permission grants are kept against that requirement. *Expected, not observed:* with the ad-hoc
+bundle each `make package` is asked for the microphone and audio capture again, and with the
+`Apple Development` identity it is not. Whether a grant survives a rebuild is RQ2's own question
+([B-04](B-04-rq2-packaging-and-permissions.md)) and B-31's acceptance, so the claim is theirs to
+settle. What a renewed `Apple Development` certificate does to the requirement was not checked.
+
+**The wiring as it stands cannot sign with that identity.** Compose 1.12.1 puts
+`Developer ID Application: ` in front of any identity that does not start with it or with the App
+Store's prefix (`compose-gradle-plugin-1.12.1.jar!/org/jetbrains/compose/desktop/application/internal/validation/ValidatedMacOSSigningSettings.class`,
+`getFullDeveloperID`), so `-Ppisar.sign.identity="Apple Development: …"` would look for an identity
+that does not exist. Signing for own use is a `codesign` pass of its own over the finished bundle — the
+companion, the runtime's libraries, then the app, each with its entitlements — after Compose builds
+it unsigned.
+
+**What that changes in the question above:** for the owner's own use, point 1 becomes that pass with
+the `Apple Development` identity — no notarization, no credentials, built and checked here — and
+point 2 a new user account on this Mac. Notarization stays wired for the day the app is given to
+someone else.
