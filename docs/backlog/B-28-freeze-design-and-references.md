@@ -1,7 +1,7 @@
 ---
 id: B-28
 title: "Freeze the design in the repository and export one reference PNG per artboard"
-status: question
+status: done
 priority: P2
 size: M
 stage: stage-5-ui
@@ -87,3 +87,39 @@ How the project's files reach the repository:
 2. **The owner moves the project into Claude** and shares it, after which it is read as an artifact.
 
 Until then the item waits; nothing of it is on the branch but this entry.
+
+## Answer, 2026-11-13
+
+The owner downloaded the project (*Meeting Content Stage 1 Review.zip* in `~/Downloads`), and allowed the
+three scripts its `support.js` loads from unpkg to be vendored.
+
+## Done, 2026-11-13
+
+[reference/design/README.md](../../reference/design/README.md) says what is where and how it is drawn.
+
+- **The freeze.** `reference/design/project/` is the download's 74 files, unchanged, with the zip's
+  sha256 recorded. The design's Cyrillic faces give way to the kit's (research D16) where the references
+  are drawn, not in the copy: `reference/design/departures/pisar-base.css` and `ROLES` in
+  `scripts/design-references.mjs`.
+- **The references.** `make references` draws all 189 artboards in about a minute, offline, from the seven
+  screen pages, each at the size `pisar-pages.js` gives it, into `reference/design/references/` (30 MB),
+  with `reference/design/references.json` naming each file's hash and the Chrome that drew it.
+- **AC: every row of the coverage table has its PNG** — the 189 names the design README's table lists
+  and the 189 files are the same set, compared by script; the renderer also refuses a full run of any
+  other count.
+- **AC: re-running the export on an unchanged snapshot changes no file** — `make references-check` drew
+  all 189 again into a temporary directory, byte-identical; so did partial runs on four screens.
+- **Checked by mutation** (each run with `--check`): Bright Cel's Cyrillic 100 heavier instead of 200
+  changes exactly the Bright Cel artboards of the screen checked; serving the project's own
+  `pisar-base.css` fails the run on the three font requests it makes to Google.
+- **Looked at**: `Recording_Setup`, `Recording_Recording` and `Recording_Stopping` in the three themes and
+  both sizes, `Meeting_Content`, `MenuBar_Recording`, `Onboarding_Welcome` — the kit's Cyrillic faces
+  everywhere, the spinner at its phase 0, the meters at their resting level.
+- **Found on the way**: a capture's pixels depended on the scroll path to it (a quirk in the README,
+  fixed); the pages never settle unless the kit's clock is stopped; Chrome honours
+  `font-variation-settings` inside `@font-face`, which lets the kit's weights carry over exactly.
+- **What the designer has not drawn** stays undrawn: the nine components' state sheets, the eight events'
+  frames, the icon page.
+- The `Recording` and `Settings` screen documents carry a `design:` block naming each state's Ink &
+  Gouache light reference at 1280 × 800; the other screens get theirs with their documents.
+

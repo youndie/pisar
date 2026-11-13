@@ -1,0 +1,1144 @@
+{
+  "chrome": "Chrome/157.0.8103.51",
+  "clock": 1320000000,
+  "viewport": {
+    "width": 1400,
+    "height": 1000
+  },
+  "references": [
+    {
+      "id": "Library_Empty_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "d809e1b6a6747e1553a83fb649f029b4d534b098451eb672e8048e5ea6648dc7"
+    },
+    {
+      "id": "Library_Empty_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "dad5e86fc08ba55a55bbefbb5543a0e44cb6f909dcf75a3b1f18acb5f6f998a6"
+    },
+    {
+      "id": "Library_Empty_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "31e6f688a59e360d767b20508d82135a0209660dc26353e12e540a3b097415bb"
+    },
+    {
+      "id": "Library_Empty_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "cb545fa80eceef44baadd12882613c233b41e9d27a4eb870ca55b2d6bfcaa36f"
+    },
+    {
+      "id": "Library_Empty_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "b7bf6e2e8985eb407383ec1754a1170a34c0bd48c7587ad68c9704cccd1aea81"
+    },
+    {
+      "id": "Library_Empty_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "86925c0a2ffaee5362dc5145f9dbe9866bc1c85aad43de175e8428b6c7c43c38"
+    },
+    {
+      "id": "Library_Content_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "1e830364ec13cdff6e06bcdb12b4372e5330b81341a23de1f09e2a5f712d392e"
+    },
+    {
+      "id": "Library_Content_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "174330c01a7125cd0c8e489ed7a6c2c546b923427e348f8508b8589262890878"
+    },
+    {
+      "id": "Library_Content_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "9a2a01d07bb8e0dd60713dc15e863ac1a78a56911fbc8edc6c2c816a967a7a93"
+    },
+    {
+      "id": "Library_Content_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "d2001a1967390d32cc2ec6c1e2834a1bff3a8dc7831676765e21e132e4b5167e"
+    },
+    {
+      "id": "Library_Content_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "2314592d5c1ce35226eb060f803a17d65f18221ab31db43ef2a88c8a8a2b800a"
+    },
+    {
+      "id": "Library_Content_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "df722f485575e62a6330ce43726b5e3998383e9ff65074f096e4caec7337ab6e"
+    },
+    {
+      "id": "Library_Recording_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4d0a188ba10eab4cde1e1b86b125410ce502a05d1ad598297211ab5b8c257bf6"
+    },
+    {
+      "id": "Library_Recording_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b13d75c390c3f443d16c3e1e4146f8c54e9d125b427c442888a2c832e72ddda4"
+    },
+    {
+      "id": "Library_Recording_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3cce639d2568cc8f7807a50b8a7d83d9f9408250290e8e929dd2047d38a562c2"
+    },
+    {
+      "id": "Library_Recording_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "7d3190b4a19d7ffa5255a716f1325d66f43f202949aced7dbcbdba30b5e8c6ac"
+    },
+    {
+      "id": "Library_Recording_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "344424efdd06aa9fbb7677e92a69f2d6e3c44e30250ffb3be5a478b540b6fa58"
+    },
+    {
+      "id": "Library_Recording_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "aff74bf02856eeb6497e536c08abce077f894633741f7fe60d71c9343acadf1a"
+    },
+    {
+      "id": "Library_SearchResults_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "217166d3612557793447c0e8f8514deb09efc3afae38f0e8e79dfdd52ca960ec"
+    },
+    {
+      "id": "Library_SearchResults_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "1212728c9a86618e6a9659c50e09c528ef7952ab3d09e5484577d245c20ce328"
+    },
+    {
+      "id": "Library_SearchResults_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "76aa0bb03a0d052866034f0f91e4b01a4e027ae17814eb37a775e27657db0536"
+    },
+    {
+      "id": "Library_SearchResults_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "bd8a2aceae009c2560cf0c10455e131f3d549a3001c28e92def8c12a68d01a54"
+    },
+    {
+      "id": "Library_SearchResults_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "a05ea336cabf4c3687ccd57b3d41d131b007cbb2e2a10a3f104ad5e42f83da9c"
+    },
+    {
+      "id": "Library_SearchResults_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "eb35d6a5203faf15ba975dfd78e44937dd12965c48ea21553cdf4b90d3018045"
+    },
+    {
+      "id": "Library_NoResults_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4415b8a9c74ca49e102ccb37b92ce1272066bd82112e88648b21b228784795da"
+    },
+    {
+      "id": "Library_NoResults_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b296a8f6c508c810aab3c0b21c6e90dc47bec73308841d171fc2a1506f94940c"
+    },
+    {
+      "id": "Library_NoResults_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "0be58a249ce0cce09e0d747feefcc53c297672d0ed465d31dc759161ed9736ad"
+    },
+    {
+      "id": "Library_NoResults_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "4894ab5aa216b7473806fb2ad0393be0f4d9f329bdccddbbc74a050aada5b995"
+    },
+    {
+      "id": "Library_NoResults_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "9da17827c470087c1c47b24adcaadef249830f735b8942eb5113b5f35dd3dd3f"
+    },
+    {
+      "id": "Library_NoResults_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "7ecab6a56e1f76ddbf3a3fd2fe0f2a107a106e8c417ecf2c81081cfa9b9cc288"
+    },
+    {
+      "id": "Recording_Setup_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "218a747e80c2a69b745b46b91bf787981ee6aaf6f9a0c81024b7ea26e5f7a570"
+    },
+    {
+      "id": "Recording_Setup_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6189a53d2b05dd96b96dc8628a1561581cd628c26e27a76c04e13dd48ad09f6a"
+    },
+    {
+      "id": "Recording_Setup_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "426c0440c958e6613ea373ced76d5ae8e9f690e634a2d8cdfc6a4f75589f358f"
+    },
+    {
+      "id": "Recording_Setup_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "a85e34454a0613e07c03c024c2543bb6756fcb801568f8a66e525ca2acdeac1a"
+    },
+    {
+      "id": "Recording_Setup_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "22ca1eda7eb607d4cd45e14534b55e2b21f3ce260e46090c53f10498ec9436c7"
+    },
+    {
+      "id": "Recording_Setup_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "22148cefaeca817dd103e530b08b8f59ad8b76a70b039fd99c87934ec8db91b6"
+    },
+    {
+      "id": "Recording_SetupNoSource_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6886d2325705524b93e41be7086b7a76e2f496108b527afa78b14a0d578ffc03"
+    },
+    {
+      "id": "Recording_SetupNoSource_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "f29e9ef38a262275f33745fc73627316a2271911b096242da34a29ffc1d898f0"
+    },
+    {
+      "id": "Recording_SetupNoSource_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "0151d42e4e64ab4a523febe65eaec0ac7f1e599be23e9a1d0148d41a113fa2c4"
+    },
+    {
+      "id": "Recording_SetupNoSource_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "470910aa30e9e2268b594ea6f1b59d603d3f6fbd4bad98c306f632f6867a4310"
+    },
+    {
+      "id": "Recording_SetupNoSource_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "ec306df5e18ba4daca87ed17971e27f196a300ff925d7712a62f7d98dcdf3b58"
+    },
+    {
+      "id": "Recording_SetupNoSource_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "791637ef1f805ec1b122ac4d168adfb70a1a4d2861c76d367e40d41bd9841918"
+    },
+    {
+      "id": "Recording_Starting_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4536fba8ea7d2ab775626bf0c3b5e2b5c02da7296c9537d404272aa14e96b211"
+    },
+    {
+      "id": "Recording_Starting_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3c70b7c7611a76313672ac9ee8b1e52b14f47affbb311e9ee76fc1882c711670"
+    },
+    {
+      "id": "Recording_Starting_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "91f9a0d08ae07d7ece7bcc50bd9d6f0398893742e0fa3e7cff53cbbe98809a8e"
+    },
+    {
+      "id": "Recording_Starting_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "5eb179e5876c4258ee773cc718980aa5c06a8e8c298eddba247ba5cd0b4bccf6"
+    },
+    {
+      "id": "Recording_Starting_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "36c7a94d14f0c2bd633a61077573481f702c470f75be4a8184e0d72883a78d8f"
+    },
+    {
+      "id": "Recording_Starting_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "e904177828712130446cabae68fb0a8817c82976403d1a2acd6b0d69dc1e64b7"
+    },
+    {
+      "id": "Recording_StartFailed_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b8553a7e43711515c945b89190fc6176a71d4af017250944a8c6d6927d157688"
+    },
+    {
+      "id": "Recording_StartFailed_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a6fcf3d68227038c8765657ba4d722f9f7bc4a60f46ffeb565931ec5cf439775"
+    },
+    {
+      "id": "Recording_StartFailed_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "d621aa06880e5887cf4309a17aae41334cc5f0fa24359e884390be975c717603"
+    },
+    {
+      "id": "Recording_StartFailed_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "85abc47d3439246e4abe60383fc76b95d0513095f4a0981c38119996b56d2bd1"
+    },
+    {
+      "id": "Recording_StartFailed_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "61de0f29aee0c36f1a3fd81ec98aa4fa9b5d6482535ffe080c7b0a6ec70b2983"
+    },
+    {
+      "id": "Recording_StartFailed_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "d136166dfa7c83eb65b6ae7989ff69a031f11815acb926c732bced2f144ea1d7"
+    },
+    {
+      "id": "Recording_Recording_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "70f5db2bc469d42d646e41446ec008e51e0bff46db87494f97ae2a3499245321"
+    },
+    {
+      "id": "Recording_Recording_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "21edf1282d9a2c4b56ec77084b2d24672fd23ec21378e04be6821a6d173517e5"
+    },
+    {
+      "id": "Recording_Recording_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a169dd2ba93158eb693af3ad184ebc27e6c6c4b2dff8712456d503144843205f"
+    },
+    {
+      "id": "Recording_Recording_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "4954f9bfb7715560645a154563c2fad8c503cdde436b7e5ff369b919f6ed8763"
+    },
+    {
+      "id": "Recording_Recording_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "9112e0cad2c8cc01d664a177ec98427b42f1e6f188d5c5e2ef5703e8f2d820a4"
+    },
+    {
+      "id": "Recording_Recording_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "2d693e8269096c5d82ceea89823f213332b94f4a7450504d34bfff1f29fcc34c"
+    },
+    {
+      "id": "Recording_Silent_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "f05e3e749bcca3851e6d257b591e83a41091856c429ebbc6bf6bbffc41ef3f89"
+    },
+    {
+      "id": "Recording_Silent_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3f4a59bf42788b6221576f4ac7f0f5ef8c17293f89e2199507045562d2302267"
+    },
+    {
+      "id": "Recording_Silent_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "2080cf88bb15ad55ce5d484dc3bdd1119856ec6425194246321bb2297df7b31a"
+    },
+    {
+      "id": "Recording_Silent_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "bdfe0a66970aea4c73953d6506708482999f0d53b826d6ff5ef19bbe6c9ce4fb"
+    },
+    {
+      "id": "Recording_Silent_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "ab060a02edf82017f84d68a3ded9a5633f2e430a97dd97c649603f9af036f541"
+    },
+    {
+      "id": "Recording_Silent_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "a12e8badf88cfa1365dbbf44f728b9fdbf479edee32a6e4e832ad0d3cb4f492b"
+    },
+    {
+      "id": "Recording_Stopping_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "92f67f9423602fb50e9ef197db9087173fd1c9e6a9bfcea49c18c2ead670b102"
+    },
+    {
+      "id": "Recording_Stopping_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "ecd7ca107f393bf8c8b8820bd05eca272b75ef208874221039989cf86cefaaa4"
+    },
+    {
+      "id": "Recording_Stopping_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "5566ba84c21b11bc89e4bb8ffcbe2db1a37c095cc426c99a9bb405ad30b79113"
+    },
+    {
+      "id": "Recording_Stopping_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "b478d4ad0df21b93f1718774cb0e1b19cb1fdf925b61be2b161215021f3f8562"
+    },
+    {
+      "id": "Recording_Stopping_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "d2ad3234aa6e325d936c0183acf0b14b1527148ad1066e75e55386b8fa5a5db6"
+    },
+    {
+      "id": "Recording_Stopping_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "1a92b9dd8a6223c69c00cfdaa8e79930b55f6267c17034cfcbba2961aa03f870"
+    },
+    {
+      "id": "Meeting_Processing_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "283a2e54d000c7cb74cb3a08d31aafc59fe497bc942b6e3cf6bbfaef3b190a42"
+    },
+    {
+      "id": "Meeting_Processing_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "1352f3dca3b795a38598dc159607d24e8eda31ff110cd2649a228ea55336258d"
+    },
+    {
+      "id": "Meeting_Processing_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "49851317547a28c23b59bfa7709770a48607d3e1d5c7b819276eae3b668d5601"
+    },
+    {
+      "id": "Meeting_Processing_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "904786055581b627724227465e2096b2183bed2c6617a5109aa208060ac05171"
+    },
+    {
+      "id": "Meeting_Processing_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "b8288f72d197e2547f7c9ad11f9142844551dc0320486533f684da965af2d54e"
+    },
+    {
+      "id": "Meeting_Processing_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "10583e0606d3869ccd38057a28e2639ad25f873d4860f8df13b58fe6ab69b233"
+    },
+    {
+      "id": "Meeting_Failed_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "cc4744da0d992019c4ed9392d54845331d7ae2fe64fc7ed736b9ff0698f6f4b9"
+    },
+    {
+      "id": "Meeting_Failed_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "9e9f0e51dd44d66b0850a7866b23224dcebf6962d04bdf4dacbef0daa6e3baee"
+    },
+    {
+      "id": "Meeting_Failed_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a930d9fd052a257567b2253ae4a99ec0faffd74677fbf08ece3301312357e7e4"
+    },
+    {
+      "id": "Meeting_Failed_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "3e6a88076cd14e77acd2fa01d5523228bc4fda050131b1d9cde0847504b4def9"
+    },
+    {
+      "id": "Meeting_Failed_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "0ec2c0c165dde0a87a08fcbb25ba6a1fe6c35b138a388ae92aa132c61152cb23"
+    },
+    {
+      "id": "Meeting_Failed_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "9d211a2be0015bad617ba7be45a12cbac2386fde8723761e89255589945300d5"
+    },
+    {
+      "id": "Meeting_Content_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "c52dc5291a00007b87288b9b1e01a094de65a2006a59befc62e3232a046ee9fc"
+    },
+    {
+      "id": "Meeting_Content_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b77ec7b0d4233f09473f91ec7f700a926d817591254bd67b239ab3570733c669"
+    },
+    {
+      "id": "Meeting_Content_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "5f02f0d107bfd2cb96343ba29436719dcb093621d76c9e1fce0438eff083c44f"
+    },
+    {
+      "id": "Meeting_Content_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "b5adc5ed3eecd4db3906b1a0d6aa6e17351e5ce77c4dfdcd71f0a0bbc8815b09"
+    },
+    {
+      "id": "Meeting_Content_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "8a1db0999826bf16a414423c0d624461bcf4a04fb14a70a97c137e4808e6f6a2"
+    },
+    {
+      "id": "Meeting_Content_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "4de9ba95e16a41364761de80fccebde16f4dd2287257eddf0e4ca01a0b89d885"
+    },
+    {
+      "id": "Meeting_AutoNamed_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "c1df74f4175ec115e69a93d20d51833873e9147501396076dafbecef9f7fcfd8"
+    },
+    {
+      "id": "Meeting_AutoNamed_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3ae0890a9099e8e70e925791e9086c852f81fda25020fd819fe8d5a35fc45592"
+    },
+    {
+      "id": "Meeting_AutoNamed_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "62abc8214fd62c793566369a13d97f9efef32a70877dca3ee718c9c8000324c8"
+    },
+    {
+      "id": "Meeting_AutoNamed_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "c8afd1d83723695317639f38ff593537da4ad5c1db1ca05c0273bc00e94faa43"
+    },
+    {
+      "id": "Meeting_AutoNamed_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "6f9a7993dd79c478365d42ea75a792392ee1952ccca10f6c42bf98f412fff19a"
+    },
+    {
+      "id": "Meeting_AutoNamed_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "a868d509d9d90249abe84f223b719485d4920f5dfe2e4087560523cead6ae848"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "7eca0ac5b4e61a4d5c6d57f926f456fa668bcc2b18afe282000fbed3d72a8296"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "bbb7f4b1a91864e0b45f713e53e9589ec8248ef4584764b9dce80cbdbfa69f86"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6b6032adb93c95a3c773ed3036e87982d2bfdc6da24248a4d493118838379fd6"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "6babbfd5db8f0f5c58e2630cd4ea878931e443f3422f7b2b64c5cbb602089e94"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "efff466d4364898efcaf56e499aeb00b93494e73bdd365de217295d1a910ea75"
+    },
+    {
+      "id": "Meeting_UnnamedSpeakers_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "0718f78521e19a41cc0bb8bbb575412623bb0f94183743150b62f84ffe1e2bb8"
+    },
+    {
+      "id": "Meeting_AddParticipant_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "2826b7df46d0dbcdeeedea14dfef06777b4a3e09236fcd83b1ed20fc896353fd"
+    },
+    {
+      "id": "Meeting_AddParticipant_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "9b6e8ccc772b3dd5bc04af1af8629e40d896a28f2d2e693547a7506405ae1d2d"
+    },
+    {
+      "id": "Meeting_AddParticipant_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "01f94eab9b22e00bef2aa949a85f8452dcf3f7403d5eb39d59c7eedc44740886"
+    },
+    {
+      "id": "Meeting_AddParticipant_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "3c8c9ebac50ec273ebfd28c925c093c28ddfdfa48b54b07e6553cb031a28b6fd"
+    },
+    {
+      "id": "Meeting_AddParticipant_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "c9de405bbff6f4d32c058f2fb9002d01df260b12a2a73058548ab7728edd9ac7"
+    },
+    {
+      "id": "Meeting_AddParticipant_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "1576c51559a111130714b8f0474497e3fb497acd729daf0b3e057e0e968fe4c5"
+    },
+    {
+      "id": "Meeting_ReassignTurn_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "648773f07db4d2f285339d84f35d6e59fdc981c953dd3babd34ab9ab9281e482"
+    },
+    {
+      "id": "Meeting_ReassignTurn_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "f7022dd13bd85aaf510228a66c2435e9b5d8022dd1edfdccf0e7c4c1bf36a356"
+    },
+    {
+      "id": "Meeting_ReassignTurn_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "05a7f046349d11e3c29f50d5d7c4c06c077861e5109cf545ab52715b359f579b"
+    },
+    {
+      "id": "Meeting_ReassignTurn_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "1310af086a1194771350eb425ae10052a5d174aface1f5f99c9d4f5f43419d72"
+    },
+    {
+      "id": "Meeting_ReassignTurn_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "de4c0d2c999d8aea16c249818ff4b3225dfba55fd27bbc2ae274bb32185dd58a"
+    },
+    {
+      "id": "Meeting_ReassignTurn_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "eb4d71988044844b3257fb9a6213d132539770d585840c19cd6e0b0a244df2df"
+    },
+    {
+      "id": "Meeting_Playing_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "568f3f7f86b10578b54fa7503578e5048b994659c030afbcd796abcc081f8c9d"
+    },
+    {
+      "id": "Meeting_Playing_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "427ed59603b33a38f94b0cd315d332541ffe7786514f1cee8a8db46703b9bab0"
+    },
+    {
+      "id": "Meeting_Playing_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "39b6f14caa411b646818a2c81c10f7c65bf8a0eb43b9f3faadb005be5a271149"
+    },
+    {
+      "id": "Meeting_Playing_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "020cd73665ea7a2adc277a5d7a523c39fdebc943651785e5ab17cf2d4ae7250c"
+    },
+    {
+      "id": "Meeting_Playing_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "34b9647d008566b2cabc107f114866c51d9f930c25f4973ab76b4b3708508aff"
+    },
+    {
+      "id": "Meeting_Playing_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "cdb38af52651d1dfa15ad791601e2c5e9c9f3f0ee5571199b6887e4fcb6614c5"
+    },
+    {
+      "id": "Meeting_Find_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "d2d46fc586e8700e6155d0986a44175402ca29b5e34c35b4dbff04e63d360730"
+    },
+    {
+      "id": "Meeting_Find_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "ee3f51e3352076f8ff164217b4c5c796337593a7c42ffe8158eba3db085c33cc"
+    },
+    {
+      "id": "Meeting_Find_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "8fdb7a9da8b35b2424a2a3b128addd56471ee1a9cee67054dfecdb1552986286"
+    },
+    {
+      "id": "Meeting_Find_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "0e1c3d09aae35ce0fd56fd8db5c4a0021f4f4f638580b384911afc637bd4b72b"
+    },
+    {
+      "id": "Meeting_Find_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "6adf945a59834b9ec718d218591dc683631c4359c1d66eb4f4950f07b453543c"
+    },
+    {
+      "id": "Meeting_Find_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "7ebf2114bb1a28468bb2ee1360076010b71edfc0c30bf89221bd5c600a161d21"
+    },
+    {
+      "id": "Meeting_AudioDeleted_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b942716a1d8a2bbbc005723229ea3ce8271e20bfeaa1ee72566b9a33664e554b"
+    },
+    {
+      "id": "Meeting_AudioDeleted_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "07e4332e06b62410259ad46d0623b8c1b3968d2134a968bf5619a93f4a5196e7"
+    },
+    {
+      "id": "Meeting_AudioDeleted_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3b0abf30588eb25008520c8a56c18276c336e4172272d5651e14b77ede14af5c"
+    },
+    {
+      "id": "Meeting_AudioDeleted_InkGouacheLight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "0edd8e8e301355fa1c797b9676d57c3192cba2b3b56bddb86cead69ddf4c5c2a"
+    },
+    {
+      "id": "Meeting_AudioDeleted_InkGouacheNight_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "0ab6d6c8c8e6a7c640f10e2685a19e641c1ca3d7493915e94a4b7b65caf35798"
+    },
+    {
+      "id": "Meeting_AudioDeleted_BrightCel_960x600",
+      "w": 960,
+      "h": 600,
+      "sha256": "48a0a04fbedd0efd17f6faa7bd4a01e15146b2dcea4eabaf2f3eace103168314"
+    },
+    {
+      "id": "Speakers_Empty_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "809332506137995d4992e6fb813c6f28402ea8cc20804b0cdb09a7909de6cb90"
+    },
+    {
+      "id": "Speakers_Empty_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4b71c5c47ad3deb466d14472438eb17f1dda031983ad4d2b07f426e2248816af"
+    },
+    {
+      "id": "Speakers_Empty_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a229c41f4350a9def420dba32f359536475b08868cbadab965bf4a4f6d707057"
+    },
+    {
+      "id": "Speakers_Content_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "2efae6b3448500af8ee8aae8099a9dde6d8d9e4c7a39842fe10947a85f533d32"
+    },
+    {
+      "id": "Speakers_Content_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6bd838210f89a9611d68e619549798c6b57babe26a541d87087441435706775b"
+    },
+    {
+      "id": "Speakers_Content_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "ad73a97dbf68545078f1c6cab62b57a6d5bee7846799df26ecb6ec00166e0321"
+    },
+    {
+      "id": "Speakers_Naming_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "e22b166019c750068cfdaa3926dfc0ade5464ebc5cdc0910af6556ba55616ee8"
+    },
+    {
+      "id": "Speakers_Naming_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "af536e7d30cbeac922dff567520c6a337583f072344c5197139e270e52ec1b09"
+    },
+    {
+      "id": "Speakers_Naming_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a6fcad24c069e11942e75db561d138906e8b747efef48b8fdd173802ffabb4a0"
+    },
+    {
+      "id": "Speakers_Merge_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "03f57f57036b2a18bbe167d40b2215da71dd6c854c75e0d27ca86af78bbe7203"
+    },
+    {
+      "id": "Speakers_Merge_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "79e5703653ed073982bb04c2f96a889561f786657cedb137b6cf26790c4c9329"
+    },
+    {
+      "id": "Speakers_Merge_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "04056b13cda18d7ee7f2347b654722d8a0165cfa4f1bd3e1f782240d73c34a8e"
+    },
+    {
+      "id": "Speakers_DeleteProfile_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6caf8c1327110c70cd2bfc671167b02a1a525d9513b0ba01d473be6d6fb05e64"
+    },
+    {
+      "id": "Speakers_DeleteProfile_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3ab51de087156f437220f06192c2b17f423e24e705c6282244aba6f6f6563469"
+    },
+    {
+      "id": "Speakers_DeleteProfile_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "f453c8bf0e967ceb4a3fbce1917b39e1aede5291fd661ec13afbfedcfc052f56"
+    },
+    {
+      "id": "Settings_Default_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "b0475f8676fe9ff1d9238c71a758c6902808a1ee17c3d8c97205c769bf2ec842"
+    },
+    {
+      "id": "Settings_Default_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "96e395987c60418c9cfc493ab715d7b4cafc2f65e6c8da9d47871a1d2657f0cd"
+    },
+    {
+      "id": "Settings_Default_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "977d3c7a7ce8c7c9edb1869af2add75d956b55141e9839ef536546aefc91b6ce"
+    },
+    {
+      "id": "Settings_ModelDownloading_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "442ed523d4beb23360f6391eda24e95b6d123fc6a42dbc5f089293e1da69eace"
+    },
+    {
+      "id": "Settings_ModelDownloading_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "30fc98cb7b76cf4c2b0c1ad3ba3580231dd12fd00f780cb6750fb1aa2c4a7c04"
+    },
+    {
+      "id": "Settings_ModelDownloading_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "7eeaf6f2522e56626aace858ce77f6a086a261ec3f350f53dfafefbb71a87aa6"
+    },
+    {
+      "id": "Settings_McpOff_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4989440c8afa366b482d799804139757dcdce34e76ecf2a4a1a621848fe4ea34"
+    },
+    {
+      "id": "Settings_McpOff_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "d1e25905f10e442a1a934aae7b8441ad2460639660032f962e9d55678c2bbeea"
+    },
+    {
+      "id": "Settings_McpOff_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "5624933c03f5285a6687d6ded99c0472a891311c0670cc35979bbb200ae315d4"
+    },
+    {
+      "id": "Settings_McpOn_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6db1b2537a50455bde3ebff22ee9a924858eaea74d66873647dd8885631231f5"
+    },
+    {
+      "id": "Settings_McpOn_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "90621d2beba8c4c13c063ebf60d9556b84b9382542acd819bdd7024777adbbef"
+    },
+    {
+      "id": "Settings_McpOn_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "2a5beba9982728cc84386f91253636355df0913941ee64d1e0d266165ed18102"
+    },
+    {
+      "id": "Settings_PermissionMissing_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a96d754b3aeb28beeb36a072476bff67c4086d4b5ae5a8fc8b31399a55314ae9"
+    },
+    {
+      "id": "Settings_PermissionMissing_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4aa952f0c93dcf2b174470543f3f8e2430815321e124ce3ed1bde6fbee44b753"
+    },
+    {
+      "id": "Settings_PermissionMissing_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "d19cfcbdceef9c253f7e8d1f1bac48781bc963cba39194d073dfb113ec445397"
+    },
+    {
+      "id": "Onboarding_Welcome_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "09bc82aa2fdd7f8f0ae924345b7b5d201be687f19aef2da69980c2ea5e081a5c"
+    },
+    {
+      "id": "Onboarding_Welcome_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "8feb4c79858106920d1d99113eb5b175ef47e701da305b58bb492e67da162a17"
+    },
+    {
+      "id": "Onboarding_Welcome_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "27ed9db4702882cc845bdf845c78645809001d1a84b4a48b668220e0871f67f4"
+    },
+    {
+      "id": "Onboarding_Microphone_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "3be23c9faafa09c2564b5d4eceeb483b942cbf526ce10b329fe75252fea2bd18"
+    },
+    {
+      "id": "Onboarding_Microphone_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "9ec31001620e4b55d7e5e99d5f36f7d12bb153c703b5f61fd6f8e30a518427dc"
+    },
+    {
+      "id": "Onboarding_Microphone_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "02a927ed6d0cd02db1ba6fb03af59abf5685ee6d016fb2b72cdfea90ee39d5fc"
+    },
+    {
+      "id": "Onboarding_SystemAudio_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "5cf93690760add25bc509984a472dda91c6841608e73ac93642caec4f1d32bc6"
+    },
+    {
+      "id": "Onboarding_SystemAudio_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "ec6c2447f46a4178beaf86722583960ed872b0ac9912ef7c74fd06b9add2048f"
+    },
+    {
+      "id": "Onboarding_SystemAudio_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6dcb184b9d8b75cc1017a194abc8504df2755ba061fb1964da6ff74467dfafb9"
+    },
+    {
+      "id": "Onboarding_ModelDownload_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "5bb64047428093a541032b75dff4fd050c0ea7786e3202c22936bd37c959f551"
+    },
+    {
+      "id": "Onboarding_ModelDownload_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a390d71e1bc128b481bf594e0391ac2724a50b8a437a2845e63e1768dd75638c"
+    },
+    {
+      "id": "Onboarding_ModelDownload_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "31ce309df1f101d80aeacaa046eee5fd504b17fefa63e4e58d66b4a92b16f993"
+    },
+    {
+      "id": "Onboarding_TestCapture_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "c609dd7e22bc6ba749b997a573ab617868215d6099e3fc660e495ba9404df51e"
+    },
+    {
+      "id": "Onboarding_TestCapture_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "1392a3122f81a3a21bec9077ea20b4dfd0166cf71c19cfc4f6f86b3f4b4b229f"
+    },
+    {
+      "id": "Onboarding_TestCapture_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "30baf6c467bbd908dab64373bf0072a31e986aacfba069a7de0ea9c3cda3cfb6"
+    },
+    {
+      "id": "Onboarding_Denied_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "11e05d02cd6e17796577e882328ef6edc4e7498363f536185db52b8e98713119"
+    },
+    {
+      "id": "Onboarding_Denied_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "2014deb935c44eb5e21e46a212114e86c0377789bfe5d9e8cd619ffa0b8e4aed"
+    },
+    {
+      "id": "Onboarding_Denied_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "6ccd5ea19b54ad6f273bb98f1d6197886e5f24cbe658f49f672674a5edd74e60"
+    },
+    {
+      "id": "MenuBar_Idle_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "997d9e5cf8dff0193706ef99c1f715ffca543ae1db9dedd257178711f746ccef"
+    },
+    {
+      "id": "MenuBar_Idle_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "4914e62b56b8d19d4714865816436a4abb651c8e0115cf4383b77c6c707f6fc1"
+    },
+    {
+      "id": "MenuBar_Idle_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "abe2b8f0b039edfec9a02f593021055bbf866da8d8fd3f5256d6a230e45812e9"
+    },
+    {
+      "id": "MenuBar_Recording_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "312bc574381e694f84794251cdbe041a7868428f04be62966936c673c5fd6edc"
+    },
+    {
+      "id": "MenuBar_Recording_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "1091ad3c0dd057c16d7a9e6484bc7cd6abe647031eba6789a5bf820871e399d1"
+    },
+    {
+      "id": "MenuBar_Recording_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "bec34efca65de223740b42b537343fbd359ac11f641a933896f609813527d7de"
+    },
+    {
+      "id": "MenuBar_Processing_InkGouacheLight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "215a33182b57b6af9de1e09655a0503d4ba293ed205f6d62efdaa49e196094a8"
+    },
+    {
+      "id": "MenuBar_Processing_InkGouacheNight",
+      "w": 1280,
+      "h": 800,
+      "sha256": "f1d9663fd6ee32d17cf0e31e3bec44f2e3ac320bc8d4f7b2d3f7f7e6294218f9"
+    },
+    {
+      "id": "MenuBar_Processing_BrightCel",
+      "w": 1280,
+      "h": 800,
+      "sha256": "a2783ed6ff763db813bb0b10f1352b7e32bd5b058e6cd5b31a235425b692cf12"
+    }
+  ]
+}

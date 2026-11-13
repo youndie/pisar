@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./pisar-pages.js?v=1"></script>
+<style>
+body{margin:0;background:#E6E2D8;color:#2B211C;font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#B4482A}a:hover{color:#2B211C}
+</style>
+</helmet>
+<section data-screen-label="Settings" style="padding:56px 56px 96px; display:flex; flex-direction:column; gap:56px;">
+  <div style="display:flex; flex-direction:column; gap:10px; max-width:880px;">
+    <div style="font:600 13px/1 Figtree; letter-spacing:.12em; text-transform:uppercase; color:#7A6E62;">pisar · Экран</div>
+    <div style="font:400 48px/1.1 Shrikhand; color:#2B211C;">Settings</div>
+    <div style="font:400 16px/1.55 Figtree; color:#4A3F37; text-wrap:pretty;">{{ desc }}</div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    <div style="font:800 12px/1 Figtree; letter-spacing:.12em; text-transform:uppercase; color:#7A6E62;">Состояния</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px 20px; font:700 15px/1.4 ui-monospace, Menlo, monospace;">
+      <sc-for list="{{ states }}" as="s" hint-placeholder-count="5"><a href="{{ s.href }}" style="color:#2B211C;">{{ s.st }}</a></sc-for>
+    </div>
+  </div>
+  <sc-for list="{{ states }}" as="sec" hint-placeholder-count="2">
+    <div id="{{ sec.st }}" style="display:flex; flex-direction:column; gap:18px;">
+      <div style="display:flex; flex-direction:column; gap:6px; max-width:900px;">
+        <div style="font:400 30px/1.1 Shrikhand; color:#2B211C;">{{ sec.st }}</div>
+        <div style="font:400 15px/1.5 Figtree; color:#4A3F37; text-wrap:pretty;">{{ sec.desc }}</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:40px; align-items:flex-start;">
+        <sc-for list="{{ sec.boards }}" as="b" hint-placeholder-count="3">
+          <dc-import name="PisarBoard" b="{{ b }}" hint-size="1280px,824px"></dc-import>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (!window.PISAR_PAGES) { this._w = setTimeout(go, 30); return; } this.forceUpdate(); }; go(); }
+  componentWillUnmount() { clearTimeout(this._w); }
+  renderVals() { const P = window.PISAR_PAGES && window.PISAR_PAGES['Settings']; if (!P) return { desc: '', states: [] }; return { desc: P.desc, states: P.states.map(s => ({ ...s, href: '#' + s.st })) }; }
+}
+</script>
+</body>
+</html>

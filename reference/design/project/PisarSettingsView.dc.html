@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:100%; height:100%; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ svgRef }}" width="{{ w }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:absolute; left:28px; top:22px; font-family:{{ t.display }}; font-size:28px; line-height:36px;">Настройки</div>
+  <div ref="{{ listRef }}" style="position:absolute; left:28px; right:30px; top:80px; bottom:12px; overflow-y:auto; scrollbar-width:none;">
+    <div style="display:flex; flex-direction:column; gap:18px; padding:6px 4px 24px 2px;">
+      <sc-if value="{{ missing }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarSheet" fill="warn" shape="banner" shadow="{{ 3 }}" padding="14px 18px" theme="{{ theme }}" hint-size="100%,110px">
+          <div style="display:flex; gap:14px; align-items:center; color:{{ t.ink }};">
+            <svg ref="{{ warnRef }}" width="24" height="24" style="display:block; overflow:visible; flex:none;"></svg>
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
+              <div style="font-weight:800; font-size:16px;">Нет доступа к звуку системы</div>
+              <div style="font-weight:600; font-size:14px; line-height:1.45; text-wrap:pretty;">Без него запись слышит только микрофон. Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного звука → включите pisar.</div>
+            </div>
+            <dc-import name="ToonButton" label="Открыть настройки" variant="outlined" width="{{ 210 }}" theme="{{ theme }}" hint-size="210px,52px"></dc-import>
+          </div>
+        </dc-import>
+      </sc-if>
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 32px; align-items:start;">
+        <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
+          <div style="padding:6px 0; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Звук</div>
+          <dc-import name="ToonListItem" icon="mic" title="Микрофон" sub="MacBook Pro" trailing="chevron" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <dc-import name="ToonListItem" icon="wave" title="Звук звонка" sub="Сам находит Zoom и Google Meet" trailing="chevron" index="{{ 1 }}" last="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <div style="padding:16px 0 6px; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Модели</div>
+          <dc-import name="ToonListItem" icon="download" title="Распознавание речи" sub="whisper-large-v3 · 1,6 ГБ" trailing="check" on="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <dc-import name="ToonListItem" icon="person" title="Разделение по голосам" sub="{{ diarSub }}" trailing="{{ diarTrail }}" on="{{ true }}" index="{{ 2 }}" last="{{ downloading }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <sc-if value="{{ downloading }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:8px; padding:2px 0 8px 56px;">
+              <dc-import name="ToonProgress" value="{{ 0.44 }}" width="{{ progW }}" theme="{{ theme }}" hint-size="300px,14px"></dc-import>
+              <div style="font-weight:600; font-size:13px; color:{{ t.muted }}; font-variant-numeric:tabular-nums;">210 из 480 МБ · около минуты · запись работает и без неё</div>
+            </div>
+          </sc-if>
+          <div style="padding:16px 0 6px; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Хранилище</div>
+          <dc-import name="ToonListItem" icon="folder" title="Папка с данными" sub="~/Library/Application Support/pisar" trailing="chevron" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <dc-import name="ToonListItem" icon="info" title="Занято 12,4 ГБ" sub="214 созвонов, из них 9,8 ГБ — аудио" trailing="none" index="{{ 1 }}" last="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <div style="font-weight:700; font-size:15px; padding:8px 0 8px;">Хранить аудио</div>
+          <dc-import name="ToonSegmented" labels="30 дней,90 дней,Всегда" selected="{{ 1 }}" width="{{ segW }}" theme="{{ theme }}" hint-size="360px,44px"></dc-import>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
+          <div style="padding:6px 0; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">MCP</div>
+          <dc-import name="ToonListItem" icon="link" title="MCP-сервер" sub="{{ mcpSub }}" trailing="switch" on="{{ mcpOn }}" last="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <sc-if value="{{ mcpOn }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:8px; padding:4px 0 6px;">
+              <sc-for list="{{ mcpRows }}" as="r" hint-placeholder-count="2">
+                <div style="display:flex; align-items:center; gap:10px; min-height:40px;">
+                  <div style="width:56px; font-weight:700; font-size:13px; color:{{ t.muted }};">{{ r.k }}</div>
+                  <div style="flex:1; min-width:0; font:600 14px/1.3 ui-monospace, Menlo, monospace; color:{{ t.text }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.v }}</div>
+                  <div title="Копировать" style="width:32px; height:32px; flex:none; cursor:pointer;"><svg ref="{{ r.ref }}" width="32" height="32" style="display:block; overflow:visible;"></svg></div>
+                </div>
+              </sc-for>
+              <dc-import name="PisarSheet" fill="surface2" shape="card" shadow="{{ 0 }}" padding="12px 14px" theme="{{ theme }}" hint-size="100%,130px">
+                <div style="display:flex; gap:10px; align-items:flex-start;">
+                  <pre style="flex:1; min-width:0; margin:0; font:600 12px/1.55 ui-monospace, Menlo, monospace; color:{{ t.text }}; white-space:pre; overflow:hidden;">{{ snippet }}</pre>
+                  <div title="Копировать конфиг" style="width:32px; height:32px; flex:none; cursor:pointer;"><svg ref="{{ cfgRef }}" width="32" height="32" style="display:block; overflow:visible;"></svg></div>
+                </div>
+              </dc-import>
+              <div style="font-weight:600; font-size:13px; color:{{ t.muted }};">Последний запрос — 2 минуты назад, Claude Code</div>
+            </div>
+          </sc-if>
+          <div style="padding:16px 0 6px; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Вид</div>
+          <dc-import name="ToonSegmented" labels="Ink & Gouache,Ночь,Bright Cel" selected="{{ themeIdx }}" width="{{ segW }}" theme="{{ theme }}" hint-size="360px,44px"></dc-import>
+          <dc-import name="ToonSwitch" label="Меньше движения" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,48px"></dc-import>
+          <div style="padding:16px 0 6px; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Разрешения</div>
+          <dc-import name="ToonListItem" icon="mic" title="Микрофон" sub="Разрешено" trailing="check" on="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+          <dc-import name="ToonListItem" icon="lock" title="Звук системы" sub="{{ sysSub }}" trailing="{{ sysTrail }}" on="{{ true }}" index="{{ 1 }}" last="{{ true }}" width="{{ colW }}" theme="{{ theme }}" hint-size="400px,72px"></dc-import>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute; right:10px; top:88px;">
+    <dc-import name="ToonScrollbar" target="{{ getList }}" theme="{{ theme }}" hint-size="14px,300px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:940,&quot;height&quot;:728},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Default&quot;,&quot;ModelDownloading&quot;,&quot;McpOff&quot;,&quot;McpOn&quot;,&quot;PermissionMissing&quot;],&quot;default&quot;:&quot;Default&quot;,&quot;tsType&quot;:&quot;'Default'|'ModelDownloading'|'McpOff'|'McpOn'|'PermissionMissing'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { w: 900, h: 700 };
+  rf = {}; els = {};
+  ref(k) { return this.rf[k] || (this.rf[k] = e => { this.els[k] = e; this.paint(); }); }
+  listRef = e => { this.list = e; };
+  getList = () => this.list;
+  rootRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const w = e.offsetWidth, h = e.offsetHeight; if (w && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), e = this.els;
+    if (e.svg) { const sc = E.sheet(T, this.state.w, this.state.h, { seed: 10 }); sc.L.push(E.L(E.inkLine(18, this.state.w - 18, 74, 2.8, T.seed + 3980), T.ink)); PK.paint(e.svg, sc); }
+    if (e.warn) PK.paint(e.warn, { L: E.icon(T, 'warning', 0, 0, { size: 24, color: T.ink, bold: true }), X: [] });
+    ['c0', 'c1', 'cfg'].forEach((k, j) => { if (e[k]) PK.paint(e[k], E.iconBtn32(T, { icon: 'copy', seed: j })); });
+  }
+  renderVals() {
+    const PK = window.PisarKit, p = this.props, t = this.k ? PK.tok(p) : {}, s = p.state || 'Default', w = this.state.w, colW = Math.floor((w - 58 - 6 - 32) / 2);
+    const on = s === 'McpOn', dl = s === 'ModelDownloading', miss = s === 'PermissionMissing';
+    return { t, w, h: this.state.h, theme: p.theme, colW, segW: Math.min(360, colW), progW: colW - 60, svgRef: this.ref('svg'), warnRef: this.ref('warn'), cfgRef: this.ref('cfg'), rootRef: this.rootRef, listRef: this.listRef, getList: this.getList,
+      missing: miss, downloading: dl, diarSub: dl ? 'pyannote 3.1 · загружается' : 'pyannote 3.1 · 480 МБ', diarTrail: dl ? 'none' : 'check',
+      mcpOn: on, mcpSub: on ? 'Включён · только на этом Mac' : 'Агент сможет искать по транскриптам', mcpRows: [{ k: 'Адрес', v: 'http://127.0.0.1:7429/mcp', ref: this.ref('c0') }, { k: 'Токен', v: 'pisar_tk_9f3c••••a21e', ref: this.ref('c1') }],
+      snippet: '"pisar": {\n  "url": "http://127.0.0.1:7429/mcp",\n  "headers": { "Authorization":\n    "Bearer pisar_tk_9f3c…a21e" }\n}',
+      themeIdx: { light: 0, night: 1, cel: 2 }[p.theme] ?? 0, sysSub: miss ? 'Нет доступа' : 'Разрешено', sysTrail: miss ? 'chevron' : 'check' };
+  }
+}
+</script>
+</body>
+</html>

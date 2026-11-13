@@ -1,0 +1,5 @@
+/* The project's pisar-base.css as the references are drawn with it (research D16, B-28): its Cyrillic
+   faces (Golos Text, Lobster, Nunito, Rubik 800) are gone, because toon-core draws Cyrillic in its own
+   faces; scripts/design-references.mjs serves those, at the kit's scales and weights, in place of the
+   Google Fonts stylesheet the pages link. The selection colour is the project's, unchanged. */
+::selection{background:var(--toon-sel-bg,#E9B53A);color:var(--toon-sel-fg,#2B211C)}

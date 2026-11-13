@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:{{ W }}px; box-sizing:border-box; padding:24px 28px 22px; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ svgRef }}" width="{{ W }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:relative; display:flex; flex-direction:column; gap:14px;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:16px;">
+      <div style="font-family:{{ t.display }}; font-size:26px; line-height:1.15;">Новая запись</div>
+      <div style="font-weight:600; font-size:13px; color:{{ t.muted }};">Enter — начать · Esc — закрыть</div>
+    </div>
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+        <div style="font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Источник звонка</div>
+        <sc-if value="{{ noSource }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:10px; align-items:flex-start; font-weight:700; font-size:15px; line-height:1.4;">
+            <svg ref="{{ warnRef }}" width="22" height="22" style="display:block; overflow:visible; flex:none;"></svg>
+            <div>Ни одно приложение сейчас не звучит.</div>
+          </div>
+        </sc-if>
+        <div style="margin-left:-10px;">
+          <dc-import name="ToonRadioGroup" options="{{ sources }}" value="{{ 0 }}" disabled="{{ busy }}" theme="{{ theme }}" hint-size="300px,156px"></dc-import>
+        </div>
+        <sc-if value="{{ noSource }}" hint-placeholder-val="{{ false }}">
+          <div style="font-weight:500; font-size:14px; line-height:1.45; color:{{ t.muted }}; text-wrap:pretty;">Как только в Zoom или Google Meet появится звук, приложение появится в списке.</div>
+        </sc-if>
+        <div style="height:6px;"></div>
+        <div style="font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">Микрофон</div>
+        <dc-import name="ToonLevelMeter" label="MacBook Pro" source="встроенный" icon="mic" level="{{ micLevel }}" animate="{{ micLive }}" width="{{ colW }}" seed="{{ 1 }}" theme="{{ theme }}" hint-size="320px,50px"></dc-import>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0; min-width:0; margin-top:4px;">
+        <div style="margin-left:-14px;">
+          <dc-import name="ToonTextField" label="Название" value="Созвон 12 ноя, 18:10" width="{{ colW }}" disabled="{{ busy }}" theme="{{ theme }}" hint-size="320px,106px"></dc-import>
+        </div>
+        <dc-import name="PisarParticipantsField" chips="Марина,Тимур" value="" open="{{ false }}" width="{{ colW }}" theme="{{ theme }}" hint-size="320px,160px"></dc-import>
+      </div>
+    </div>
+    <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; display:flex; align-items:center; gap:12px; min-height:48px; padding:0 4px;">
+        <svg ref="{{ errRef }}" width="22" height="22" style="display:block; overflow:visible; flex:none;"></svg>
+        <div style="flex:1; min-width:0; font-weight:700; font-size:15px; line-height:1.4; color:{{ t.dangerText }};">Нет доступа к звуку системы: macOS не дала разрешение на запись.</div>
+        <dc-import name="ToonButton" label="Открыть настройки" variant="outlined" width="{{ 200 }}" theme="{{ theme }}" hint-size="200px,52px"></dc-import>
+      </div>
+    </sc-if>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:2px;">
+      <dc-import name="ToonButton" label="Отмена" variant="text" width="{{ 130 }}" disabled="{{ busy }}" theme="{{ theme }}" hint-size="130px,52px"></dc-import>
+      <dc-import name="ToonButton" label="{{ goLabel }}" width="{{ 220 }}" loading="{{ busy }}" theme="{{ theme }}" hint-size="220px,52px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:800,&quot;height&quot;:560},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Setup&quot;,&quot;SetupNoSource&quot;,&quot;Starting&quot;,&quot;StartFailed&quot;],&quot;default&quot;:&quot;Setup&quot;,&quot;tsType&quot;:&quot;'Setup'|'SetupNoSource'|'Starting'|'StartFailed'&quot;},&quot;width&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:760,&quot;tsType&quot;:&quot;number&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;'ru'|'en'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { h: 460 };
+  svgRef = e => { this.el = e; this.paint(); };
+  warnRef = e => { this.wr = e; this.paint(); };
+  errRef = e => { this.er = e; this.paint(); };
+  rootRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const h = e.offsetHeight; if (h && h !== this.state.h) this.setState({ h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), W = +this.props.width || 760;
+    if (this.el) PK.paint(this.el, E.sheet(T, W, this.state.h, { r: [8, 8, 24, 16], seed: 6 }));
+    if (this.wr) PK.paint(this.wr, { L: E.icon(T, 'info', 0, 0, { size: 22, color: T.text }), X: [] });
+    if (this.er) PK.paint(this.er, { L: E.icon(T, 'warning', 0, 0, { size: 22, color: T.dangerText, bold: true }), X: [] });
+  }
+  renderVals() {
+    const PK = window.PisarKit, p = this.props, t = this.k ? PK.tok(p) : {}, s = p.state || 'Setup', W = +p.width || 760;
+    return { t, W, h: this.state.h, theme: p.theme, svgRef: this.svgRef, rootRef: this.rootRef, warnRef: this.warnRef, errRef: this.errRef,
+      noSource: s === 'SetupNoSource', failed: s === 'StartFailed', busy: s === 'Starting',
+      sources: s === 'SetupNoSource' ? 'Весь звук системы' : 'Zoom · идёт звонок,Chrome · вкладка Google Meet,Весь звук системы',
+      micLevel: s === 'Starting' ? 0 : .6, micLive: s !== 'Starting', colW: Math.floor((W - 56 - 28) / 2), goLabel: s === 'StartFailed' ? 'Попробовать снова' : 'Начать запись' };
+  }
+}
+</script>
+</body>
+</html>

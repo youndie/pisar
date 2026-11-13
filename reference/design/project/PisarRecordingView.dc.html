@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:100%; height:100%; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ svgRef }}" width="{{ w }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:absolute; left:32px; right:32px; top:{{ top }}px; display:flex; flex-direction:column; gap:{{ gap }}px;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <svg ref="{{ dotRef }}" width="20" height="20" style="display:block; overflow:visible; flex:none;"></svg>
+      <div style="flex:1; font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.text }};">{{ statusLabel }}</div>
+      <dc-import name="ToonButton" label="{{ stopLabel }}" variant="outlined" width="{{ 210 }}" loading="{{ stopping }}" theme="{{ theme }}" hint-size="210px,52px"></dc-import>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <div style="font-weight:800; font-size:{{ timerFs }}px; line-height:1; color:{{ t.text }}; font-variant-numeric:tabular-nums; letter-spacing:-.01em;">{{ elapsed }}</div>
+      <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+        <div style="font-family:{{ t.display }}; font-size:26px; line-height:1.2; color:{{ t.text }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Созвон 12 ноя, 18:10</div>
+        <svg ref="{{ editRef }}" width="20" height="20" style="display:block; overflow:visible; flex:none; cursor:pointer;"></svg>
+      </div>
+      <div style="font-weight:600; font-size:14px; color:{{ t.muted }};">Zoom · идёт звонок · начато в 18:10</div>
+    </div>
+    <sc-if value="{{ silent }}" hint-placeholder-val="{{ false }}">
+      <dc-import name="PisarSheet" fill="warn" shape="banner" shadow="{{ 3 }}" padding="12px 16px" theme="{{ theme }}" hint-size="100%,60px">
+        <div style="display:flex; align-items:center; gap:12px; color:{{ t.ink }}; font-weight:700; font-size:15px; line-height:1.4;">
+          <svg ref="{{ warnRef }}" width="22" height="22" style="display:block; overflow:visible; flex:none;"></svg>
+          <div style="flex:1; min-width:0; text-wrap:pretty;">Звонок молчит 10 секунд. Если в Zoom говорят, macOS могла не дать доступ к звуку.</div>
+          <div style="font-weight:800; white-space:nowrap; cursor:pointer; text-decoration-line:underline; text-decoration-style:wavy; text-decoration-color:{{ t.ink }}; text-decoration-thickness:2px; text-underline-offset:5px;">Проверить разрешения</div>
+        </div>
+      </dc-import>
+    </sc-if>
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px;">
+      <dc-import name="ToonLevelMeter" label="Микрофон" source="MacBook Pro" icon="mic" animate="{{ live }}" level="{{ 0.6 }}" width="{{ mw }}" seed="{{ 1 }}" theme="{{ theme }}" hint-size="290px,50px"></dc-import>
+      <dc-import name="ToonLevelMeter" label="Звонок" source="Zoom" icon="wave" state="{{ callState }}" animate="{{ live }}" level="{{ 0.7 }}" width="{{ mw }}" seed="{{ 4 }}" theme="{{ theme }}" hint-size="290px,50px"></dc-import>
+    </div>
+    <div style="max-width:520px;">
+      <dc-import name="PisarParticipantsField" chips="Марина,Тимур,Оля" value="" open="{{ false }}" width="{{ pw }}" helper="{{ helper }}" theme="{{ theme }}" hint-size="420px,160px"></dc-import>
+    </div>
+  </div>
+  <sc-if value="{{ roomy }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; left:32px; right:32px; bottom:22px; font-weight:500; font-size:14px; color:{{ t.muted }};">Транскрипт появится после остановки. Аудио и текст остаются на этом Mac.</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:940,&quot;height&quot;:728},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Recording&quot;,&quot;Silent&quot;,&quot;Stopping&quot;],&quot;default&quot;:&quot;Recording&quot;,&quot;tsType&quot;:&quot;'Recording'|'Silent'|'Stopping'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { w: 900, h: 700 };
+  refsMap = {}; els = {};
+  ref(k) { return this.refsMap[k] || (this.refsMap[k] = e => { this.els[k] = e; this.paint(); }); }
+  rootRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const w = e.offsetWidth, h = e.offsetHeight; if (w && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.k.alive = () => this.st() !== 'Stopping' && !PK.reduce(); this.k.wake(); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  st() { return this.props.state || 'Recording'; }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), s = this.st(), el = this.els;
+    if (el.svg) PK.paint(el.svg, E.sheet(T, this.state.w, this.state.h, { seed: 7 }));
+    if (el.dot) { if (s === 'Stopping') PK.paint(el.dot, { L: E.spinner(T, 10, 10, 7, PK.clock() / 1000 * 2 * Math.PI, 1, 1, T.primary), X: [] }); else { const R = 5.5 + 2 * (PK.reduce() ? 1 : E.recPulse(PK.clock())), g = E.shape(10 - R, 10 - R, 2 * R, 2 * R, [R, R * .95, R, R * .9], [1.4, 1.6, 2.2, 1.4], .35, T.seed + 3310, 2); PK.paint(el.dot, { L: [E.L(g.ink, T.ink), E.L(g.fill, T.danger)], X: [] }); } }
+    if (el.edit) PK.paint(el.edit, { L: E.icon(T, 'edit', 0, 0, { size: 20, color: T.muted }), X: [] });
+    if (el.warn) PK.paint(el.warn, { L: E.icon(T, 'warning', 0, 0, { size: 22, color: T.ink, bold: true }), X: [] });
+  }
+  renderVals() {
+    const PK = window.PisarKit, p = this.props, t = this.k ? PK.tok(p) : {}, s = this.st(), w = this.state.w, h = this.state.h, roomy = h > 600;
+    if (this.k && s === 'Stopping') this.k.alive = () => !PK.reduce();
+    return { t, w, h, theme: p.theme, svgRef: this.ref('svg'), dotRef: this.ref('dot'), editRef: this.ref('edit'), warnRef: this.ref('warn'), rootRef: this.rootRef,
+      statusLabel: s === 'Stopping' ? 'Сохраняю запись' : 'Идёт запись', stopLabel: 'Остановить · ⌘⇧R', stopping: s === 'Stopping', elapsed: '00:12:07',
+      silent: s === 'Silent', live: s !== 'Stopping', callState: s === 'Silent' ? 'silent' : 'live', mw: Math.floor((w - 64 - 24) / 2), pw: Math.min(520, w - 64),
+      top: roomy ? 28 : 16, gap: roomy ? 22 : (s === 'Silent' ? 8 : 12), timerFs: roomy ? 64 : (s === 'Silent' ? 38 : 44), roomy,
+      helper: roomy ? 'Помогают сопоставить голоса с именами после обработки.' : '' };
+  }
+}
+</script>
+</body>
+</html>

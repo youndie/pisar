@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+<style>
+body{margin:0;background:#E6E2D8;color:#2B211C;font-family:Figtree,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#B4482A}a:hover{color:#2B211C}
+</style>
+</helmet>
+<section data-screen-label="Window Layout" style="padding:56px 56px 96px; display:flex; flex-direction:column; gap:48px;">
+  <div style="display:flex; flex-direction:column; gap:10px; max-width:860px;">
+    <div style="font:600 13px/1 Figtree; letter-spacing:.12em; text-transform:uppercase; color:#7A6E62;">pisar · Этап 1 · Раскладка окна</div>
+    <div style="font:400 48px/1.1 Shrikhand; color:#2B211C;">Окно</div>
+    <div style="font:400 17px/1.55 Figtree; color:#4A3F37; text-wrap:pretty;">Два размера, оба с боковой панелью. Сцена окна — фон темы с текстурой гуаши, панели — бумажные листы на ней. Кнопки-светофор рисует оболочка окна, на макетах их место отмечено пунктиром. Все числа живут в <span style="font-family:ui-monospace, Menlo, monospace;">pisar-engine.js → PISAR.layout</span>.</div>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:10px 28px; max-width:1100px;">
+    <sc-for list="{{ specs }}" as="s" hint-placeholder-count="8">
+      <div style="display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1.5px solid #CBC3A6;">
+        <div style="font:600 15px/1.35 Figtree; color:#2B211C;">{{ s.k }}</div>
+        <div style="font:700 14px/1.35 ui-monospace, Menlo, monospace; color:#2B211C; white-space:nowrap;">{{ s.v }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-for list="{{ boards }}" as="b" hint-placeholder-count="2">
+    <div id="{{ b.id }}" style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:baseline; gap:12px;"><div style="font:400 28px/1 Shrikhand; color:#2B211C;">{{ b.title }}</div><div style="font:500 14px/1 Figtree; color:#6B5F55;">{{ b.sub }}</div></div>
+      <div style="position:relative; width:{{ b.W }}px; height:{{ b.H }}px;">
+        <dc-import name="PisarWindow" theme="light" width="{{ b.W }}" height="{{ b.H }}" selected="ru" hint-size="1280px,800px"></dc-import>
+        <div style="position:absolute; inset:0; pointer-events:none;">
+          <sc-for list="{{ b.boxes }}" as="r" hint-placeholder-count="0">
+            <div style="position:absolute; left:{{ r.x }}px; top:{{ r.y }}px; width:{{ r.w }}px; height:{{ r.h }}px; border:1.6px dashed #2F6FB0; box-sizing:border-box;">
+              <div style="position:absolute; left:{{ r.lx }}px; top:{{ r.ly }}px; padding:4px 8px; background:#2F6FB0; color:#F4EBD6; font:700 12px/1.3 Figtree; white-space:nowrap; border-radius:4px;">{{ r.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.ok = true; this.forceUpdate(); }; go(); }
+  componentWillUnmount() { clearTimeout(this._w); }
+  renderVals() {
+    if (!this.ok) return { specs: [], boards: [] };
+    const P = window.PisarKit.E().PISAR, L = P.layout;
+    const specs = [
+      { k: 'Полоса изменения размера', v: `${L.edge} dp` }, { k: 'Отступ панелей от края', v: `${L.inset} слева · ${L.right} справа · ${L.bottom} снизу` },
+      { k: 'Заголовок окна', v: `${L.titleH} dp` }, { k: 'Светофор (оболочка)', v: 'x 14–66 · y 20–32' },
+      { k: 'Боковая панель', v: `${L.sidebar.min}–${L.sidebar.max}, по умолчанию ${L.sidebar.def}` }, { k: 'Панель при ширине < 1200', v: `${L.sidebar.compact}` },
+      { k: 'Ручка между панелями', v: `${L.split} dp` }, { k: 'Строка текста', v: `до ${L.textMax} px ≈ 70 знаков` },
+      { k: 'Шапка созвона', v: `${L.meetingHead} dp` }, { k: 'Плеер', v: `${L.playerH} dp` },
+      { k: 'Скроллбар от края окна', v: `≥ ${L.right + 10} dp` }, { k: 'Скругление окна', v: `${L.radius} dp` },
+    ];
+    const board = (W, H) => {
+      const sbw = W < 1200 ? L.sidebar.compact : L.sidebar.def, top = L.titleH, ch = H - top - L.bottom, cX = L.inset + sbw + L.split;
+      return { id: `Layout_${W}x${H}`, title: `${W} × ${H}`, sub: W === 1280 ? 'референсный размер' : 'минимальный размер окна', W, H, boxes: [
+        { x: L.edge, y: L.edge, w: W - 2 * L.edge, h: H - 2 * L.edge, label: `${L.edge} dp от края: полоса изменения размера`, lx: W - 2 * L.edge - 290, ly: H - 2 * L.edge - 30 },
+        { x: 14, y: 20, w: 52, h: 12, label: 'светофор', lx: 60, ly: -4 },
+        { x: L.inset, y: top, w: sbw, h: ch, label: `ToonSidebar ${sbw}`, lx: 8, ly: ch - 34 },
+        { x: L.inset + sbw, y: top + ch / 2 - 60, w: L.split, h: 120, label: `ToonSplitHandle ${L.split}`, lx: 22, ly: 48 },
+        { x: cX, y: top, w: W - cX - L.right, h: ch, label: `содержимое ${W - cX - L.right} × ${ch}`, lx: 10, ly: 10 },
+        { x: 0, y: 0, w: W, h: top, label: `ToonTitleBar ${L.titleH}`, lx: W / 2 - 70, ly: 14 },
+      ] };
+    };
+    return { specs, boards: [board(1280, 800), board(960, 600)] };
+  }
+}
+</script>
+</body>
+</html>

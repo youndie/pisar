@@ -678,6 +678,15 @@ with x-height scales (§1.4, consequence 4). The owner's answer: the design move
 the design swaps `pisar-base.css`'s faces for the kit's before any reference is rendered, and says so.
 Rejected: moving the kit, which would change every consumer of toon-ui.
 
+*Done 2026-11-13 by B-28*, as `reference/design/README.md` describes. The snapshot itself is the
+download, unchanged; the swap is made where the references are drawn, so the departure is one file,
+`reference/design/departures/pisar-base.css`, and one table, `ROLES` in
+`scripts/design-references.mjs`. Every face, Latin too, is the file toon-core 0.1.0.13 ships rather
+than Google's: the same bytes the app draws with. The kit's Cyrillic weights carry over exactly —
+Chrome honours `font-variation-settings` inside `@font-face`, checked on Nunito at 400 against 1000
+(387 px against 440 px for the same four letters) — so Bright Cel's body draws its Cyrillic 200 heavier
+than its Latin, as `ToonFontFamilies.kt` does.
+
 
 ### D17. Build to the end; the research questions are answered in use *(deviation from the brief)*
 

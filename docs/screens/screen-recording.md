@@ -10,6 +10,17 @@ parent_feature: feature-capture-call
 calls_api:
   - endpoint-companion-protocol
 source: app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt
+design:
+  canvas: "Claude Design project fc2c88bc-3b5a-4dc2-a976-c589ef695d0b, frozen in reference/design/project/ on 2026-11-13"
+  references: reference/design/references
+  states:
+    Setup: Recording_Setup_InkGouacheLight
+    SetupNoSource: Recording_SetupNoSource_InkGouacheLight
+    Starting: Recording_Starting_InkGouacheLight
+    StartFailed: Recording_StartFailed_InkGouacheLight
+    Recording: Recording_Recording_InkGouacheLight
+    Silent: Recording_Silent_InkGouacheLight
+    Stopping: Recording_Stopping_InkGouacheLight
 ---
 
 # Screen: Recording
@@ -22,9 +33,10 @@ toon-ui controls — buttons, radio groups, text fields, bars, lines of text —
 and ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)) the microphone chosen on the sheet with its
 live level, both channels' live levels in the panel, and the title and participants edited in the
 panel. **What is target:** the drawing — the design's two-column sheet, its meters, the participants'
-suggestions and chips, and the pinned row of `Library_Recording` are stage 5's. The drawing comes from the design (Claude Design project
-`fc2c88bc-3b5a-4dc2-a976-c589ef695d0b`, `Recording.dc.html`) once its references exist
-([B-28](../backlog/B-28-freeze-design-and-references.md)); the `design:` block comes with them. **Not
+suggestions and chips, and the pinned row of `Library_Recording` are stage 5's. The drawing comes from the design, frozen
+in `reference/design/project/` with one reference PNG per artboard
+([B-28](../backlog/B-28-freeze-design-and-references.md)); the `design:` block names the Ink & Gouache
+light one at 1280 × 800 for each state, and the other two themes and 960 × 600 lie beside it. **Not
 yet observed:** `Recording`, `Silent` and `Stopping` on a real call, which ask for the system's
 permissions (B-03, research D17).
 

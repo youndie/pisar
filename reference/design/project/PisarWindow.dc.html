@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+<script src="./pisar-sample.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:{{ W }}px; height:{{ H }}px; overflow:hidden; border-radius:{{ radius }}px; background-color:{{ t.bg }}; background-image:{{ t.tex }}; background-size:256px 256px; --toon-sel-bg:{{ t.selBg }}; --toon-sel-fg:{{ t.selFg }}; font-family:{{ t.body }}; color:{{ t.text }};">
+  <div style="position:absolute; left:0; top:0;">
+    <dc-import name="ToonTitleBar" width="{{ W }}" recordButton="{{ withSidebar }}" record="{{ record }}" elapsed="{{ elapsed }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="100%,52px"></dc-import>
+  </div>
+  <sc-if value="{{ withSidebar }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; left:{{ sbX }}px; top:{{ top }}px;">
+      <dc-import name="ToonSidebar" width="{{ sbw }}" height="{{ ch }}" groups="{{ groups }}" results="{{ results }}" recording="{{ rec }}" selected="{{ selected }}" nav="{{ nav }}" query="{{ query }}" count="{{ count }}" emptyTitle="{{ emptyTitle }}" emptySub="{{ emptySub }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="300px,700px"></dc-import>
+    </div>
+    <div style="position:absolute; left:{{ spX }}px; top:{{ top }}px;">
+      <dc-import name="ToonSplitHandle" height="{{ ch }}" theme="{{ theme }}" onDragStart="{{ dragStart }}" onDrag="{{ drag }}" hint-size="16px,700px"></dc-import>
+    </div>
+  </sc-if>
+  <div style="position:absolute; left:{{ cX }}px; top:{{ top }}px; width:{{ cw }}px; height:{{ ch }}px; z-index:0;">{{ children }}</div>
+  <sc-if value="{{ hasScrim }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:0; top:0; right:0; bottom:0; background:{{ t.ink }}; opacity:0.45;"></div>
+  </sc-if>
+  <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:{{ shX }}px; top:{{ shY }}px; width:{{ shW }}px;">
+      <dc-import name="PisarRecordSetup" state="{{ modalState }}" width="{{ shW }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="760px,460px"></dc-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isNaming }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:{{ shX }}px; top:{{ shY }}px; width:{{ shW }}px;">
+      <dc-import name="PisarNamingSheet" width="{{ shW }}" compact="{{ compact }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="760px,500px"></dc-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isDialog }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:0; top:0; width:{{ dW }}px; height:{{ dH }}px;">
+      <dc-import name="ToonDialog" style="position:absolute; left:0; top:0; width:100%; height:100%;" open="{{ true }}" title="{{ dlg.title }}" body="{{ dlg.body }}" confirm="{{ dlg.confirm }}" cancel="Отмена" destructive="{{ dlg.destructive }}" theme="{{ theme }}" hint-size="100%,100%"></dc-import>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},&quot;width&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[1280,960],&quot;default&quot;:1280,&quot;tsType&quot;:&quot;number&quot;},&quot;height&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[800,600],&quot;default&quot;:800,&quot;tsType&quot;:&quot;number&quot;},&quot;selected&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;nav&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;speakers&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;''|'speakers'|'settings'&quot;},&quot;library&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;content&quot;,&quot;empty&quot;,&quot;results&quot;,&quot;noresults&quot;],&quot;default&quot;:&quot;content&quot;,&quot;tsType&quot;:&quot;'content'|'empty'|'results'|'noresults'&quot;},&quot;recording&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;record&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;idle&quot;,&quot;recording&quot;,&quot;stopping&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;'idle'|'recording'|'stopping'&quot;},&quot;elapsed&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;00:12:07&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modal&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;setup&quot;,&quot;naming&quot;,&quot;merge&quot;,&quot;delete&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;''|'setup'|'naming'|'merge'|'delete'&quot;},&quot;modalState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Setup&quot;,&quot;SetupNoSource&quot;,&quot;Starting&quot;,&quot;StartFailed&quot;],&quot;default&quot;:&quot;Setup&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;bare&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;query&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;sidebarWidth&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:240,&quot;max&quot;:360,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;'ru'|'en'&quot;},&quot;children&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;ReactNode&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { sbw: null, zs: 1 };
+  // ToonDialog sizes itself from getBoundingClientRect, which includes canvas zoom; its box is pre-divided by that zoom so it lands at window size.
+  rootRef = e => { this.root = e; };
+  zoomPoll() { clearTimeout(this._z); if (!this.props.modal || !/merge|delete/.test(this.props.modal)) return; const e = this.root; if (e && e.offsetWidth) { const z = e.getBoundingClientRect().width / e.offsetWidth; if (z > 0 && Math.abs(z - this.state.zs) > .01) this.setState({ zs: z }); } this._z = setTimeout(() => this.zoomPoll(), 400); }
+  componentDidUpdate() { if (!this._z) this.zoomPoll(); }
+  componentDidMount() {
+    const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready() || !window.PISAR_SAMPLE) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => {}); this.forceUpdate(); };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._w); clearTimeout(this._z); this.k && this.k.detach(); }
+  renderVals() {
+    const PK = window.PisarKit, ok = PK && PK.ready() && this.k, p = this.props, t = ok ? PK.tok(p) : {}, S = window.PISAR_SAMPLE || {};
+    const Lt = ok ? PK.E().PISAR.layout : { inset: 14, titleH: 52, bottom: 20, right: 20, split: 16, radius: 12, sidebar: { min: 240, def: 300, max: 360, compact: 248 } };
+    const W = +p.width || 1280, H = +p.height || 800, bare = p.bare === true, base = +p.sidebarWidth || (W < 1200 ? Lt.sidebar.compact : Lt.sidebar.def);
+    const sbw = Math.round(Math.max(Lt.sidebar.min, Math.min(Lt.sidebar.max, this.state.sbw ?? base)));
+    const sbX = Lt.inset, spX = sbX + sbw, cX = bare ? Lt.inset : spX + Lt.split, ch = H - Lt.titleH - Lt.bottom;
+    const lib = p.library || 'content', rec = p.recording ? { title: 'Созвон 12 ноя, 18:10', elapsed: p.elapsed || '00:12:07', source: 'Zoom' } : null;
+    const m = p.modal || '', shW = Math.min(760, W - 120), dlgs = {
+      merge: { title: 'Объединить голоса?', body: '«Голос 5» и Денис Орлов станут одним участником. Все реплики перейдут к Денису, профиль голоса пополнится.', confirm: 'Объединить', destructive: false },
+      delete: { title: 'Удалить профиль?', body: 'Лена Гарсия перестанет узнаваться в новых созвонах. Её реплики в старых созвонах сохранят имя.', confirm: 'Удалить', destructive: true } };
+    return {
+      t, W, H, radius: Lt.radius, theme: p.theme, lang: p.lang, record: p.record || (rec ? 'recording' : 'idle'), elapsed: p.elapsed || '00:12:07',
+      withSidebar: !bare, groups: lib === 'empty' ? [] : (S.library || []), results: lib === 'results' ? S.search.results : lib === 'noresults' ? [] : null, rec,
+      selected: p.selected ?? 'ru', nav: p.nav || '', query: lib === 'results' ? S.search.q : lib === 'noresults' ? S.search.none : (p.query || ''), count: lib === 'results' ? S.search.count : '',
+      emptyTitle: lib === 'noresults' ? 'Ничего не нашлось' : 'Созвонов пока нет', emptySub: lib === 'noresults' ? 'Ищу по названиям, участникам и тексту реплик. Попробуйте другое слово.' : 'Запись появится здесь, как только закончится.',
+      sbX, sbw, spX, cX, top: Lt.titleH, ch, cw: W - cX - Lt.right, children: p.children,
+      hasScrim: m === 'setup' || m === 'naming', isSetup: m === 'setup', isNaming: m === 'naming', isDialog: !!dlgs[m], dlg: dlgs[m] || dlgs.merge, modalState: p.modalState || 'Setup',
+      rootRef: this.rootRef, dW: W / this.state.zs, dH: H / this.state.zs, shW, shX: Math.round((W - shW) / 2), shY: Lt.titleH - 6, compact: H < 700,
+      dragStart: () => { this.w0 = sbw; }, drag: dx => this.setState({ sbw: (this.w0 ?? sbw) + dx }),
+    };
+  }
+}
+</script>
+</body>
+</html>

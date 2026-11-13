@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:contents;"><dc-import name="PisarArtboard" label="{{ b.id }}" width="{{ b.W }}" height="{{ b.H }}" hint-size="1280px,824px"><div style="position:absolute; left:0; top:0; width:100%; height:100%;">
+  <sc-if value="{{ v.menubar }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="PisarMenuBarView" state="{{ b.st }}" width="{{ b.W }}" height="{{ b.H }}" theme="{{ b.theme }}" hint-size="1280px,800px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ v.window }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="PisarWindow" theme="{{ b.theme }}" width="{{ b.W }}" height="{{ b.H }}" selected="{{ w.selected }}" nav="{{ w.nav }}" library="{{ w.library }}" recording="{{ w.recording }}" record="{{ w.record }}" elapsed="{{ w.elapsed }}" modal="{{ w.modal }}" modalState="{{ w.modalState }}" bare="{{ w.bare }}" hint-size="1280px,800px"><div style="position:absolute; left:0; top:0; width:100%; height:100%;">
+      <sc-if value="{{ v.meeting }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarMeetingView" theme="{{ b.theme }}" meeting="{{ c.meeting }}" state="{{ c.state }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+      <sc-if value="{{ v.placeholder }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarPlaceholderView" theme="{{ b.theme }}" title="{{ c.title }}" sub="{{ c.sub }}" note="{{ c.note }}" button="{{ c.button }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+      <sc-if value="{{ v.recording }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarRecordingView" theme="{{ b.theme }}" state="{{ c.state }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+      <sc-if value="{{ v.speakers }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarSpeakersView" theme="{{ b.theme }}" state="{{ c.state }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+      <sc-if value="{{ v.settings }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarSettingsView" theme="{{ b.theme }}" state="{{ c.state }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+      <sc-if value="{{ v.onboarding }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="PisarOnboardingView" theme="{{ b.theme }}" state="{{ c.state }}" style="position:absolute; left:0; top:0; width:100%; height:100%;" hint-size="100%,100%"></dc-import>
+      </sc-if>
+    </div></dc-import>
+  </sc-if>
+</div></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1300,&quot;height&quot;:840},&quot;b&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{ id: string; W: number; H: number; theme: 'light'|'night'|'cel'; st: string; view: string; win: object; content: object }&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const b = this.props.b || { id: '', W: 1280, H: 800, theme: 'light', view: 'meeting', win: {}, content: {} }, kind = b.view || 'meeting', w = b.win || {};
+    const v = { menubar: kind === 'menubar', window: kind !== 'menubar', meeting: kind === 'meeting', placeholder: kind === 'placeholder', recording: kind === 'recording', speakers: kind === 'speakers', settings: kind === 'settings', onboarding: kind === 'onboarding' };
+    return { b, v, c: b.content || {}, w: { selected: w.selected ?? 'ru', nav: w.nav || '', library: w.library || 'content', recording: !!w.recording, record: w.record || '', elapsed: w.elapsed || '00:12:07', modal: w.modal || '', modalState: w.modalState || 'Setup', bare: !!w.bare } };
+  }
+}
+</script>
+</body>
+</html>

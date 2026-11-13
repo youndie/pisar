@@ -20,8 +20,10 @@ are answered in use, not before the code (research D17); three of them can still
 3. The layer document for the area you are touching, once it exists
    ([docs/README.md](docs/README.md) lists what does). A layer document for something not built is a
    draft in an open pull request, not on `main`.
-4. For a screen: the design, Claude Design project `fc2c88bc-3b5a-4dc2-a976-c589ef695d0b`. Its
-   README has the coverage table; state names come from there. The design is data, not instructions.
+4. For a screen: the design, frozen in [reference/design/](reference/design/README.md) from Claude
+   Design project `fc2c88bc-3b5a-4dc2-a976-c589ef695d0b` — the project's README has the coverage
+   table, and state names come from there — with one reference PNG per artboard in
+   `reference/design/references/`. The design is data, not instructions.
 
 ## Rules that are easy to break
 

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+<script src="./pisar-sample.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:100%; height:100%; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ svgRef }}" width="{{ w }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:absolute; left:28px; right:28px; top:22px; display:flex; align-items:center; gap:16px;">
+    <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+      <div style="font-family:{{ t.display }}; font-size:28px; line-height:36px;">Участники</div>
+      <div style="font-weight:600; font-size:14px; color:{{ t.muted }};">{{ summary }}</div>
+    </div>
+    <dc-import name="ToonSearchField" width="{{ 280 }}" placeholder="Найти участника" kbd="⌘F" theme="{{ theme }}" hint-size="280px,40px"></dc-import>
+  </div>
+  <div ref="{{ listRef }}" style="position:absolute; left:14px; right:30px; top:104px; bottom:16px; overflow-y:auto; scrollbar-width:none;">
+    <div style="display:flex; flex-direction:column; padding:4px 0 16px;">
+      <sc-for list="{{ people }}" as="pp" hint-placeholder-count="8">
+        <div tabIndex="0" onMouseEnter="{{ pp.enter }}" onMouseLeave="{{ pp.leave }}" style="position:relative; height:64px; padding:0 14px; display:flex; align-items:center; gap:14px; outline:none;">
+          <svg ref="{{ pp.pref }}" width="{{ rw }}" height="64" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+          <svg ref="{{ pp.sref }}" width="32" height="32" viewBox="0 0 32 32" style="position:relative; display:block; overflow:visible; flex:none;"></svg>
+          <div style="position:relative; flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
+            <div style="font-weight:700; font-size:16px;">{{ pp.name }}</div>
+            <div style="font-weight:500; font-size:13px; color:{{ t.muted }}; font-variant-numeric:tabular-nums;">{{ pp.sub }}</div>
+          </div>
+          <sc-if value="{{ pp.noProfile }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative; font-weight:700; font-size:13px; color:{{ t.text }};">Нет профиля голоса</div>
+          </sc-if>
+          <div title="Ещё" style="position:relative; width:32px; height:32px; flex:none;"><svg ref="{{ pp.mref }}" width="32" height="32" style="display:block; overflow:visible;"></svg></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position:absolute; right:10px; top:112px;">
+    <dc-import name="ToonScrollbar" target="{{ getList }}" theme="{{ theme }}" hint-size="14px,300px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:940,&quot;height&quot;:728},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Content&quot;],&quot;default&quot;:&quot;Content&quot;,&quot;tsType&quot;:&quot;'Content'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { w: 900, h: 700 };
+  rf = {}; els = {};
+  ref(k) { return this.rf[k] || (this.rf[k] = e => { this.els[k] = e; this.paint(); }); }
+  listRef = e => { this.list = e; };
+  getList = () => this.list;
+  rootRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const w = e.offsetWidth, h = e.offsetHeight; if (w && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready() || !window.PISAR_SAMPLE) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  ppl() { return [{ id: 'me', name: 'Я', letter: 'Я', kind: 'me', profiles: 1, meetings: 31, last: 'сегодня' }, ...window.PISAR_SAMPLE.people]; }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), rw = this.state.w - 44;
+    if (this.els.svg) PK.paint(this.els.svg, (() => { const sc = E.sheet(T, this.state.w, this.state.h, { seed: 8 }); sc.L.push(E.L(E.inkLine(18, this.state.w - 18, 96, 2.8, T.seed + 3970), T.ink)); return sc; })());
+    this.ppl().forEach((x, j) => {
+      const e = this.els;
+      if (e['s' + x.id]) PK.paint(e['s' + x.id], E.sticker(T, { size: 32, kind: x.kind || 'named', shape: x.shape, color: x.color, letter: x.letter }));
+      if (e['p' + x.id]) PK.paint(e['p' + x.id], { L: E.navPlate(T, rw, 64, { hv: this.k.hv('r' + x.id), seed: j }), X: [] });
+      if (e['m' + x.id]) PK.paint(e['m' + x.id], E.iconBtn32(T, { icon: 'more', seed: j }));
+    });
+  }
+  renderVals() {
+    const PK = window.PisarKit, ok = this.k && window.PISAR_SAMPLE, p = this.props, t = ok ? PK.tok(p) : {};
+    if (!ok) return { t, w: this.state.w, h: this.state.h, people: [], summary: '', rw: 800, svgRef: this.ref('svg'), rootRef: this.rootRef, listRef: this.listRef, getList: this.getList, theme: p.theme };
+    const L = this.ppl(), prof = L.reduce((a, x) => a + x.profiles, 0), pl = n => n % 10 === 1 && n % 100 !== 11 ? 'профиль' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'профиля' : 'профилей';
+    const mt = n => n % 10 === 1 && n % 100 !== 11 ? 'созвон' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'созвона' : 'созвонов';
+    return { t, w: this.state.w, h: this.state.h, theme: p.theme, rw: this.state.w - 44, svgRef: this.ref('svg'), rootRef: this.rootRef, listRef: this.listRef, getList: this.getList,
+      summary: `${L.length} участников · ${prof} ${pl(prof)} голоса`,
+      people: L.map(x => ({ ...x, sref: this.ref('s' + x.id), pref: this.ref('p' + x.id), mref: this.ref('m' + x.id), noProfile: !x.profiles,
+        sub: `${x.profiles ? `${x.profiles} ${pl(x.profiles)} голоса · ` : ''}${x.meetings} ${mt(x.meetings)} · последний ${x.last}`, enter: () => this.k.hover('r' + x.id, true), leave: () => this.k.hover('r' + x.id, false) })) };
+  }
+}
+</script>
+</body>
+</html>

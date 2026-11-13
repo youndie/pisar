@@ -10,6 +10,15 @@ parent_feature: feature-mcp-access
 calls_api:
   - endpoint-mcp-tools
 source: app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt
+design:
+  canvas: "Claude Design project fc2c88bc-3b5a-4dc2-a976-c589ef695d0b, frozen in reference/design/project/ on 2026-11-13"
+  references: reference/design/references
+  states:
+    Default: Settings_Default_InkGouacheLight
+    ModelDownloading: Settings_ModelDownloading_InkGouacheLight
+    McpOff: Settings_McpOff_InkGouacheLight
+    McpOn: Settings_McpOn_InkGouacheLight
+    PermissionMissing: Settings_PermissionMissing_InkGouacheLight
 ---
 
 # Screen: Settings
@@ -17,7 +26,8 @@ source: app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt
 The design's `Settings` holds sound, models, storage, MCP, the look and permissions in five states.
 **What exists** ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)): the MCP part, `Settings_McpOff`
 and `Settings_McpOn`, with plain toon-ui controls. **What is target:** `Settings_Default`,
-`Settings_ModelDownloading` (B-36), `Settings_PermissionMissing`, and the drawing (stage 5).
+`Settings_ModelDownloading` (B-36), `Settings_PermissionMissing`, and the drawing (stage 5), held to the
+references the `design:` block names ([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
 ## 0a. Code anchors
 

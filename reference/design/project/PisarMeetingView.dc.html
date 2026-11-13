@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+<script src="./pisar-sample.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:100%; height:100%; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ sheetRef }}" width="{{ w }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:absolute; left:{{ padX }}px; right:{{ padX }}px; top:{{ padTop }}px; display:flex; flex-direction:column; gap:6px;">
+    <div style="display:flex; align-items:center; gap:16px; min-height:36px;">
+      <div style="flex:1; min-width:0; font-family:{{ t.display }}; font-weight:400; font-size:28px; line-height:36px; color:{{ t.text }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ title }}</div>
+      <sc-if value="{{ isFind }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="ToonSearchField" width="{{ 300 }}" value="{{ findQ }}" count="{{ findCount }}" placeholder="Найти в созвоне" state="focus" kbd="⌘F" theme="{{ theme }}" hint-size="300px,40px"></dc-import>
+      </sc-if>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; column-gap:14px; row-gap:4px; font-weight:600; font-size:14px; line-height:20px; color:{{ t.muted }}; font-variant-numeric:tabular-nums;">
+      <sc-for list="{{ meta }}" as="m" hint-placeholder-count="4"><div style="white-space:nowrap;">{{ m }}</div></sc-for>
+    </div>
+    <div style="position:relative; display:flex; align-items:center; gap:4px; height:48px; margin-left:-8px;">
+      <sc-for list="{{ people }}" as="pp" hint-placeholder-count="5">
+        <div tabIndex="0" title="{{ pp.hint }}" onMouseEnter="{{ pp.enter }}" onMouseLeave="{{ pp.leave }}" onClick="{{ pp.pick }}" style="position:relative; height:40px; display:flex; align-items:center; gap:8px; padding:0 10px 0 8px; cursor:pointer; outline:none; flex:none;">
+          <svg ref="{{ pp.pref }}" width="{{ pp.pw }}" height="40" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+          <svg ref="{{ pp.sref }}" width="24" height="24" viewBox="0 0 24 24" style="position:relative; display:block; overflow:visible;"></svg>
+          <div style="position:relative; font-weight:700; font-size:14px; color:{{ pp.tc }}; white-space:nowrap;">{{ pp.name }}</div>
+        </div>
+      </sc-for>
+      <div title="{{ addHint }}" onClick="{{ toggleAdd }}" onMouseEnter="{{ addEnter }}" onMouseLeave="{{ addLeave }}" style="position:relative; width:32px; height:32px; margin-left:4px; cursor:pointer; flex:none;">
+        <svg ref="{{ addRef }}" width="32" height="32" viewBox="0 0 32 32" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+      </div>
+      <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:{{ addX }}px; top:44px; width:340px; z-index:8;">
+          <dc-import name="PisarSheet" fill="paper" shape="card" padding="34px 18px 6px 20px" theme="{{ theme }}" hint-size="340px,220px">
+            <dc-import name="PisarParticipantsField" showChips="{{ false }}" value="{{ addQ }}" suggestions="{{ addSug }}" label="Добавить участника" helper="" width="{{ 300 }}" open="{{ true }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="300px,220px"></dc-import>
+          </dc-import>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:18px; right:{{ padX }}px; top:{{ bannerTop }}px; z-index:2;">
+      <dc-import name="PisarSheet" fill="chipSel" shape="banner" shadow="{{ 3 }}" padding="0 14px" theme="{{ theme }}" hint-size="100%,52px">
+        <div style="display:flex; align-items:center; gap:12px; height:52px; color:{{ t.ink }}; font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden;">
+          <svg ref="{{ bIcRef }}" width="22" height="22" style="display:block; overflow:visible; flex:none;"></svg>
+          <div>{{ bannerText }}</div>
+          <sc-for list="{{ bannerPeople }}" as="bp" hint-placeholder-count="0">
+            <div style="display:flex; align-items:center; gap:8px; margin-left:6px;">
+              <svg ref="{{ bp.sref }}" width="24" height="24" viewBox="0 0 24 24" style="display:block; overflow:visible;"></svg>
+              <div>{{ bp.name }}</div>
+              <div style="font-weight:700; cursor:pointer; text-decoration-line:underline; text-decoration-style:wavy; text-decoration-color:{{ t.ink }}; text-decoration-thickness:2px; text-underline-offset:5px;">{{ bp.action }}</div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hasBannerAction }}" hint-placeholder-val="{{ false }}">
+            <div style="font-weight:800; cursor:pointer; text-decoration-line:underline; text-decoration-style:wavy; text-decoration-color:{{ t.ink }}; text-decoration-thickness:2px; text-underline-offset:5px;">{{ bannerAction }}</div>
+          </sc-if>
+        </div>
+      </dc-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+    <div ref="{{ scrollRef }}" onScroll="{{ onScroll }}" style="position:absolute; left:14px; right:30px; top:{{ listTop }}px; bottom:{{ listBottom }}px; overflow-y:auto; overflow-anchor:none; scrollbar-width:none;">
+      <div style="display:flex; flex-direction:column; padding:6px 0 28px;">
+        <div style="flex:none; height:{{ padA }}px;"></div>
+        <sc-for list="{{ turns }}" as="tn" hint-placeholder-count="6">
+          <div ref="{{ tn.ref }}" data-i="{{ tn.i }}" style="flex:none; position:relative; z-index:{{ tn.z }};"><dc-import name="ToonTranscriptTurn" speaker="{{ tn.name }}" letter="{{ tn.letter }}" kind="{{ tn.kind }}" shape="{{ tn.shape }}" color="{{ tn.color }}" time="{{ tn.time }}" paras="{{ tn.paras }}" seed="{{ tn.i }}" state="{{ tn.state }}" mark="{{ tn.mark }}" cur="{{ tn.cur }}" audio="{{ tn.audio }}" menuItems="{{ tn.menuItems }}" menuWidth="{{ tn.menuW }}" lang="{{ lang }}" theme="{{ theme }}" hint-size="100%,84px"></dc-import></div>
+        </sc-for>
+        <div style="flex:none; height:{{ padB }}px;"></div>
+      </div>
+    </div>
+    <div style="position:absolute; right:10px; top:{{ sbTop }}px;">
+      <dc-import name="ToonScrollbar" target="{{ getScroll }}" theme="{{ theme }}" hint-size="14px,300px"></dc-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:0; right:0; top:{{ listTop }}px; bottom:28px; display:flex; align-items:center; justify-content:center;">
+      <div style="display:flex; flex-direction:column; gap:22px; width:440px;">
+        <div style="font-family:{{ t.display }}; font-size:24px; line-height:1.2; color:{{ t.text }};">Обрабатываю запись</div>
+        <sc-for list="{{ stages }}" as="sg" hint-placeholder-count="3">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; gap:12px; font-size:15px;"><div style="font-weight:700; color:{{ t.text }};">{{ sg.label }}</div><div style="font-weight:700; color:{{ sg.sc }}; font-variant-numeric:tabular-nums;">{{ sg.status }}</div></div>
+            <dc-import name="ToonProgress" value="{{ sg.v }}" width="{{ 440 }}" theme="{{ theme }}" hint-size="440px,14px"></dc-import>
+          </div>
+        </sc-for>
+        <div style="font-weight:500; font-size:14px; line-height:1.5; color:{{ t.muted }}; text-wrap:pretty;">Транскрипт появится здесь. Окно можно закрыть: обработка продолжится, а по готовности придёт уведомление.</div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:0; right:0; top:{{ listTop }}px; bottom:28px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+      <dc-import name="ToonTitleCard" variant="empty" title="Не получилось" sub="Сбой на разделении по голосам" width="{{ 420 }}" height="{{ 250 }}" theme="{{ theme }}" hint-size="420px,250px"></dc-import>
+      <div style="font-weight:500; font-size:15px; line-height:1.5; color:{{ t.text }}; max-width:420px; text-align:center; text-wrap:pretty;">Аудио сохранено, распознавание дошло до 64%. Повторная попытка начнёт с этого места.</div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <dc-import name="ToonButton" label="Повторить" width="{{ 170 }}" theme="{{ theme }}" hint-size="170px,52px"></dc-import>
+        <dc-import name="ToonButton" label="Открыть лог" variant="text" width="{{ 150 }}" theme="{{ theme }}" hint-size="150px,52px"></dc-import>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showPlayer }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; left:16px; right:{{ padX }}px; bottom:12px; height:48px; display:flex; align-items:center; gap:12px;">
+      <dc-import name="ToonIconButton" icon="{{ playIcon }}" variant="filled" toggle="{{ false }}" theme="{{ theme }}" hint-size="48px,48px"></dc-import>
+      <div style="width:112px; font-weight:700; font-size:14px; color:{{ t.text }}; font-variant-numeric:tabular-nums; white-space:nowrap;">{{ clock }}</div>
+      <dc-import name="ToonSlider" value="{{ pos }}" width="{{ slW }}" theme="{{ theme }}" hint-size="400px,48px"></dc-import>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isAudioDeleted }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:28px; right:{{ padX }}px; bottom:12px; height:48px; display:flex; align-items:center; gap:12px; font-weight:600; font-size:14px; color:{{ t.muted }};">
+      <svg ref="{{ delRef }}" width="22" height="22" style="display:block; overflow:visible; flex:none;"></svg>
+      <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Аудио удалено 20 ноября по сроку хранения. Текст и имена остаются.</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:940,&quot;height&quot;:728},&quot;meeting&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;'ru'|'en'&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Processing&quot;,&quot;Failed&quot;,&quot;Content&quot;,&quot;AutoNamed&quot;,&quot;UnnamedSpeakers&quot;,&quot;AddParticipant&quot;,&quot;ReassignTurn&quot;,&quot;Playing&quot;,&quot;Find&quot;,&quot;AudioDeleted&quot;],&quot;default&quot;:&quot;Content&quot;,&quot;tsType&quot;:&quot;'Processing'|'Failed'|'Content'|'AutoNamed'|'UnnamedSpeakers'|'AddParticipant'|'ReassignTurn'|'Playing'|'Find'|'AudioDeleted'&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;'ru'|'en'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { w: 900, h: 700, a: 0, b: 10, filter: null, add: null, addHv: false };
+  hs = {}; wr = {}; prf = {}; els = {};
+  rootRef = e => { if (this.ro) this.ro.disconnect(); this.root = e; if (!e) return; this.ro = new ResizeObserver(() => { const w = e.offsetWidth, h = e.offsetHeight; if (w && (w !== this.state.w || h !== this.state.h)) this.setState({ w, h }); }); this.ro.observe(e); };
+  sheetRef = e => { this.sheet = e; this.paint(); };
+  scrollRef = e => { this.sc = e; if (e) this.range(); };
+  getScroll = () => this.sc;
+  ref(k) { return this.prf[k] || (this.prf[k] = e => { this.els[k] = e; this.paint(); }); }
+  componentDidMount() {
+    const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready() || !window.PISAR_SAMPLE) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); this.range(); };
+    go();
+  }
+  componentDidUpdate(pp, ps) { this.paint(); if (ps && (ps.w !== this.state.w || ps.h !== this.state.h)) this.range(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); this.mro && this.mro.disconnect(); cancelAnimationFrame(this._raf); }
+  Lt() { return window.PisarKit.E().PISAR.layout; }
+  st() { return this.props.state || 'Content'; }
+  banner() { const s = this.st(); return s === 'AutoNamed' || s === 'UnnamedSpeakers'; }
+  listTop() { return this.Lt().meetingHead + (this.banner() ? 64 : 0); }
+  colW() { return Math.min(this.Lt().textMax, this.state.w - 44 - 44 - 24); }
+  est(tn) { const cw = this.colW(); return 58 + tn.paras.reduce((s, q) => s + Math.max(1, Math.ceil(q.length * 8.2 / cw)) * 25.6 + 4, 0); }
+  offs() { const T = this.data().turns, o = [0]; T.forEach((tn, i) => o.push(o[i] + (this.hs[i] || this.est(tn)))); return o; }
+  range() {
+    const el = this.sc; if (!el || !this.k) return; const o = this.offs(), n = o.length - 1, top = el.scrollTop - 700, bot = el.scrollTop + el.clientHeight + 700;
+    let a = 0; while (a < n - 1 && o[a + 1] < top) a++; let b = a; while (b < n && o[b] < bot) b++;
+    if (a !== this.state.a || b !== this.state.b) this.setState({ a, b });
+  }
+  wref(i) { return this.wr[i] || (this.wr[i] = e => { if (!this.mro) this.mro = new ResizeObserver(es => { let ch = false; es.forEach(x => { const j = +x.target.dataset.i, hh = x.target.offsetHeight; if (hh && this.hs[j] !== hh) { this.hs[j] = hh; ch = true; } }); if (ch) { this.forceUpdate(); this.range(); } }); if (e) this.mro.observe(e); }); }
+  fmt(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60, p = v => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(ss)}` : `${p(m)}:${p(ss)}`; }
+  data() {
+    const key = this.props.meeting || 'ru', S = window.PISAR_SAMPLE[key]; this._c = this._c || {};
+    if (this._c[key]) return this._c[key];
+    const raw = S.lines.split('\n').map(l => { const i = l.indexOf('|'); return { sp: l.slice(0, i), text: l.slice(i + 1).trim() }; }).filter(r => r.text);
+    let acc = 4; raw.forEach(r => { r.t = acc; acc += r.text.split(/\s+/).length * .5 + 1.6; });
+    const turns = []; raw.forEach(r => { const last = turns[turns.length - 1]; if (last && last.sp === r.sp) last.paras.push(r.text); else turns.push({ sp: r.sp, t: r.t, paras: [r.text] }); });
+    const out = { S, dur: acc, turns: turns.map((tn, i) => ({ sp: tn.sp, sec: tn.t, time: this.fmt(tn.t), paras: tn.paras, i })) };
+    this._c[key] = out; return out;
+  }
+  who(id) { const S = this.data().S, sp = S.speakers[id], un = this.st() === 'UnnamedSpeakers' && S.unnamed && S.unnamed[id]; return un ? { name: un, letter: un.replace(/\D/g, ''), kind: 'unnamed', shape: sp.shape, color: 0 } : { ...sp, kind: sp.kind || 'named' }; }
+  people() { const D = this.data(), S = D.S, said = new Set(D.turns.map(t => t.sp)); return (S.participants || Object.keys(S.speakers)).map(id => ({ id, ...this.who(id), silent: !said.has(id) })); }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), Lt = this.Lt(), { w, h } = this.state, s = this.st();
+    if (this.sheet) { const sc = E.sheet(T, w, h, { seed: 2 }); sc.L.push(E.L(E.inkLine(18, w - 18, Lt.meetingHead - 4, 2.8, T.seed + 3960), T.ink)); if (s !== 'Processing' && s !== 'Failed') sc.L.push(E.L(E.inkLine(18, w - 18, h - Lt.playerH + 2, 2.6, T.seed + 3961), T.ink)); PK.paint(this.sheet, sc); }
+    this.people().forEach((pp, j) => {
+      const st = this.els['s' + pp.id], pl = this.els['p' + pp.id], kind = pp.silent ? 'unnamed' : pp.kind;
+      if (st) PK.paint(st, E.sticker(T, { size: 24, kind, shape: pp.shape, color: pp.color, letter: pp.letter }));
+      const wd = pl && +pl.getAttribute('width'); if (pl) PK.paint(pl, { L: E.navPlate(T, wd || 100, 40, { sel: this.state.filter === pp.id, hv: this.k.hv('pp' + pp.id), seed: j }), X: [] });
+      const bs = this.els['b' + pp.id]; if (bs) PK.paint(bs, E.sticker(T, { size: 24, kind: pp.kind, shape: pp.shape, color: pp.color, letter: pp.letter }));
+    });
+    if (this.els.add) PK.paint(this.els.add, E.iconBtn32(T, { icon: 'plus', hv: this.k.hv('add'), seed: 9 }));
+    if (this.els.bic) PK.paint(this.els.bic, { L: E.icon(T, s === 'AutoNamed' ? 'check' : 'warning', 0, 0, { size: 22, color: T.ink, bold: true }), X: [] });
+    if (this.els.del) PK.paint(this.els.del, { L: E.icon(T, 'delete', 0, 0, { size: 22, color: T.muted }), X: [] });
+  }
+  renderVals() {
+    const PK = window.PisarKit, ok = PK && PK.ready() && this.k && window.PISAR_SAMPLE, p = this.props, t = ok ? PK.tok(p) : {}, s = this.st();
+    const base = { t, w: this.state.w, h: this.state.h, rootRef: this.rootRef, sheetRef: this.sheetRef, scrollRef: this.scrollRef, getScroll: this.getScroll, theme: p.theme, lang: p.lang, addRef: this.ref('add'), bIcRef: this.ref('bic'), delRef: this.ref('del') };
+    if (!ok) return { ...base, title: '', meta: [], people: [], turns: [], bannerPeople: [], stages: [], padA: 0, padB: 0, onScroll: () => {}, padX: 28, padTop: 22, listTop: 148, listBottom: 72, sbTop: 156, slW: 300, clock: '', showList: true, showPlayer: true };
+    const Lt = this.Lt(), D = this.data(), S = D.S, O = this.offs(), en = p.lang === 'en', K = this.k, ppl = this.people(), n = ppl.filter(x => !x.silent).length;
+    const voices = `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'голос' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'голоса' : 'голосов'}`;
+    const E = PK.E(), T = PK.T(p);
+    const people = ppl.map(x => ({ ...x, pref: this.ref('p' + x.id), sref: this.ref('s' + x.id), pw: Math.ceil(18 + 24 + 8 + E.tw(x.name, T.body, 700, 14)), tc: this.state.filter === x.id ? t.ink : x.silent || x.kind === 'unnamed' ? t.muted : t.text,
+      hint: x.silent ? 'Ожидался, но не говорил' : 'Показать только реплики', enter: () => K.hover('pp' + x.id, true), leave: () => K.hover('pp' + x.id, false), pick: () => this.setState(st => ({ filter: st.filter === x.id ? null : x.id })) }));
+    const adding = s === 'AddParticipant' ? this.state.add !== false : !!this.state.add;
+    const addX = Math.max(0, Math.min(people.reduce((a, x) => a + x.pw + 4, 0) - 8, this.state.w - 2 * Lt.sheetPadX - 340));
+    const find = s === 'Find' ? (S.find || '') : '', playI = 2, reI = 0;
+    const fq = find.toLowerCase(), firstHit = find ? D.turns.findIndex(tn => tn.paras.some(q => q.toLowerCase().includes(fq))) : -1;
+    const hits = find ? D.turns.reduce((a, tn) => a + tn.paras.reduce((b, q) => b + (q.toLowerCase().split(fq).length - 1), 0), 0) : 0;
+    const menuPeople = ppl.filter(x => x.id !== 'me').map(x => `person:${x.name}`).join(',') + `,plus:${en ? 'New participant' : 'Новый участник'}`;
+    const turns = D.turns.slice(this.state.a, this.state.b).map(tn => {
+      const wh = this.who(tn.sp), st = s === 'Playing' && tn.i === playI ? 'playing' : s === 'ReassignTurn' && tn.i === reI ? 'menu' : s === 'Find' && tn.i === firstHit ? 'found' : 'rest';
+      return { ...tn, ...wh, state: st, mark: find, cur: tn.i === firstHit, audio: s !== 'AudioDeleted', menuItems: s === 'ReassignTurn' && tn.i === reI ? menuPeople : '', menuW: s === 'ReassignTurn' ? 250 : 272, z: st === 'menu' ? 6 : 'auto', ref: this.wref(tn.i) };
+    });
+    const auto = (S.autoNamed || []).map(id => ({ ...this.who(id), id, sref: this.ref('b' + id), action: 'Отменить' }));
+    const unN = Object.keys(S.unnamed || {}).length;
+    const pos = s === 'Playing' ? D.turns[playI].sec / D.dur : 0, listTop = this.listTop();
+    const showList = s !== 'Processing' && s !== 'Failed';
+    return { ...base, title: S.title, meta: [...S.meta, voices], people, addHint: 'Добавить участника', toggleAdd: () => this.setState({ add: !adding }), addEnter: () => K.hover('add', true), addLeave: () => K.hover('add', false), adding, addX, addQ: 'Ан', addSug: 'Анна Ким,Андрей Белов',
+      hasBanner: this.banner(), bannerTop: Lt.meetingHead + 6,
+      bannerText: s === 'AutoNamed' ? 'Узнаны по голосу:' : `${unN} ${unN === 1 ? 'голос' : unN < 5 ? 'голоса' : 'голосов'} без имени.`, bannerPeople: s === 'AutoNamed' ? auto : [], hasBannerAction: s === 'UnnamedSpeakers', bannerAction: 'Дать имена',
+      isFind: s === 'Find', findQ: find, findCount: `1 из ${hits}`, isProcessing: s === 'Processing', isFailed: s === 'Failed', isAudioDeleted: s === 'AudioDeleted',
+      stages: [{ label: 'Распознавание речи', v: 1, status: 'Готово', sc: t.text }, { label: 'Разделение по голосам', v: .46, status: '46%', sc: t.text }, { label: 'Сопоставление с известными голосами', v: 0, status: 'Ждёт', sc: t.muted }],
+      showList, showPlayer: showList && s !== 'AudioDeleted', playIcon: s === 'Playing' ? 'pause' : 'play', pos,
+      turns, padA: O[this.state.a], padB: O[O.length - 1] - O[this.state.b], onScroll: () => { cancelAnimationFrame(this._raf); this._raf = requestAnimationFrame(() => this.range()); },
+      padX: Lt.sheetPadX, padTop: Lt.sheetPadTop, listTop, listBottom: Lt.playerH, sbTop: listTop + 8,
+      slW: Math.max(160, this.state.w - 16 - 48 - 12 - 112 - 12 - Lt.sheetPadX), clock: `${this.fmt(pos * D.dur)} / ${this.fmt(D.dur)}` };
+  }
+}
+</script>
+</body>
+</html>

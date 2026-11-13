@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+</helmet>
+<div style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-family:{{ t.body }}; color:{{ t.text }};">
+  <div ref="{{ cardRef }}" style="position:relative; width:620px; box-sizing:border-box; padding:30px 36px 28px; display:flex; flex-direction:column; gap:18px;">
+    <svg ref="{{ svgRef }}" width="620" height="{{ ch }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+    <div style="position:relative; display:flex; align-items:center; justify-content:space-between;">
+      <div style="font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">{{ step }}</div>
+      <svg ref="{{ dotsRef }}" width="96" height="14" style="display:block; overflow:visible;"></svg>
+    </div>
+    <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative; margin:0 -12px;"><dc-import name="ToonTitleCard" variant="splash" title="pisar" sub="Созвоны в текст, на этом Mac" width="{{ 572 }}" height="{{ 230 }}" theme="{{ theme }}" hint-size="572px,230px"></dc-import></div>
+    </sc-if>
+    <sc-if value="{{ hasIcon }}" hint-placeholder-val="{{ false }}">
+      <svg ref="{{ icRef }}" width="56" height="56" style="position:relative; display:block; overflow:visible;"></svg>
+    </sc-if>
+    <div style="position:relative; font-family:{{ t.display }}; font-size:32px; line-height:1.15;">{{ title }}</div>
+    <div style="position:relative; font-weight:500; font-size:16px; line-height:1.55; text-wrap:pretty;">{{ body }}</div>
+    <sc-if value="{{ hasList }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; display:flex; flex-direction:column; gap:10px;">
+        <sc-for list="{{ list }}" as="li" hint-placeholder-count="3">
+          <div style="display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:10px; align-items:baseline; font-size:15px; line-height:1.45;">
+            <div style="font-weight:800; color:{{ t.muted }}; font-variant-numeric:tabular-nums;">{{ li.n }}</div>
+            <div style="font-weight:600; text-wrap:pretty;">{{ li.s }}</div>
+            <div style="font-weight:700; color:{{ t.muted }}; font-variant-numeric:tabular-nums; white-space:nowrap;">{{ li.v }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isDownload }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; display:flex; flex-direction:column; gap:8px;">
+        <dc-import name="ToonProgress" value="{{ 0.38 }}" width="{{ 548 }}" theme="{{ theme }}" hint-size="548px,14px"></dc-import>
+        <div style="font-weight:700; font-size:14px; color:{{ t.text }}; font-variant-numeric:tabular-nums;">Загружаю 790 МБ из 2,1 ГБ · около 2 минут</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isTest }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; display:flex; flex-direction:column; gap:16px;">
+        <dc-import name="ToonLevelMeter" label="Микрофон" source="MacBook Pro" icon="mic" width="{{ 548 }}" seed="{{ 2 }}" theme="{{ theme }}" hint-size="548px,50px"></dc-import>
+        <dc-import name="ToonLevelMeter" label="Звук системы" source="сейчас: Safari" icon="wave" width="{{ 548 }}" seed="{{ 5 }}" theme="{{ theme }}" hint-size="548px,50px"></dc-import>
+      </div>
+    </sc-if>
+    <div style="position:relative; display:flex; align-items:center; gap:10px; margin-top:6px;">
+      <dc-import name="ToonButton" label="{{ cta }}" width="{{ ctaW }}" disabled="{{ ctaOff }}" theme="{{ theme }}" hint-size="240px,52px"></dc-import>
+      <sc-if value="{{ hasAlt }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="ToonButton" label="{{ alt }}" variant="text" width="{{ 190 }}" theme="{{ theme }}" hint-size="190px,52px"></dc-import>
+      </sc-if>
+      <div style="flex:1;"></div>
+      <div style="font-weight:600; font-size:13px; color:{{ t.muted }}; text-align:right; max-width:200px;">{{ foot }}</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1252,&quot;height&quot;:728},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Welcome&quot;,&quot;Microphone&quot;,&quot;SystemAudio&quot;,&quot;ModelDownload&quot;,&quot;TestCapture&quot;,&quot;Denied&quot;],&quot;default&quot;:&quot;Welcome&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { ch: 480 };
+  rf = {}; els = {};
+  ref(k) { return this.rf[k] || (this.rf[k] = e => { this.els[k] = e; this.paint(); }); }
+  cardRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const h = e.offsetHeight; if (h && h !== this.state.ch) this.setState({ ch: h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  idx() { return ['Welcome', 'Microphone', 'SystemAudio', 'ModelDownload', 'TestCapture', 'Denied'].indexOf(this.props.state || 'Welcome'); }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), e = this.els, s = this.props.state || 'Welcome';
+    if (e.svg) PK.paint(e.svg, E.sheet(T, 620, this.state.ch, { seed: 11 }));
+    if (e.dots) { const cur = Math.min(4, this.idx() === 5 ? 2 : this.idx()), L = []; for (let i = 0; i < 5; i++) { const x = i * 20, on = i <= cur; L.push(...E.body(T, x, 1, 12, 12, [6, 6, 6, 6], { ins: [1.2, 1.3, 1.9, 1.2], amp: .3, seed: T.seed + 4100 + i, step: 2, fill: i === cur ? T.primary : on ? T.ink : T.paper, sh: 0, noRim: true })); } PK.paint(e.dots, { L, X: [] }); }
+    const ic = { Microphone: 'mic', SystemAudio: 'wave', ModelDownload: 'download', TestCapture: 'wave', Denied: 'lock' }[s];
+    if (e.ic && ic) PK.paint(e.ic, { L: [...E.body(T, 0, 0, 56, 56, [22, 18, 24, 17], { seed: T.seed + 4120, fill: s === 'Denied' ? T.warn : T.surface2, sh: 3, noRim: true }), ...E.icon(T, ic, 12, 12, { size: 32, bold: true, color: T.ink })], X: [] });
+  }
+  renderVals() {
+    const PK = window.PisarKit, p = this.props, t = this.k ? PK.tok(p) : {}, s = p.state || 'Welcome', i = this.idx();
+    const C = {
+      Welcome: { title: 'Привет', body: 'pisar записывает созвоны в Zoom и Google Meet, не подключаясь к звонку, и превращает их в транскрипт с именами. Запись, текст и модели остаются на этом Mac.', cta: 'Начать', foot: 'Займёт пару минут' },
+      Microphone: { title: 'Доступ к микрофону', body: 'Так в транскрипт попадёт ваш голос. macOS спросит один раз, ответ можно поменять в Системных настройках.', cta: 'Разрешить микрофон', alt: 'Не сейчас', foot: 'Ваш канал подписывается «Я»' },
+      SystemAudio: { title: 'Звук звонка', body: 'Чтобы слышать собеседников, приложению нужен доступ к звуку системы. Ничего не подключается к звонку, и экран не записывается.', cta: 'Разрешить звук системы', alt: 'Не сейчас', foot: 'macOS называет это «Запись экрана и системного звука»' },
+      ModelDownload: { title: 'Модели распознавания', body: 'Загружаются один раз и дальше работают без интернета.', list: [{ n: '1', s: 'Распознавание речи · whisper-large-v3', v: '1,6 ГБ' }, { n: '2', s: 'Разделение по голосам · pyannote 3.1', v: '480 МБ' }], cta: 'Дальше', ctaOff: true, foot: 'Можно закрыть окно: загрузка продолжится' },
+      TestCapture: { title: 'Проверим звук', body: 'Включите любой звук — видео, музыку — и скажите что-нибудь. Оба уровня должны ожить.', cta: 'Всё работает', alt: 'Не слышно', foot: 'Ничего не сохраняется' },
+      Denied: { title: 'Нет доступа к звуку', body: 'Без него запись услышит только микрофон. Включите pisar здесь:', list: [{ n: '1', s: 'Системные настройки → Конфиденциальность и безопасность', v: '' }, { n: '2', s: 'Запись экрана и системного звука', v: '' }, { n: '3', s: 'Включите pisar и вернитесь сюда', v: '' }], cta: 'Открыть Системные настройки', alt: 'Проверить снова', foot: '' },
+    }[s];
+    return { t, theme: p.theme, ch: this.state.ch, svgRef: this.ref('svg'), dotsRef: this.ref('dots'), icRef: this.ref('ic'), cardRef: this.cardRef,
+      step: s === 'Denied' ? 'Шаг 3 из 5' : `Шаг ${i + 1} из 5`, isWelcome: s === 'Welcome', hasIcon: s !== 'Welcome', isDownload: s === 'ModelDownload', isTest: s === 'TestCapture',
+      title: C.title, body: C.body, list: C.list || [], hasList: !!C.list, cta: C.cta, ctaW: s === 'Denied' ? 300 : 260, ctaOff: !!C.ctaOff, alt: C.alt || '', hasAlt: !!C.alt, foot: C.foot };
+  }
+}
+</script>
+</body>
+</html>

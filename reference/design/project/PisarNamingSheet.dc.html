@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;500;600;700;800&family=Titan+One&family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./pisar-base.css">
+<script src="./toon-engine.js?v=10"></script>
+<script src="./toon-kit.js?v=11"></script>
+<script src="./pisar-engine.js?v=1"></script>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; width:{{ W }}px; box-sizing:border-box; padding:24px 28px 22px; font-family:{{ t.body }}; color:{{ t.text }};">
+  <svg ref="{{ svgRef }}" width="{{ W }}" height="{{ h }}" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+  <div style="position:relative; display:flex; flex-direction:column; gap:16px;">
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+        <div style="font-family:{{ t.display }}; font-size:26px; line-height:1.15;">Кто это?</div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <svg ref="{{ vRef }}" width="48" height="48" viewBox="0 0 48 48" style="display:block; overflow:visible; flex:none;"></svg>
+          <div style="display:flex; flex-direction:column; gap:4px;"><div style="font-weight:800; font-size:17px;">Голос 3</div><div style="font-weight:500; font-size:13px; color:{{ t.muted }};">23 реплики · 3 мин 10 с</div></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-left:-4px;">
+          <dc-import name="ToonIconButton" icon="play" variant="filled" toggle="{{ false }}" theme="{{ theme }}" hint-size="48px,48px"></dc-import>
+          <dc-import name="ToonSlider" value="{{ 0.3 }}" width="{{ slW }}" theme="{{ theme }}" hint-size="200px,48px"></dc-import>
+          <div style="font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap;">0:04 / 0:12</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="3">
+            <div style="display:grid; grid-template-columns:48px minmax(0,1fr); gap:6px; font-size:15px; line-height:1.5;">
+              <div style="font-weight:500; font-size:13px; line-height:23px; color:{{ t.muted }}; font-variant-numeric:tabular-nums;">{{ q.t }}</div>
+              <div style="text-wrap:pretty;">{{ q.s }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+          <div style="padding:10px 0 4px; font-weight:800; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:{{ t.muted }};">{{ g.label }}</div>
+          <sc-for list="{{ g.items }}" as="c" hint-placeholder-count="2">
+            <div tabIndex="0" onClick="{{ c.pick }}" onMouseEnter="{{ c.enter }}" onMouseLeave="{{ c.leave }}" style="position:relative; height:48px; padding:0 10px; display:flex; align-items:center; gap:12px; cursor:pointer; outline:none;">
+              <svg ref="{{ c.pref }}" width="{{ cw }}" height="48" style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;"></svg>
+              <svg ref="{{ c.sref }}" width="24" height="24" viewBox="0 0 24 24" style="position:relative; display:block; overflow:visible; flex:none;"></svg>
+              <div style="position:relative; flex:1; font-weight:700; font-size:15px; color:{{ c.tc }};">{{ c.name }}</div>
+              <div style="position:relative; font-weight:600; font-size:13px; color:{{ c.mc }};">{{ c.note }}</div>
+            </div>
+          </sc-for>
+        </sc-for>
+        <div style="margin:10px 0 0 -14px;">
+          <dc-import name="ToonTextField" label="Новое имя" width="{{ cw }}" theme="{{ theme }}" hint-size="320px,106px"></dc-import>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <dc-import name="ToonButton" label="Тот же голос, что и…" variant="text" width="{{ 230 }}" theme="{{ theme }}" hint-size="230px,52px"></dc-import>
+      <dc-import name="ToonButton" label="Пропустить" variant="text" width="{{ 140 }}" theme="{{ theme }}" hint-size="140px,52px"></dc-import>
+      <div style="flex:1;"></div>
+      <dc-import name="ToonButton" label="{{ okLabel }}" width="{{ 200 }}" theme="{{ theme }}" hint-size="200px,52px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:800,&quot;height&quot;:560},&quot;width&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:760,&quot;tsType&quot;:&quot;number&quot;},&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;'ru'|'en'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;night&quot;,&quot;cel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'night'|'cel'&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { h: 500, sel: 'ol' };
+  rf = {}; els = {};
+  ref(k) { return this.rf[k] || (this.rf[k] = e => { this.els[k] = e; this.paint(); }); }
+  rootRef = e => { if (this.ro) this.ro.disconnect(); if (!e) return; this.ro = new ResizeObserver(() => { const h = e.offsetHeight; if (h && h !== this.state.h) this.setState({ h }); }); this.ro.observe(e); };
+  componentDidMount() { const go = () => { const PK = window.PisarKit; if (!PK || !PK.ready()) { this._w = setTimeout(go, 40); return; } this.k = PK.ctl(this, () => this.paint()); this.forceUpdate(); }; go(); }
+  componentDidUpdate() { this.paint(); }
+  componentWillUnmount() { clearTimeout(this._w); this.k && this.k.detach(); this.ro && this.ro.disconnect(); }
+  cands() { return [
+    { label: 'Ожидались, но без голоса', items: [{ id: 'le', name: 'Лена Гарсия', letter: 'Л', shape: 5, color: 2, note: 'в списке созвона' }] },
+    { label: 'Известные участники', items: [{ id: 'ol', name: 'Оля Смирнова', letter: 'О', shape: 4, color: 2, note: 'похожий голос' }, { id: 'an', name: 'Анна Ким', letter: 'А', shape: 7, color: 0, note: '' }, { id: 'ol2', name: 'Олег Пак', letter: 'О', shape: 1, color: 1, note: '' }] } ]; }
+  cw() { return Math.floor(((+this.props.width || 760) - 56 - 32) / 2); }
+  paint() {
+    const PK = window.PisarKit; if (!this.k) return; const E = PK.E(), T = PK.T(this.props), W = +this.props.width || 760, e = this.els, cw = this.cw();
+    if (e.svg) PK.paint(e.svg, E.sheet(T, W, this.state.h, { r: [8, 8, 24, 16], seed: 9 }));
+    if (e.v) PK.paint(e.v, E.sticker(T, { size: 48, kind: 'unnamed', shape: 4, letter: '3' }));
+    this.cands().forEach(g => g.items.forEach((c, j) => {
+      if (e['s' + c.id]) PK.paint(e['s' + c.id], E.sticker(T, { size: 24, kind: 'named', shape: c.shape, color: c.color, letter: c.letter }));
+      if (e['p' + c.id]) PK.paint(e['p' + c.id], { L: E.navPlate(T, cw, 48, { sel: this.state.sel === c.id, hv: this.k.hv('c' + c.id), seed: j }), X: [] });
+    }));
+  }
+  renderVals() {
+    const PK = window.PisarKit, p = this.props, t = this.k ? PK.tok(p) : {}, W = +p.width || 760, cw = this.cw(), sel = this.state.sel;
+    const all = this.cands().flatMap(g => g.items), cur = all.find(c => c.id === sel);
+    return { t, W, h: this.state.h, theme: p.theme, cw, slW: cw - 48 - 10 - 90 - 10, svgRef: this.ref('svg'), vRef: this.ref('v'), rootRef: this.rootRef,
+      quotes: [{ t: '04:12', s: 'Давайте. Регресс по вебу мы прошли на семьдесят процентов.' }, { t: '04:31', s: 'По e2e беда. Флаки-тесты, четыре штуки, падают через раз.' }, { t: '05:02', s: 'Новые, наверное, да. Старые два — нет, там реально гонка в тесте.' }],
+      groups: this.cands().map(g => ({ label: g.label, items: g.items.map(c => ({ ...c, sref: this.ref('s' + c.id), pref: this.ref('p' + c.id), tc: sel === c.id ? t.ink : t.text, mc: sel === c.id ? t.ink : t.muted,
+        pick: () => this.setState({ sel: c.id }), enter: () => this.k && this.k.hover('c' + c.id, true), leave: () => this.k && this.k.hover('c' + c.id, false) })) })),
+      okLabel: cur ? `Это ${cur.name.split(' ')[0]}` : 'Готово' };
+  }
+}
+</script>
+</body>
+</html>
