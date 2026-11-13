@@ -62,7 +62,7 @@ measurement that caused it.
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
-| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[ ]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
+| [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[?]` | Freeze the design in the repository and export one reference PNG per artboard | P2 | M | - |
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[ ]` | A notarized build installs and records on a clean Mac | P2 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |

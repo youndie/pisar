@@ -1,7 +1,7 @@
 ---
 id: B-28
 title: "Freeze the design in the repository and export one reference PNG per artboard"
-status: open
+status: question
 priority: P2
 size: M
 stage: stage-5-ui
@@ -64,3 +64,26 @@ Which side moves:
 900 and Onest for Ink & Gouache, Nunito for Bright Cel — in place of `pisar-base.css`'s, and records
 the change as a departure from the design (research D16). The references are rendered after that,
 so every artboard with Russian text is drawn in the faces the app ships.
+
+## Iteration 2, 2026-11-13: the project's files are not here
+
+The fonts are settled (D16), so the item went on to the freeze, and stopped at its first step: nothing on
+this Mac holds the project's files. The design lives in claude.ai/design, whose store the renderer
+(`design-to-compose`'s `canvas-references.mjs`) cannot read; the files it needs are the artboards
+(`*.dc.html`), `canvas.json`, `pisar-base.css` and the images. The one tool that reads the project from
+here is reserved for the owner's `/design-sync` runs, which sync a component library — not this.
+
+Standalone claude.ai/design closes by 2026-12-14, so the freeze is wanted before then whatever the
+answer.
+
+## The question
+
+How the project's files reach the repository:
+
+1. **The owner downloads the project** — recommended. claude.ai/design's project download gives a zip
+   of every file; put it in `~/Downloads` (any name with "pisar" in it). The next iteration unpacks it
+   under `reference/design/`, swaps the faces per D16, renders the 189 references and checks that a
+   second run changes nothing — the shape pyatiletka's design took on 2026-11-11.
+2. **The owner moves the project into Claude** and shares it, after which it is read as an artifact.
+
+Until then the item waits; nothing of it is on the branch but this entry.
