@@ -1,6 +1,7 @@
 package io.github.youndie.pisar.app.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import io.github.youndie.pisar.app.mcp.McpState
 import io.github.youndie.pisar.app.recording.Capture
 import io.github.youndie.pisar.app.recording.Levels
@@ -26,7 +27,12 @@ private const val TITLE = "Созвон 12 ноя, 18:10"
 
 @Composable
 private fun Light(content: @Composable () -> Unit) =
-    ToonTheme(ToonThemes.InkGouacheLight, reduceMotion = true, content = content)
+    CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }) {
+        ToonTheme(ToonThemes.InkGouacheLight, reduceMotion = true, content = content)
+    }
+
+/** The fixtures' clock, stopped: a capture started at 0 reads 12:07, the design's timer. */
+private const val CAPTURE_NOW = 727_500_000_000L
 
 private object Recording : RecordingActions {
     override fun openSetup() = Unit
@@ -60,13 +66,13 @@ private object Mcp : McpActions {
     override fun copy(text: String) = Unit
 }
 
-/** A capture running for 12:07 — the design's timer — when the fixture is drawn, half a second either way. */
+/** A capture started at 0 on the fixtures' stopped clock, so it reads 12:07, the design's timer, however long the fixture takes. */
 private fun capture() =
     Capture(
         zoom,
         TITLE,
         File("recordings/fixture"),
-        System.nanoTime() - 727_500_000_000,
+        0L,
         listOf("Марина", "Тимур", "Оля"),
     )
 

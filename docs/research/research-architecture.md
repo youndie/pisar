@@ -690,6 +690,12 @@ Chrome honours `font-variation-settings` inside `@font-face`, checked on Nunito 
 (387 px against 440 px for the same four letters) — so Bright Cel's body draws its Cyrillic 200 heavier
 than its Latin, as `ToonFontFamilies.kt` does.
 
+*The app's half, 2026-11-14 by [B-39](../backlog/B-39-the-apps-russian-in-the-kits-faces.md).* The kit's
+components drew their Russian in those faces; the app's own lines did not. A type step's `textStyle`
+names only the design face, which holds no Cyrillic, so `BasicText` with it set Russian in the
+platform's fallback. The app's text now goes through toon-core's `ToonText`, which backs each run of
+Cyrillic with the kit's face (toon-core 0.1.0.37, B-82 in toon-ui).
+
 
 ### D17. Build to the end; the research questions are answered in use *(deviation from the brief)*
 

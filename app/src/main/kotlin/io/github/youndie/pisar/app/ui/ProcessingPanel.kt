@@ -3,7 +3,6 @@ package io.github.youndie.pisar.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -13,7 +12,7 @@ import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.theme.Toon
-import io.github.youndie.toon.theme.textStyle
+import io.github.youndie.toon.theme.ToonText
 import io.github.youndie.toon.tokens.ToonTypeScale
 import io.github.youndie.toon.tokens.ToonTypeSpec
 
@@ -116,5 +115,5 @@ private fun Line(
     type: ToonTypeSpec,
     modifier: Modifier = Modifier,
 ) {
-    BasicText(text, modifier, style = type.textStyle.copy(color = Toon.colors.text))
+    ToonText(text, type, modifier, color = Toon.colors.text)
 }

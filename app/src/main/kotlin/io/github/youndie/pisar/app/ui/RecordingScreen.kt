@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -44,7 +44,7 @@ import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonRadioGroup
 import io.github.youndie.toon.component.ToonTextField
 import io.github.youndie.toon.theme.Toon
-import io.github.youndie.toon.theme.textStyle
+import io.github.youndie.toon.theme.ToonText
 import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -489,23 +489,31 @@ private fun Line(
     text: String,
     type: io.github.youndie.toon.tokens.ToonTypeSpec,
 ) {
-    BasicText(text, style = type.textStyle.copy(color = Toon.colors.text))
+    ToonText(text, type, color = Toon.colors.text)
 }
 
-/** `mm:ss` since [since], on [System.nanoTime]'s clock, once a second. */
+/**
+ * The clock a recording's timer reads, in [System.nanoTime]'s units. A screenshot fixture stops it:
+ * read off the machine, a timer set half a second short of a second's edge turned over while the
+ * fixture rendered, and the golden flipped between 12:07 and 12:08 (B-39).
+ */
+val LocalNanoClock = staticCompositionLocalOf<() -> Long> { System::nanoTime }
+
+/** `mm:ss` since [since], on [LocalNanoClock], once a second. */
 @Composable
 private fun rememberElapsed(since: Long): String {
-    val text by produceState(elapsed(since), since) {
+    val now = LocalNanoClock.current
+    val text by produceState(elapsed(now() - since), since, now) {
         while (true) {
             delay(1_000)
-            value = elapsed(since)
+            value = elapsed(now() - since)
         }
     }
     return text
 }
 
-private fun elapsed(since: Long): String {
-    val seconds = ((System.nanoTime() - since) / 1_000_000_000).coerceAtLeast(0)
+private fun elapsed(nanos: Long): String {
+    val seconds = (nanos / 1_000_000_000).coerceAtLeast(0)
     val minutes = seconds / 60
     val hours = minutes / 60
     val mmss = "${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}"
