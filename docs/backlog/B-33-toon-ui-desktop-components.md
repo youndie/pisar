@@ -1,7 +1,7 @@
 ---
 id: B-33
 title: "toon-ui ships the nine desktop components and the hover rule"
-status: wip
+status: done
 priority: P2
 size: XL
 stage: stage-5-ui
@@ -27,7 +27,7 @@ window shell ([B-26](B-26-window-shell.md)) waits on this item.
 - AC: toon-ui's backlog has an item per component and one for the hover rule, each citing the
   design file it is built from.
 - AC: a published `toon-core` build contains all nine and the hover rule; this item names the build.
-- Anchors: `youndie/toon-ui@e61604e!/toon-core/src/commonMain/`, `docs/research/research-architecture.md`.
+- Anchors: `youndie/toon-ui@dc18955!/toon-core/src/commonMain/`, `docs/research/research-architecture.md`.
 
 ## The question, 2026-11-12
 
@@ -65,3 +65,30 @@ blockers. Written without this project's name, because toon-ui is public and pis
 - **The second does not yet**: no component is built. toon-ui's B-68 vendors the design project's
   files, which reached this Mac on 2026-11-13 for [B-28](B-28-freeze-design-and-references.md); every
   later item there waits on it. The item stays `wip`.
+
+## Done, 2026-11-13
+
+**The second acceptance criterion holds: `io.github.youndie:toon-core:0.1.0.37`** — publish run 37 of
+`youndie/toon-ui@dc18955`, the head of its `main` and the newest build in reposilite `/snapshots` on
+2026-11-13. Every stage-5 item of toon-ui's backlog is `done` there, each in its own file under
+`toon-core/src/commonMain/kotlin/io/github/youndie/toon/`:
+
+| toon-ui item | What | File |
+|---|---|---|
+| B-69, B-79 | the pointer and keyboard rule, then on the components the design does not draw | `interaction/ToonHover.kt`, `interaction/ToonPress.kt` |
+| B-70 | speaker sticker | `component/ToonSpeakerSticker.kt` |
+| B-71 | search field | `component/ToonSearchField.kt` |
+| B-72 | scrollbar | `component/ToonScrollbar.kt` |
+| B-73 | split handle | `component/ToonSplitHandle.kt` |
+| B-74 | level meter | `component/ToonLevelMeter.kt` |
+| B-75 | record button | `component/ToonRecordButton.kt` |
+| B-76 | title bar | `component/ToonTitleBar.kt` |
+| B-77 | sidebar | `component/ToonSidebar.kt` |
+| B-78 | transcript turn | `component/ToonTranscriptTurn.kt` |
+| B-80 | the twelve desktop icons B-74 needed, found on the way | `icon/ToonIcons.kt` |
+
+**pisar is on it.** `:app` moves from `0.1.0.13` to `0.1.0.37`. It compiles unchanged — the kit's one
+breaking change on the way, a content slot on its dialog and sheet, touches nothing pisar uses — and
+`:app:test` (93) and `viddikVerify` (the nine designed states) pass on it without a golden re-recorded.
+The app was not launched on it here. The RQ8 spike stays on `0.1.0.13`, the build its numbers were taken
+on; its re-run on the kit's own transcript turn is [B-38](B-38-rq8-on-the-kits-transcript-turn.md).

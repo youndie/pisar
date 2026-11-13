@@ -63,5 +63,6 @@ this speed: 30 px a frame, about 1,800 px/s, not a fling.
 ## Not measured
 
 * The design's own transcript turn — `ToonTranscriptTurn` is not built yet (B-33). Arm B is the kit's
-  nearest, arm C an upper bound. The measurement is re-run when the component exists.
+  nearest, arm C an upper bound. The measurement is re-run when the component exists: it is in
+  `toon-core` 0.1.0.37, and the re-run is [B-38](../../backlog/B-38-rq8-on-the-kits-transcript-turn.md).
 * An external display at 120 Hz, where the budget is 8.3 ms.

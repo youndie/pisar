@@ -662,6 +662,9 @@ The price: stage 5 waits on another repository's backlog and release
 ([B-33](../backlog/B-33-toon-ui-desktop-components.md)), and the transcript turn has to be general
 enough to be a kit component.
 
+Paid on 2026-11-13: `toon-core` 0.1.0.37 (`youndie/toon-ui@dc18955`) carries all nine and the rule, and
+the transcript turn went in under the kit's own names ([B-33](../backlog/B-33-toon-ui-desktop-components.md)).
+
 ### D15. The app says nothing about consent to being recorded
 
 Asked in B-01. The owner's answer: nothing — whether to tell the other participants is the user's
