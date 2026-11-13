@@ -6,6 +6,7 @@ import io.github.youndie.pisar.app.companion.ProtocolVersion
 import io.github.youndie.pisar.app.companion.WireFrame
 import io.github.youndie.pisar.app.companion.WireReader
 import io.github.youndie.pisar.app.companion.encoded
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -198,5 +199,73 @@ class RecorderTest {
         val end = Recorder(root, { companion }).start("system", "Faint").also { Thread.sleep(200) }.stop()
         assertEquals("stopped", end.reason)
         assertTrue(end.directory.resolve("call.wav").exists())
+    }
+
+    @Test
+    fun `both levels follow their channel's frames and fall when the sound stops`() {
+        // 10 ms frames: the call loud for 150 ms, then flat; the microphone at a quarter throughout.
+        val call =
+            (0 until 40).map {
+                frame(
+                    AudioFrame.Channel.Call,
+                    it * 160L,
+                    160,
+                    level =
+                        if (it <
+                            15
+                        ) {
+                            0.5f
+                        } else {
+                            0f
+                        },
+                )
+            }
+        val mic = (0 until 40).map { frame(AudioFrame.Channel.Microphone, it * 160L, 160, level = 0.25f) }
+        val companion = FakeCompanion(call.zip(mic).flatMap { (c, m) -> listOf(c, m) })
+        val levels = java.util.concurrent.CopyOnWriteArrayList<Levels>()
+        val recording = Recorder(root, { companion }).start("system", "Levels", onLevel = { levels += it })
+        Thread.sleep(200)
+        recording.stop()
+        // Each reading carries both channels, the other one as last measured.
+        val calls = levels.mapNotNull { it.call }
+        assertEquals(0.5f, calls.first(), "$levels")
+        assertEquals(0f, calls.last(), "$levels")
+        assertEquals(setOf(0.25f), levels.mapNotNull { it.microphone }.toSet())
+    }
+
+    @Test
+    fun `a title edited while recording is meta_json's title when it ends`() {
+        val companion = FakeCompanion(listOf(frame(AudioFrame.Channel.Call, 0, 160)))
+        val recording = Recorder(root, { companion }).start("app:us.zoom.xos", "Созвон 13 ноя, 10:00")
+        val before = WireFrame.json.parseToJsonElement(recording.directory.resolve("meta.json").readText()).jsonObject
+        recording.describe("Планёрка", listOf("Аня", "Борис"))
+        val end = recording.stop()
+        val meta = WireFrame.json.parseToJsonElement(end.directory.resolve("meta.json").readText()).jsonObject
+        assertEquals("\"Планёрка\"", meta["title"].toString())
+        assertEquals("[\"Аня\",\"Борис\"]", meta["participants"].toString())
+        assertEquals(before - "title" - "participants", meta - "title" - "participants")
+        assertEquals(listOf("meta.json"), end.directory.list()!!.filter { it.contains("meta") })
+    }
+
+    @Test
+    fun `an edit after the end changes nothing, and brings back no discarded directory`() {
+        val heard =
+            Recorder(
+                root,
+                { FakeCompanion(listOf(frame(AudioFrame.Channel.Call, 0, 160))) },
+            ).start("system", "Kept")
+        val kept = heard.stop()
+        val text = kept.directory.resolve("meta.json").readText()
+        heard.describe("Late", emptyList())
+        assertEquals(text, kept.directory.resolve("meta.json").readText())
+
+        val flat =
+            Recorder(root, {
+                FakeCompanion(listOf(frame(AudioFrame.Channel.Call, 0, 160, level = 0f)))
+            }).start("system", "Flat")
+        val gone = flat.stop()
+        assertEquals(RecordingEnd.DISCARDED_SILENT, gone.reason)
+        flat.describe("Late", emptyList())
+        assertFalse(gone.directory.exists())
     }
 }

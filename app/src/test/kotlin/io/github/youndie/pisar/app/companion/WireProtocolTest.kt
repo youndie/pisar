@@ -21,6 +21,8 @@ class WireProtocolTest {
             WireFrame.Control(ControlMessage.listSources(id = 1)),
             WireFrame.Control(ControlMessage.start(id = 2, source = "app:us.zoom.xos")),
             WireFrame.Control(ControlMessage.stop(id = 3)),
+            WireFrame.Control(ControlMessage.listInputs(id = 4)),
+            WireFrame.Control(ControlMessage.monitor(id = 5, microphone = "AppleUSBAudioEngine:Jabra")),
         )
 
     private val companionStream: List<WireFrame> =
@@ -59,6 +61,17 @@ class WireProtocolTest {
             WireFrame.Control(ControlMessage.silent(channel = "call", flatSinceNanos = 2_000_000_000)),
             WireFrame.Control(ControlMessage.error(code = "capture_failed", message = "the tap delivered nothing")),
             WireFrame.Control(ControlMessage.stopped(id = 3)),
+            WireFrame.Control(
+                ControlMessage.inputs(
+                    id = 4,
+                    listOf(
+                        ControlMessage.Input("BuiltInMicrophoneDevice", "MacBook Pro Microphone", isDefault = true),
+                        ControlMessage.Input("AppleUSBAudioEngine:Jabra", "Jabra Evolve2"),
+                    ),
+                ),
+            ),
+            WireFrame.Control(ControlMessage.monitoring(id = 5)),
+            WireFrame.Control(ControlMessage.level(channel = "microphone", peak = 0.5f)),
         )
 
     private fun List<WireFrame>.bytes(): ByteArray = fold(ByteArray(0)) { acc, frame -> acc + frame.encoded() }

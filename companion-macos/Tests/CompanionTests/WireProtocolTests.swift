@@ -26,6 +26,12 @@ let companionStream: [WireFrame] = [
     .control(.silent(channel: "call", flatSinceNanos: 2_000_000_000)),
     .control(.error(code: "capture_failed", message: "the tap delivered nothing")),
     .control(.stopped(id: 3)),
+    .control(.inputs(id: 4, [
+        .init(id: "BuiltInMicrophoneDevice", name: "MacBook Pro Microphone", isDefault: true),
+        .init(id: "AppleUSBAudioEngine:Jabra", name: "Jabra Evolve2"),
+    ])),
+    .control(.monitoring(id: 5)),
+    .control(.level(channel: "microphone", peak: 0.5)),
 ]
 
 /// What the app sends in its recorded stream.
@@ -34,6 +40,8 @@ let appStream: [WireFrame] = [
     .control(.listSources(id: 1)),
     .control(.start(id: 2, source: "app:us.zoom.xos")),
     .control(.stop(id: 3)),
+    .control(.listInputs(id: 4)),
+    .control(.monitor(id: 5, microphone: "AppleUSBAudioEngine:Jabra")),
 ]
 
 private func encode(_ frames: [WireFrame]) throws -> Data {

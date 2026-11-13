@@ -71,5 +71,12 @@ enum HAL {
 
     static func uid(_ device: AudioObjectID) -> String? { string(device, kAudioDevicePropertyDeviceUID) }
 
+    /// Whether the device has an input stream: what makes it a microphone the channel can be taken from.
+    static func hasInput(_ device: AudioObjectID) -> Bool {
+        var address = address(kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput)
+        var size: UInt32 = 0
+        return AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr && size > 0
+    }
+
     static func nanos(_ hostTime: UInt64) -> UInt64 { AudioConvertHostTimeToNanos(hostTime) }
 }

@@ -30,6 +30,7 @@ import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.processing.Processor
+import io.github.youndie.pisar.app.recording.CompanionMicrophones
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
 import io.github.youndie.pisar.app.recording.FileLastSource
 import io.github.youndie.pisar.app.recording.OsCompanionProcess
@@ -84,6 +85,7 @@ fun main() {
         RecordingController(
             starter = Recorder(paths.data, launch),
             sources = CompanionSourceLister(launch),
+            microphones = CompanionMicrophones(launch),
             lastSource = FileLastSource(paths.lastSource),
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
@@ -103,6 +105,7 @@ fun main() {
         val scope = rememberCoroutineScope()
         val actions = remember { ControllerActions(controller, scope) }
         val state by controller.state.collectAsState()
+        val levels by controller.levels.collectAsState()
         var windowVisible by remember { mutableStateOf(true) }
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
@@ -176,7 +179,7 @@ fun main() {
                                     },
                                 )
                             } else {
-                                RecordingScreen(state, actions)
+                                RecordingScreen(state, actions, levels = levels)
                             }
                         }
                     }

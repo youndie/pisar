@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,12 +31,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.recording.Capture
+import io.github.youndie.pisar.app.recording.DEFAULT_MICROPHONE
+import io.github.youndie.pisar.app.recording.Levels
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingEnd
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.recording.SystemSource
+import io.github.youndie.pisar.app.recording.meterFraction
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
+import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonRadioGroup
 import io.github.youndie.toon.component.ToonTextField
 import io.github.youndie.toon.theme.Toon
@@ -50,6 +57,8 @@ interface RecordingActions {
     fun openSetup()
 
     fun choose(source: String)
+
+    fun chooseMicrophone(microphone: String)
 
     fun retitle(title: String)
 
@@ -78,6 +87,10 @@ class ControllerActions(
 
     override fun choose(source: String) = controller.choose(source)
 
+    override fun chooseMicrophone(microphone: String) {
+        scope.launch(dispatcher) { controller.chooseMicrophone(microphone) }
+    }
+
     override fun retitle(title: String) = controller.retitle(title)
 
     override fun expect(names: String) = controller.expect(names)
@@ -86,7 +99,9 @@ class ControllerActions(
         scope.launch(dispatcher) { controller.confirm() }
     }
 
-    override fun cancel() = controller.cancel()
+    override fun cancel() {
+        scope.launch(dispatcher) { controller.cancel() }
+    }
 
     override fun dismiss() = controller.dismiss()
 
@@ -101,15 +116,17 @@ class ControllerActions(
 
 /**
  * The `Recording` screen with plain controls (B-16): every state of screen-recording, each under a
- * test tag that is its design name, `Recording_<State>`. The drawing is stage 5's; what is here is the
- * states, their words and their ways out. [RecordingState.Idle] stands in for `Library_Empty` and
- * [RecordingState.Ended] for `Meeting_Processing`, neither of which is built.
+ * test tag that is its design name, `Recording_<State>`, with the [levels] the sheet and the panel show
+ * (B-35). The drawing is stage 5's; what is here is the states, their words and their ways out.
+ * [RecordingState.Idle] stands in for `Library_Empty` and [RecordingState.Ended] for
+ * `Meeting_Processing`, neither of which is built.
  */
 @Composable
 fun RecordingScreen(
     state: RecordingState,
     actions: RecordingActions,
     modifier: Modifier = Modifier,
+    levels: Levels = Levels.None,
 ) {
     Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         when (state) {
@@ -123,11 +140,18 @@ fun RecordingScreen(
                     actions,
                     sources = state.sources,
                     selected = state.selected,
+                    microphone = Microphone(state.inputs, state.microphone, levels.microphone),
                 )
             }
 
             is RecordingState.SetupNoSource -> {
-                SetupSheet(state.title, actions, sources = null, selected = SystemSource)
+                SetupSheet(
+                    state.title,
+                    actions,
+                    sources = null,
+                    selected = SystemSource,
+                    microphone = Microphone(state.inputs, state.microphone, levels.microphone),
+                )
             }
 
             is RecordingState.Starting -> {
@@ -143,11 +167,11 @@ fun RecordingScreen(
             }
 
             is RecordingState.Recording -> {
-                RecordingPanel(state.capture, silent = false, actions)
+                RecordingPanel(state.capture, silent = false, actions, levels)
             }
 
             is RecordingState.Silent -> {
-                RecordingPanel(state.capture, silent = true, actions)
+                RecordingPanel(state.capture, silent = true, actions, levels)
             }
 
             RecordingState.Stopping -> {
@@ -223,12 +247,20 @@ private fun EmptyLibrary(actions: RecordingActions) {
     }
 }
 
+/** The sheet's microphone: the inputs to choose from, the chosen one, its level. */
+private class Microphone(
+    val inputs: List<ControlMessage.Input>,
+    val chosen: String,
+    val level: Float?,
+)
+
 @Composable
 private fun SetupSheet(
     title: String,
     actions: RecordingActions,
     sources: List<ControlMessage.Source>?,
     selected: ControlMessage.Source,
+    microphone: Microphone,
 ) {
     val focus = remember { FocusRequester() }
     // The fields are driven from here, so typing never waits for the state to come back round.
@@ -238,6 +270,8 @@ private fun SetupSheet(
     Column(
         Modifier
             .testTag(if (sources == null) "Recording_SetupNoSource" else "Recording_Setup")
+            // Taller than a small window once the microphones are listed (B-35).
+            .verticalScroll(rememberScrollState())
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { e ->
@@ -263,7 +297,7 @@ private fun SetupSheet(
                 modifier = Modifier.testTag("setup-source"),
             )
         }
-        Line("Микрофон: по умолчанию", ToonTypeScale.Body)
+        MicrophoneChoice(microphone, actions)
         ToonTextField(
             value = typed,
             onValueChange = {
@@ -292,6 +326,46 @@ private fun SetupSheet(
                 variant = ToonButtonVariant.Text,
             )
         }
+    }
+}
+
+/**
+ * «По умолчанию» and every input by name, the default one named in brackets, and the chosen one's level.
+ * With no inputs listed — an older companion, or none to be had — the default alone, as before B-35.
+ */
+@Composable
+private fun MicrophoneChoice(
+    microphone: Microphone,
+    actions: RecordingActions,
+) {
+    Line("Микрофон", ToonTypeScale.Label)
+    if (microphone.inputs.isEmpty()) {
+        Line("По умолчанию", ToonTypeScale.Body)
+    } else {
+        val default = microphone.inputs.firstOrNull { it.isDefault }?.name
+        val options = listOf(DEFAULT_MICROPHONE) + microphone.inputs.map { it.id }
+        ToonRadioGroup(
+            options =
+                listOf(if (default == null) "По умолчанию" else "По умолчанию ($default)") +
+                    microphone.inputs.map { it.name },
+            selected = options.indexOf(microphone.chosen).coerceAtLeast(0),
+            onSelectedChange = { actions.chooseMicrophone(options[it]) },
+            modifier = Modifier.testTag("setup-microphone"),
+        )
+    }
+    Meter("Уровень", microphone.level, "setup-level-microphone")
+}
+
+/** A channel's level as a plain bar, in decibels; the design's meter is stage 5's. */
+@Composable
+private fun Meter(
+    label: String,
+    peak: Float?,
+    tag: String,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Line(label, ToonTypeScale.Label)
+        ToonProgress(value = meterFraction(peak), modifier = Modifier.testTag(tag).width(200.dp))
     }
 }
 
@@ -329,20 +403,50 @@ private fun StartFailed(
     }
 }
 
+/**
+ * The panel of a running recording: the timer, both levels, and the title and the participants, edited
+ * here as on the sheet — a quick start begins with neither (B-35).
+ */
 @Composable
 private fun RecordingPanel(
     capture: Capture,
     silent: Boolean,
     actions: RecordingActions,
+    levels: Levels,
 ) {
+    // Driven from here, like the sheet's fields; Silent and Recording are separate branches, so a switch
+    // between them starts these again from the capture, which already holds what was typed.
+    var typed by remember { mutableStateOf(capture.title) }
+    var names by remember { mutableStateOf(capture.participants.joinToString(", ")) }
     Column(
-        Modifier.testTag(if (silent) "Recording_Silent" else "Recording_Recording"),
+        Modifier
+            .testTag(if (silent) "Recording_Silent" else "Recording_Recording")
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Line(rememberElapsed(capture.startedAtNanos), ToonTypeScale.Display)
-        Line(capture.title, ToonTypeScale.Title)
+        ToonTextField(
+            value = typed,
+            onValueChange = {
+                typed = it
+                actions.retitle(it)
+            },
+            label = "Название",
+            modifier = Modifier.testTag("panel-title"),
+        )
         Line("Источник: ${capture.source.label()}", ToonTypeScale.Body)
-        Line("Участники: ${(listOf("я") + capture.participants).joinToString()}", ToonTypeScale.Body)
+        Meter("Звонок", levels.call, "panel-level-call")
+        Meter("Микрофон", levels.microphone, "panel-level-microphone")
+        Line("Участники: я, и кого ещё ждать", ToonTypeScale.Label)
+        ToonTextField(
+            value = names,
+            onValueChange = {
+                names = it
+                actions.expect(it)
+            },
+            label = "Через запятую",
+            modifier = Modifier.testTag("panel-participants"),
+        )
         if (silent) {
             Line(
                 "Звонок молчит уже 10 секунд. Если в нём говорят — у pisar нет разрешения на захват звука.",

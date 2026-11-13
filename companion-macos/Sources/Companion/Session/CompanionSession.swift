@@ -1,24 +1,32 @@
 import Foundation
 
 /// The companion's side of the conversation (endpoint-companion-protocol): answers the app's control
-/// messages, forwards audio, and turns flat levels into `silent` and `sound`. It writes nothing
-/// itself: every frame goes to `emit`, which the executable serialises onto stdout.
+/// messages, forwards audio, and turns flat levels into `silent` and `sound`; for the setup sheet it
+/// lists the inputs and monitors one microphone as `level` events alone (protocol 0.2). It writes
+/// nothing itself: every frame goes to `emit`, which the executable serialises onto stdout. One
+/// capture at a time, a recording or a monitor: `stop` ends whichever runs.
 public final class CompanionSession {
     private let sources: () -> [ControlMessage.Source]
+    private let inputs: () -> [ControlMessage.Input]
     private let backend: CaptureBackend
     private let emit: (WireFrame) -> Void
     private let windowSeconds: Double
     private var recording = false
+    private var monitoring = false
+    private var meter = LevelMeter()
+    private let meterLock = NSLock()
     private var watchers: [AudioFrame.Channel: SilenceWatcher] = [:]
     private let watcherLock = NSLock()
 
     public init(
         sources: @escaping () -> [ControlMessage.Source],
+        inputs: @escaping () -> [ControlMessage.Input] = { [] },
         backend: CaptureBackend,
         silenceWindowSeconds: Double = 10,
         emit: @escaping (WireFrame) -> Void
     ) {
         self.sources = sources
+        self.inputs = inputs
         self.backend = backend
         self.windowSeconds = silenceWindowSeconds
         self.emit = emit
@@ -35,12 +43,17 @@ public final class CompanionSession {
             emit(.control(.hello()))
         case "listSources":
             emit(.control(.sources(id: message.id ?? 0, sources())))
+        case "listInputs":
+            emit(.control(.inputs(id: message.id ?? 0, inputs())))
         case "start":
             start(message)
+        case "monitor":
+            monitor(message)
         case "stop":
-            if recording {
+            if recording || monitoring {
                 backend.stop()
                 recording = false
+                monitoring = false
             }
             emit(.control(.stopped(id: message.id ?? 0)))
         default:
@@ -50,16 +63,17 @@ public final class CompanionSession {
 
     /// The app is gone: stdin closed.
     public func shutdown() {
-        if recording {
+        if recording || monitoring {
             backend.stop()
             recording = false
+            monitoring = false
         }
     }
 
     private func start(_ message: ControlMessage) {
         let id = message.id ?? 0
-        guard !recording else {
-            emit(.control(.error(id: id, code: "busy", message: "a recording is running")))
+        guard !recording, !monitoring else {
+            emit(.control(.error(id: id, code: "busy", message: recording ? "a recording is running" : "a microphone is monitored")))
             return
         }
         guard let wire = message.source, let source = CaptureSource(wire: wire) else {
@@ -79,6 +93,36 @@ public final class CompanionSession {
         }
         recording = true
         emit(.control(.started(id: id)))
+    }
+
+    /// The microphone alone: its level a few times a second, no audio and no silence watch.
+    private func monitor(_ message: ControlMessage) {
+        let id = message.id ?? 0
+        guard !recording, !monitoring else {
+            emit(.control(.error(id: id, code: "busy", message: recording ? "a recording is running" : "a microphone is monitored")))
+            return
+        }
+        meterLock.lock()
+        meter = LevelMeter()
+        meterLock.unlock()
+        do {
+            try backend.monitor(microphone: message.microphone ?? "default") { [weak self] frame in
+                self?.measure(frame)
+            }
+        } catch {
+            emit(.control(.error(id: id, code: "capture_failed", message: "\(error)")))
+            return
+        }
+        monitoring = true
+        emit(.control(.monitoring(id: id)))
+    }
+
+    private func measure(_ frame: AudioFrame) {
+        let peak = frame.samples.reduce(Float(0)) { max($0, abs($1)) }
+        meterLock.lock()
+        let level = meter.update(peak: peak, hostNanos: frame.hostTimeNanos)
+        meterLock.unlock()
+        if let level { emit(.control(.level(channel: "microphone", peak: level))) }
     }
 
     private func deliver(_ frame: AudioFrame) {

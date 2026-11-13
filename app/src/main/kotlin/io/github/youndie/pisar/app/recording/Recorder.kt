@@ -13,6 +13,8 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -54,13 +56,17 @@ class OsCompanionProcess(
 
 /** Something that starts recordings: the [Recorder], or a fake in tests. */
 interface RecordingStarter {
-    /** [participants] are the expected others, by name; the owner is the microphone channel and is not listed. */
+    /**
+     * [participants] are the expected others, by name; the owner is the microphone channel and is not
+     * listed. [onLevel] gets both channels' levels a few times a second, from the frames as they arrive.
+     */
     fun start(
         source: String,
         title: String,
         microphone: String = "default",
         participants: List<String> = emptyList(),
         onEvent: (ControlMessage) -> Unit = {},
+        onLevel: (Levels) -> Unit = {},
     ): RecordingHandle
 }
 
@@ -73,6 +79,15 @@ interface RecordingHandle {
 
     /** Stops the capture, waits for the companion's last frame, closes the files. */
     fun stop(): RecordingEnd
+
+    /**
+     * The title and the expected participants as edited in the panel (B-35): `meta.json` is rewritten in
+     * place, so a quick start can be named while it runs. Ignored once the recording has ended.
+     */
+    fun describe(
+        title: String,
+        participants: List<String>,
+    )
 }
 
 /**
@@ -112,13 +127,14 @@ class Recorder(
         microphone: String,
         participants: List<String>,
         onEvent: (ControlMessage) -> Unit,
+        onLevel: (Levels) -> Unit,
     ): ActiveRecording {
         // Launched first: a companion that cannot start leaves no empty directory behind.
         val process = launch()
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(now())
         val directory = root.resolve("recordings/$stamp-${UUID.randomUUID().toString().take(8)}")
         directory.mkdirs()
-        val recording = ActiveRecording(directory, now, onEvent)
+        val recording = ActiveRecording(directory, now, onEvent, onLevel)
         val client =
             CompanionClient(
                 process.stdout,
@@ -146,6 +162,7 @@ class ActiveRecording internal constructor(
     override val directory: File,
     private val now: () -> Instant,
     private val listener: (ControlMessage) -> Unit,
+    private val onLevel: (Levels) -> Unit = {},
 ) : RecordingHandle {
     private var client: CompanionClient? = null
     private var process: CompanionProcess? = null
@@ -156,6 +173,11 @@ class ActiveRecording internal constructor(
     private val firstHost = mutableMapOf<AudioFrame.Channel, Long>()
     private var gaps = 0
     private var callHeard = false
+    private val meters = mutableMapOf<AudioFrame.Channel, LevelMeter>()
+    private var levels = Levels.None
+
+    /** What `meta.json` says, kept so an edit rewrites the file whole. */
+    private var described: JsonObject? = null
     private val done = CompletableFuture<RecordingEnd>()
 
     override val ended: CompletableFuture<RecordingEnd> get() = done
@@ -168,6 +190,7 @@ class ActiveRecording internal constructor(
         this.process = process
     }
 
+    @Synchronized
     internal fun meta(
         source: String,
         title: String,
@@ -175,7 +198,7 @@ class ActiveRecording internal constructor(
         participants: List<String>,
         protocol: String,
     ) {
-        directory.resolve("meta.json").writeText(
+        writeMeta(
             buildJsonObject {
                 put("title", title)
                 put("source", source)
@@ -184,8 +207,40 @@ class ActiveRecording internal constructor(
                 put("participants", JsonArray(participants.map(::JsonPrimitive)))
                 put("startedAt", now().toString())
                 put("companionProtocol", protocol)
-            }.toString() + "\n",
+            },
         )
+    }
+
+    @Synchronized
+    override fun describe(
+        title: String,
+        participants: List<String>,
+    ) {
+        // After the end the directory may be gone (a silent call) or handed to processing: left alone.
+        val meta = described ?: return
+        if (done.isDone) return
+        writeMeta(
+            JsonObject(
+                meta +
+                    mapOf(
+                        "title" to JsonPrimitive(title),
+                        "participants" to JsonArray(participants.map(::JsonPrimitive)),
+                    ),
+            ),
+        )
+    }
+
+    /** Whole or not at all: a reader never sees half a file, and a crash leaves the previous one. */
+    private fun writeMeta(meta: JsonObject) {
+        val temp = Files.createTempFile(directory.toPath(), ".meta", ".json")
+        temp.toFile().writeText(meta.toString() + "\n")
+        Files.move(
+            temp,
+            directory.resolve("meta.json").toPath(),
+            StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE,
+        )
+        described = meta
     }
 
     @Synchronized
@@ -226,6 +281,17 @@ class ActiveRecording internal constructor(
         }
         writer.write(frame.samples)
         expected[frame.channel] = maxOf(next, frame.firstSample) + frame.frameCount
+        meters.getOrPut(frame.channel) { LevelMeter() }.update(peak(frame.samples), frame.hostTimeNanos)?.let { level ->
+            levels =
+                if (frame.channel ==
+                    AudioFrame.Channel.Call
+                ) {
+                    levels.copy(call = level)
+                } else {
+                    levels.copy(microphone = level)
+                }
+            onLevel(levels)
+        }
         if (frame.channel == AudioFrame.Channel.Call && !callHeard) {
             callHeard = frame.samples.any { it >= FLOOR || it <= -FLOOR }
         }

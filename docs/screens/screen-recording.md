@@ -18,11 +18,11 @@ The screen is two things under one name: a sheet that sets a recording up, and a
 content area while it runs.
 
 **What exists** ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)): every state below, with plain
-toon-ui controls — buttons, a radio group, text fields, lines of text — and all three entries. **What
-is target:** the drawing, and what the panel does beyond stopping. The design's two-column sheet, the
-participants' suggestions and chips, and the pinned row of `Library_Recording` are stage 5's; the live
-levels, the microphone's choice and editing the title and participants in the panel are
-[B-35](../backlog/B-35-the-panel-shows-and-edits.md). The drawing comes from the design (Claude Design project
+toon-ui controls — buttons, radio groups, text fields, bars, lines of text — and all three entries;
+and ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)) the microphone chosen on the sheet with its
+live level, both channels' live levels in the panel, and the title and participants edited in the
+panel. **What is target:** the drawing — the design's two-column sheet, its meters, the participants'
+suggestions and chips, and the pinned row of `Library_Recording` are stage 5's. The drawing comes from the design (Claude Design project
 `fc2c88bc-3b5a-4dc2-a976-c589ef695d0b`, `Recording.dc.html`) once its references exist
 ([B-28](../backlog/B-28-freeze-design-and-references.md)); the `design:` block comes with them. **Not
 yet observed:** `Recording`, `Silent` and `Stopping` on a real call, which ask for the system's
@@ -35,6 +35,9 @@ permissions (B-03, research D17).
 | The screen, every state under its design name | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` |
 | The states and the transitions between them | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/RecordingController.kt` |
 | The source list, the last source, the default title | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` |
+| The inputs and the sheet's microphone monitor | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
+| The levels: the meter of every 100 ms, and the bar's decibels | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Levels.kt` |
+| The microphone, the levels and the panel's edits through the controller | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingLevelsTest.kt` |
 | The three entries: the title bar's button, the menu bar, the window | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
 | Each state reached by clicks on the real content | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` |
 | Each state and transition of the controller | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingControllerTest.kt` |
@@ -58,7 +61,7 @@ state by that name.
 - [x] **Starting:** the companion has been asked and has not answered; the button is busy
 - [x] **StartFailed:** the reason in one line, a line pointing at the system's permission settings, a
   retry and a close
-- [x] **Recording:** the panel: the timer, the title, the source, the participants, stop
+- [x] **Recording:** the panel: the timer, the title, the source, both levels, the participants, stop
 - [x] **Silent:** the panel, and a line saying the call has been flat for 10 s and what that usually means
 - [x] **Stopping:** the companion has been told to stop and the files are being closed; the button is busy
 
@@ -71,6 +74,7 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 | Call | Contract | Endpoint document |
 | :--- | :--- | :--- |
 | `listSources` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
+| `listInputs`, `monitor`, event `level` | the companion protocol, 0.2 | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 | `start`, `stop` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 | events `silent`, `sound` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 
@@ -83,6 +87,8 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 | Call | Condition | Result |
 | :--- | :--- | :--- |
 | `listSources`, from a companion launched for the question | the sheet opens | the sources; about 0.16 s on the stand, launch included (`RealCompanionTest`) |
+| `listInputs`, from another such companion | after the sources | the microphones; none, or a refusal, leaves the default microphone alone |
+| `monitor`, from a companion kept for it | the sheet is open, and again for each microphone chosen | the chosen microphone's level; closed when the sheet closes, before the recording opens the microphone |
 
 **Handling the responses:**
 
@@ -98,12 +104,16 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 
 - **Source:** a radio group of the sources by name, all system sound as «Весь звук системы»; in
   `SetupNoSource`, a line saying nothing plays instead.
-- **Microphone:** a line, «по умолчанию»; the device is not chosen yet.
+- **Microphone:** a radio group — «По умолчанию (<the default input's name>)» first, then every input
+  by name — and «Уровень», the chosen one's level as a bar. Choosing one moves the level to it and is the
+  microphone the recording takes (`meta.json`'s `microphone`, its UID). With no inputs listed, the line
+  «По умолчанию» alone.
 - **Title:** prefilled «Созвон 12 ноя, 18:10» — the design's words, the day, the month's short name,
   the time; editable.
 - **Participants:** optional; names separated by commas, blanks and repeats dropped. The owner is not
   typed: they are the microphone channel (research D9). The names go into `meta.json` as the expected
   others, a hint for matching voices (B-18), not a list of voices.
+- The sheet scrolls when the window is shorter than it.
 - **Start** («Начать») and **Enter**, anywhere on the sheet:
 
 | Case | Screen state |
@@ -115,8 +125,12 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 
 ### 4.2. The recording panel (Recording, Silent, Stopping)
 
-- **Timer**, `mm:ss` (`h:mm:ss` past an hour), the **title**, the **source** and the **participants**,
-  «я» first.
+- **Timer**, `mm:ss` (`h:mm:ss` past an hour).
+- **Title**, a text field: what is typed is the title in `meta.json` at once, so a quick start, which
+  starts with the default title, is named here.
+- The **source**, and two bars, «Звонок» and «Микрофон»: each channel's highest peak of every 100 ms,
+  in decibels from −60 to full scale. They fall to the bottom when the sound stops.
+- **Participants**, a text field as on the sheet — «я» is not typed — written to `meta.json` the same way.
 - **Stop** («Остановить»): `stop`; **Stopping**, then the finished recording; event `recordStop`.
 - **On `silent` for the call:** **Silent**; event `captureSilent`; `sound` brings **Recording** back.
   A silent microphone changes nothing.
@@ -144,3 +158,8 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
   screen goes **Silent** after 10 s — or refuses it — **StartFailed** — is not observed (B-03).
 - **The sheet asks a companion of its own.** Listing needs no permission; the recording launches
   another companion, so nothing from the question outlives it.
+- **The sheet's level opens the microphone.** Its monitor is a companion that holds the microphone while
+  the sheet is open, so the system's microphone prompt is expected on the first sheet, not at the first
+  start (not observed, B-03). The monitor is closed before the recording's companion starts.
+- **The levels are numbers, not the design's meter.** A bar with no ballistics: it shows the last 100 ms
+  and nothing held; the meter's look and decay are stage 5's.

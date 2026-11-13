@@ -26,6 +26,14 @@ internal class FakeHandle(
 ) : RecordingHandle {
     override val ended = CompletableFuture<RecordingEnd>()
     var stops = 0
+    val described = mutableListOf<Pair<String, List<String>>>()
+
+    override fun describe(
+        title: String,
+        participants: List<String>,
+    ) {
+        described += title to participants
+    }
 
     override fun stop(): RecordingEnd {
         stops++
@@ -46,6 +54,8 @@ internal class FakeStarter(
     private val gate: CountDownLatch? = null,
 ) : RecordingStarter {
     var events: (ControlMessage) -> Unit = {}
+    var levels: (Levels) -> Unit = {}
+    val microphones = mutableListOf<String>()
     val started = mutableListOf<Pair<String, String>>()
     val participants = mutableListOf<List<String>>()
 
@@ -55,12 +65,15 @@ internal class FakeStarter(
         microphone: String,
         participants: List<String>,
         onEvent: (ControlMessage) -> Unit,
+        onLevel: (Levels) -> Unit,
     ): RecordingHandle {
         gate?.await(5, TimeUnit.SECONDS)
         failure?.let { throw it }
         started += source to title
+        microphones += microphone
         this.participants += participants
         events = onEvent
+        levels = onLevel
         return handle!!
     }
 }

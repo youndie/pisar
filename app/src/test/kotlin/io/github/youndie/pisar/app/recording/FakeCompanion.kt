@@ -23,12 +23,15 @@ internal class FakeCompanion(
     private val dieAfterFrames: Boolean = false,
     private val events: List<ControlMessage> = emptyList(),
     private val sources: List<ControlMessage.Source> = listOf(SystemSource),
+    private val inputs: List<ControlMessage.Input> = emptyList(),
+    private val monitorLevels: List<Float> = emptyList(),
 ) : CompanionProcess {
     private val appToCompanion = PipedInputStream(1 shl 20)
     private val companionToApp = PipedOutputStream()
     override val stdin: OutputStream = PipedOutputStream(appToCompanion)
     override val stdout: InputStream = PipedInputStream(companionToApp, 1 shl 20)
     var destroyed = false
+    val monitored = mutableListOf<String>()
 
     init {
         thread(isDaemon = true) {
@@ -75,6 +78,16 @@ internal class FakeCompanion(
 
                         "listSources" -> {
                             send(WireFrame.Control(ControlMessage.sources(m.id!!, sources)))
+                        }
+
+                        "listInputs" -> {
+                            send(WireFrame.Control(ControlMessage.inputs(m.id!!, inputs)))
+                        }
+
+                        "monitor" -> {
+                            monitored += m.microphone ?: "default"
+                            send(WireFrame.Control(ControlMessage.monitoring(m.id!!)))
+                            monitorLevels.forEach { send(WireFrame.Control(ControlMessage.level("microphone", it))) }
                         }
                     }
                 }

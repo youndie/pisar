@@ -17,13 +17,13 @@ tags: [capture]
 # Capture a call
 
 **What exists:** the capture companion and its protocol (B-12, B-13), the recorder that writes a call
-to a directory (B-14), silence reported and an unheard call not stored (B-15), and the `Recording`
-screen with its three entries (B-16), all exercised through a companion over pipes and the real
+to a directory (B-14), silence reported and an unheard call not stored (B-15), the `Recording`
+screen with its three entries (B-16), and the microphone's choice, both live levels and a recording
+named while it runs ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)), all exercised through a companion over pipes and the real
 companion's source list. **Not yet observed:** a real call recorded end to end. Capture asks for the
 audio-capture and microphone permissions, which only the owner grants, and is measured in use as RQ1
 ([B-03](../backlog/B-03-rq1-capture.md), research D17). **Target:** the design's drawing (stage 5), the
-participants' suggestions, `Library_Recording` and `Meeting_Processing`; the levels and the
-microphone's choice ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)).
+participants' suggestions, `Library_Recording` and `Meeting_Processing`.
 
 ## 1. Overview
 
@@ -41,13 +41,17 @@ it costs nothing to get right at capture and cannot be recovered afterwards.
 * pisar never joins a call and adds nothing to it (D1). It captures from the local machine.
 * A recording starts only when the user starts it: the owner's answer is a manual start only
   (research §3). Nothing offers to record when a call begins.
-* A recording has two channels, the chosen source and the microphone. Each frame carries its sample
+* A recording has two channels, the chosen source and the microphone — the system's default input, or
+  the one chosen on the sheet, where its level shows before anything is recorded. Each frame carries its sample
   index and host time, so the channels line up by host time though the microphone runs on a clock of
   its own (companion-macos, section 3).
 * The source is one application that is playing sound now, or all system sound. An application found
   playing is preselected — the last one recorded, if it plays again; when none plays, all system sound
   is still offered.
 * The user keeps hearing the call: capture does not mute the source.
+* While a recording runs its panel shows both channels' levels, a few times a second.
+* A recording's title and its expected participants can be changed while it runs; what the panel says
+  when it ends is what the meeting is called.
 * A running recording is visible outside its panel: the title bar's button shows its timer, and the
   menu bar's mark turns red. Closing the window does not stop it.
 * The companion stores nothing. Audio is written by the app, under the app's data directory.
@@ -105,8 +109,22 @@ has run on a real call (B-03).
   `recordStart` fires
 * **And:** when the user stops, the screen passes through `Recording_Stopping`, the event `recordStop`
   fires, and a meeting with two channels of audio is stored
-* **Automated:** `RecordingScreenTest`, `RecorderTest.a recording writes both channels and says it was stopped`
-* *Target:* both levels move; `Meeting_Processing` follows
+* **And:** while it runs, both levels move with the sound on their channel and fall when it stops
+* **Automated:** `RecordingScreenTest`, `RecorderTest.a recording writes both channels and says it was stopped`, `RecorderTest.both levels follow their channel's frames and fall when the sound stops`, `RecordingScreenTest.the panel shows both levels move and fall, and names a quick start`
+* *Target:* `Meeting_Processing` follows
+
+### Scenario: The microphone is chosen on the sheet
+* **Given:** two microphones are connected
+* **When:** the user opens the setup sheet and chooses the second
+* **Then:** the sheet shows that microphone's level, and the recording takes it
+* **And:** the sheet's own hold on the microphone is let go before the recording opens it
+* **Automated:** `RecordingScreenTest.the sheet picks the microphone and shows its level, and the recording takes it`, `RecordingLevelsTest.a chosen microphone moves the level to it, and the recording takes it`, `companion-macos/Tests/CompanionTests/CompanionSessionTests.swift` — `aMonitorSendsTheMicrophonesLevelAFewTimesASecondAndNoAudio`, a free function of Swift Testing
+
+### Scenario: A quick start is named while it runs
+* **Given:** a recording started from the menu bar, with the default title and no participants
+* **When:** the user types a title and names in its panel
+* **Then:** the recording's `meta.json` carries them, and so does the meeting when it ends
+* **Automated:** `RecordingLevelsTest.a quick start is named in the panel, and the recording is told each edit`, `RecorderTest.a title edited while recording is meta_json's title when it ends`
 
 ### Scenario: Capture reports silence instead of recording nothing
 * **Given:** the audio-capture permission is denied

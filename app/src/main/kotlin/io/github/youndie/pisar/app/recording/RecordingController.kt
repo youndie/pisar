@@ -16,18 +16,25 @@ import java.time.ZonedDateTime
 sealed interface RecordingState {
     data object Idle : RecordingState
 
-    /** `Recording_Setup`: the sheet over the window, prefilled; Enter records [selected]. */
+    /**
+     * `Recording_Setup`: the sheet over the window, prefilled; Enter records [selected] with [microphone],
+     * `default` or one of [inputs] by its device UID.
+     */
     data class Setup(
         val sources: List<ControlMessage.Source>,
         val selected: ControlMessage.Source,
         val title: String,
         val participants: List<String> = emptyList(),
+        val inputs: List<ControlMessage.Input> = emptyList(),
+        val microphone: String = DEFAULT_MICROPHONE,
     ) : RecordingState
 
     /** `Recording_SetupNoSource`: no application is playing sound; all system sound is still offered. */
     data class SetupNoSource(
         val title: String,
         val participants: List<String> = emptyList(),
+        val inputs: List<ControlMessage.Input> = emptyList(),
+        val microphone: String = DEFAULT_MICROPHONE,
     ) : RecordingState
 
     /** `Recording_Starting`: the companion has been asked and has not answered yet. */
@@ -72,6 +79,9 @@ data class Capture(
     val participants: List<String> = emptyList(),
 )
 
+/** The system's default input: what `start` and `monitor` take when no device is chosen. */
+const val DEFAULT_MICROPHONE = "default"
+
 /** The design's named events this screen fires (the design brief's event table); FX and sound hang on them. */
 enum class AppEvent(
     val wire: String,
@@ -83,8 +93,10 @@ enum class AppEvent(
 
 /**
  * Drives the `Recording` screen through [RecordingState], one recording at a time, and fires
- * [AppEvent]s. [openSetup], [confirm], [quickStart], [start] and [stop] block on the companion and
- * belong off the UI thread; the rest only move the state. The state is read from [state].
+ * [AppEvent]s. [openSetup], [chooseMicrophone], [cancel], [confirm], [quickStart], [start] and [stop]
+ * block on a companion and belong off the UI thread; the rest only move the state, or rewrite a running
+ * recording's `meta.json`. The state is read from [state], the levels from [levels]: the sheet's
+ * microphone from a monitor of its own, both channels from a running recording's frames (B-35).
  *
  * The lock is never held while the companion is asked anything: a companion dying in that moment
  * calls back from its reader thread, and a held lock would make that callback wait for a call that
@@ -99,12 +111,19 @@ class RecordingController(
     private val nanos: () -> Long = System::nanoTime,
     /** Told how each recording ended, once, whichever way: what hands a stored one to processing (B-36). */
     private val onEnded: (RecordingEnd) -> Unit = {},
+    /** The sheet's inputs and its microphone's level (B-35). */
+    private val microphones: Microphones = Microphones.None,
 ) {
     private val mutable = MutableStateFlow<RecordingState>(RecordingState.Idle)
     val state: StateFlow<RecordingState> = mutable.asStateFlow()
+    private val mutableLevels = MutableStateFlow(Levels.None)
+    val levels: StateFlow<Levels> = mutableLevels.asStateFlow()
     private val lock = Any()
     private var handle: RecordingHandle? = null
     private var listing = false
+
+    /** The sheet's microphone monitor; closed outside [lock], since closing joins its reader thread. */
+    private var monitor: AutoCloseable? = null
 
     /**
      * Opens the setup sheet: asks for the sources, then `Setup` with an application preselected — the
@@ -126,13 +145,45 @@ class RecordingController(
                 }
                 return
             }
+        val inputs =
+            try {
+                microphones.inputs()
+            } catch (e: CompanionException) {
+                // The recording can still take the default microphone; the sheet offers it alone.
+                System.err.println("pisar: the inputs were not listed: ${e.message}")
+                emptyList()
+            }
         val last = lastSource.read()
         val title = defaultTitle(now())
         synchronized(lock) {
             listing = false
             if (!isClosed(mutable.value)) return
-            mutable.value = sheet(listed, last, title)
+            mutable.value = sheet(listed, last, title, inputs)
         }
+        listen(DEFAULT_MICROPHONE)
+    }
+
+    /**
+     * Picks the sheet's microphone, `default` or an input's UID, and moves the level to it. One the sheet
+     * does not list is ignored.
+     */
+    fun chooseMicrophone(microphone: String) {
+        synchronized(lock) {
+            val now = mutable.value
+            val inputs =
+                when (now) {
+                    is RecordingState.Setup -> now.inputs
+                    is RecordingState.SetupNoSource -> now.inputs
+                    else -> return
+                }
+            if (!offers(inputs, microphone)) return
+            mutable.value =
+                when (now) {
+                    is RecordingState.Setup -> now.copy(microphone = microphone)
+                    is RecordingState.SetupNoSource -> now.copy(microphone = microphone)
+                }
+        }
+        listen(microphone)
     }
 
     /** Picks another source on the sheet; one the sheet does not list is ignored. */
@@ -145,15 +196,20 @@ class RecordingController(
         }
     }
 
+    /** The title, on the sheet or in the panel of a running recording, where it goes into `meta.json` at once. */
     fun retitle(title: String) {
-        synchronized(lock) {
-            mutable.value =
+        val running =
+            synchronized(lock) {
                 when (val now = mutable.value) {
-                    is RecordingState.Setup -> now.copy(title = title)
-                    is RecordingState.SetupNoSource -> now.copy(title = title)
+                    is RecordingState.Setup -> mutable.value = now.copy(title = title)
+                    is RecordingState.SetupNoSource -> mutable.value = now.copy(title = title)
+                    is RecordingState.Recording -> mutable.value = now.copy(capture = now.capture.copy(title = title))
+                    is RecordingState.Silent -> mutable.value = now.copy(capture = now.capture.copy(title = title))
                     else -> return
                 }
-        }
+                running()
+            }
+        running?.let { (h, capture) -> h.describe(capture.title, capture.participants) }
     }
 
     /**
@@ -167,22 +223,43 @@ class RecordingController(
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .distinct()
-        synchronized(lock) {
-            mutable.value =
+        val running =
+            synchronized(lock) {
                 when (val now = mutable.value) {
-                    is RecordingState.Setup -> now.copy(participants = parsed)
-                    is RecordingState.SetupNoSource -> now.copy(participants = parsed)
-                    else -> return
+                    is RecordingState.Setup -> {
+                        mutable.value = now.copy(participants = parsed)
+                    }
+
+                    is RecordingState.SetupNoSource -> {
+                        mutable.value = now.copy(participants = parsed)
+                    }
+
+                    is RecordingState.Recording -> {
+                        mutable.value =
+                            now.copy(capture = now.capture.copy(participants = parsed))
+                    }
+
+                    is RecordingState.Silent -> {
+                        mutable.value =
+                            now.copy(capture = now.capture.copy(participants = parsed))
+                    }
+
+                    else -> {
+                        return
+                    }
                 }
-        }
+                running()
+            }
+        running?.let { (h, capture) -> h.describe(capture.title, capture.participants) }
     }
 
-    /** Closes the sheet without recording. */
+    /** Closes the sheet without recording, and its microphone monitor with it. */
     fun cancel() {
         synchronized(lock) {
             val now = mutable.value
             if (now is RecordingState.Setup || now is RecordingState.SetupNoSource) mutable.value = RecordingState.Idle
         }
+        quiet()
     }
 
     /** Leaves `StartFailed` or a finished recording for the empty screen. */
@@ -193,17 +270,17 @@ class RecordingController(
         }
     }
 
-    /** Enter on the sheet: records the chosen source under the sheet's title. */
+    /** Enter on the sheet: records the chosen source and microphone under the sheet's title. */
     fun confirm() {
-        val (source, title, participants) =
+        val sheet =
             synchronized(lock) {
                 when (val now = mutable.value) {
-                    is RecordingState.Setup -> Triple(now.selected, now.title, now.participants)
-                    is RecordingState.SetupNoSource -> Triple(SystemSource, now.title, now.participants)
+                    is RecordingState.Setup -> Sheet(now.selected, now.title, now.participants, now.microphone)
+                    is RecordingState.SetupNoSource -> Sheet(SystemSource, now.title, now.participants, now.microphone)
                     else -> return
                 }
             }
-        start(source, title, participants = participants)
+        start(sheet.source, sheet.title, sheet.microphone, sheet.participants)
     }
 
     /**
@@ -226,11 +303,14 @@ class RecordingController(
             if (!isClosed(now) && now !is RecordingState.Setup && now !is RecordingState.SetupNoSource) return
             mutable.value = RecordingState.Starting(source)
         }
+        // The sheet's monitor, if one runs, holds the microphone the recording is about to open.
+        quiet()
         val started =
             try {
-                starter.start(source.id, title, microphone, participants, ::companionEvent)
+                starter.start(source.id, title, microphone, participants, ::companionEvent) { mutableLevels.value = it }
             } catch (e: CompanionException) {
                 synchronized(lock) { mutable.value = RecordingState.StartFailed(e.code, e.message ?: e.code) }
+                mutableLevels.value = Levels.None
                 return
             }
         synchronized(lock) {
@@ -252,6 +332,7 @@ class RecordingController(
             }
         val end = stopping.stop()
         synchronized(lock) { mutable.value = RecordingState.Ended(end) }
+        mutableLevels.value = Levels.None
         onEvent(AppEvent.RecordStop)
         onEnded(end)
     }
@@ -260,12 +341,67 @@ class RecordingController(
         listed: List<ControlMessage.Source>,
         last: ControlMessage.Source?,
         title: String,
+        inputs: List<ControlMessage.Input>,
     ): RecordingState {
         val apps = listed.filter { it.id != SystemSource.id }
-        if (apps.isEmpty()) return RecordingState.SetupNoSource(title)
+        if (apps.isEmpty()) return RecordingState.SetupNoSource(title, inputs = inputs)
         val selected = apps.firstOrNull { it.id == last?.id } ?: apps.first()
         val all = if (listed.any { it.id == SystemSource.id }) listed else listOf(SystemSource) + listed
-        return RecordingState.Setup(all, selected, title)
+        return RecordingState.Setup(all, selected, title, inputs = inputs)
+    }
+
+    private fun offers(
+        inputs: List<ControlMessage.Input>,
+        microphone: String,
+    ) = microphone == DEFAULT_MICROPHONE || inputs.any { it.id == microphone }
+
+    /** The running recording's handle and what its panel says now; called under [lock]. */
+    private fun running(): Pair<RecordingHandle, Capture>? {
+        val h = handle ?: return null
+        return when (val now = mutable.value) {
+            is RecordingState.Recording -> h to now.capture
+            is RecordingState.Silent -> h to now.capture
+            else -> null
+        }
+    }
+
+    /**
+     * Moves the sheet's level to [microphone]: the old monitor closed, a new one started. A monitor that
+     * cannot start leaves the sheet without a level; the recording can still start.
+     */
+    private fun listen(microphone: String) {
+        quiet()
+        val started =
+            try {
+                microphones.monitor(microphone) { peak -> mutableLevels.value = Levels(microphone = peak) }
+            } catch (e: CompanionException) {
+                System.err.println("pisar: the microphone's level is not shown: ${e.message}")
+                return
+            }
+        val stale =
+            synchronized(lock) {
+                val now = mutable.value
+                val still = now is RecordingState.Setup || now is RecordingState.SetupNoSource
+                if (still && monitor == null) {
+                    monitor = started
+                    null
+                } else {
+                    started // the sheet closed, or another monitor won, while this one started
+                }
+            }
+        stale?.close()
+    }
+
+    /** Closes the sheet's monitor, if one runs, and empties the level it drove. */
+    private fun quiet() {
+        val running =
+            synchronized(lock) {
+                val m = monitor
+                monitor = null
+                m
+            } ?: return
+        running.close()
+        mutableLevels.value = Levels.None
     }
 
     private fun keepAsLast(source: ControlMessage.Source) {
@@ -311,6 +447,7 @@ class RecordingController(
             handle = null
             mutable.value = RecordingState.Ended(end)
         }
+        mutableLevels.value = Levels.None
         onEvent(AppEvent.RecordStop)
         onEnded(end)
     }
@@ -318,3 +455,11 @@ class RecordingController(
     private fun isClosed(state: RecordingState): Boolean =
         state is RecordingState.Idle || state is RecordingState.StartFailed || state is RecordingState.Ended
 }
+
+/** What the sheet hands to [RecordingController.start]. */
+private data class Sheet(
+    val source: ControlMessage.Source,
+    val title: String,
+    val participants: List<String>,
+    val microphone: String,
+)

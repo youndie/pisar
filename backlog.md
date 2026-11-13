@@ -66,10 +66,10 @@ measurement that caused it.
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[?]` | A notarized build installs and records on a clean Mac | P2 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
-| [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[ ]` | The panel shows two live levels, and the sheet picks the microphone | P2 | M | B-16 |
+| [B-37](docs/backlog/B-37-a-taken-mcp-port-leaks-its-bind-failure.md) `[ ]` | A taken MCP port leaks Ktor's bind failure into whatever coroutine test runs next | P2 | S | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (22)
+## Closed (23)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -88,6 +88,7 @@ measurement that caused it.
 - [B-14](docs/backlog/B-14-app-records-a-call-to-a-file.md) `[x]` - The app launches the companion and records a call to a file
 - [B-15](docs/backlog/B-15-silence-is-reported-not-recorded.md) `[x]` - Capture reports silence instead of recording nothing
 - [B-16](docs/backlog/B-16-start-and-stop-from-the-app.md) `[x]` - Start and stop a recording from the window and from the menu bar
+- [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[x]` - The panel shows two live levels, and the sheet picks the microphone
 
 **Transcription, diarization, voice profiles**
 

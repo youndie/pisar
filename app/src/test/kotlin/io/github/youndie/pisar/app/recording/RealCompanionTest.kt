@@ -39,4 +39,13 @@ class RealCompanionTest {
         val listed = CompanionSourceLister { OsCompanionProcess(binary, log) }.list()
         assertEquals(SystemSource.id, listed.first().id)
     }
+
+    @Test
+    fun `the sheet's inputs come from the real companion`() {
+        if (!binary.canExecute()) return
+        val log = Files.createTempFile("companion", ".log").toFile()
+        val inputs = CompanionMicrophones { OsCompanionProcess(binary, log) }.inputs()
+        // A Mac may have no input at all; at most one of those it has is the default.
+        kotlin.test.assertTrue(inputs.count { it.isDefault } <= 1, "$inputs")
+    }
 }

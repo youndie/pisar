@@ -7,11 +7,18 @@ private final class FakeCapture: CaptureBackend {
     var deliver: ((AudioFrame) -> Void)?
     var failWith: Error?
     var started: [(CaptureSource, String)] = []
+    var monitored: [String] = []
     var stops = 0
 
     func start(source: CaptureSource, microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
         if let failWith { throw failWith }
         started.append((source, microphone))
+        deliver = onAudio
+    }
+
+    func monitor(microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
+        if let failWith { throw failWith }
+        monitored.append(microphone)
         deliver = onAudio
     }
 
@@ -29,10 +36,16 @@ private final class Recorder {
 }
 
 private func session(_ capture: FakeCapture, _ out: Recorder, window: Double = 10) -> CompanionSession {
-    CompanionSession(sources: { [.init(id: "system", name: "All system sound")] }, backend: capture, silenceWindowSeconds: window) {
+    CompanionSession(sources: { [.init(id: "system", name: "All system sound")] }, inputs: { inputs }, backend: capture,
+                     silenceWindowSeconds: window) {
         out.frames.append($0)
     }
 }
+
+private let inputs: [ControlMessage.Input] = [
+    .init(id: "BuiltInMicrophoneDevice", name: "MacBook Pro Microphone", isDefault: true),
+    .init(id: "AppleUSBAudioEngine:Jabra", name: "Jabra Evolve2"),
+]
 
 private func audio(_ channel: AudioFrame.Channel, at seconds: Double, level: Float) -> AudioFrame {
     AudioFrame(channel: channel, sampleRate: 48_000, channels: 1, firstSample: UInt64(seconds * 48_000), hostTimeNanos: UInt64(seconds * 1e9),
@@ -104,6 +117,66 @@ private func audio(_ channel: AudioFrame.Channel, at seconds: Double, level: Flo
     let capture = FakeCapture()
     let s = session(capture, Recorder())
     s.handle(.control(.start(id: 2, source: "system")))
+    s.shutdown()
+    #expect(capture.stops == 1)
+}
+
+@Test func listInputsAnswersWithTheRequestsIdAndTheDefaultMarked() {
+    let out = Recorder()
+    session(FakeCapture(), out).handle(.control(.listInputs(id: 6)))
+    #expect(out.controls == [.inputs(id: 6, inputs)])
+}
+
+@Test func aMonitorSendsTheMicrophonesLevelAFewTimesASecondAndNoAudio() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    let s = session(capture, out)
+    s.handle(.control(.monitor(id: 7, microphone: "AppleUSBAudioEngine:Jabra")))
+    #expect(capture.monitored == ["AppleUSBAudioEngine:Jabra"])
+    // A buffer every 20 ms for 0.5 s, loud only at 0.26 s: the level of the interval it falls in is its peak.
+    for step in 0..<25 {
+        let at = Double(step) * 0.02
+        capture.deliver?(audio(.microphone, at: at, level: step == 13 ? 0.75 : 0.125))
+    }
+    s.handle(.control(.stop(id: 8)))
+    #expect(capture.stops == 1)
+    #expect(!out.frames.contains { if case .audio = $0 { return true } else { return false } })
+    let levels = out.controls.filter { $0.type == "level" }
+    #expect(levels.count == 4)
+    #expect(levels.allSatisfy { $0.channel == "microphone" })
+    #expect(levels.map { $0.peak } == [0.125, 0.125, 0.75, 0.125])
+    #expect(out.controls.first == .monitoring(id: 7))
+    #expect(out.controls.last == .stopped(id: 8))
+}
+
+@Test func aMonitorAndARecordingDoNotRunTogether() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    let s = session(capture, out)
+    s.handle(.control(.monitor(id: 2)))
+    s.handle(.control(.start(id: 3, source: "system")))
+    #expect(out.controls.last?.code == "busy")
+    #expect(capture.started.isEmpty)
+    s.handle(.control(.stop(id: 4)))
+    s.handle(.control(.start(id: 5, source: "system")))
+    s.handle(.control(.monitor(id: 6)))
+    #expect(out.controls.last?.code == "busy")
+    #expect(capture.monitored == ["default"])
+}
+
+@Test func aMonitorThatCannotOpenTheMicrophoneIsAnError() {
+    let capture = FakeCapture()
+    capture.failWith = Boom()
+    let out = Recorder()
+    session(capture, out).handle(.control(.monitor(id: 2)))
+    #expect(out.controls.map(\.type) == ["error"])
+    #expect(out.controls.first?.code == "capture_failed")
+}
+
+@Test func stdinClosingStopsTheMonitor() {
+    let capture = FakeCapture()
+    let s = session(capture, Recorder())
+    s.handle(.control(.monitor(id: 2)))
     s.shutdown()
     #expect(capture.stops == 1)
 }

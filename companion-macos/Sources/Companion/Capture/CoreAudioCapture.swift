@@ -35,6 +35,17 @@ public final class CoreAudioCapture: CaptureBackend {
         }
     }
 
+    public func monitor(microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
+        micOrigin = nil
+        micCounter = 0
+        do {
+            try startMicrophone(microphone, onAudio: onAudio)
+        } catch {
+            stop()
+            throw error
+        }
+    }
+
     public func stop() {
         if aggregate != kAudioObjectUnknown, let procID {
             AudioDeviceStop(aggregate, procID)

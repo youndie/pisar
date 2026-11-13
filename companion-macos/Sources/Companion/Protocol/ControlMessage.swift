@@ -16,6 +16,20 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         }
     }
 
+    /// An audio input the microphone channel can be taken from (protocol 0.2): its device UID, its name,
+    /// and whether it is the system's default input now.
+    public struct Input: Codable, Equatable, Sendable {
+        public var id: String
+        public var name: String
+        public var isDefault: Bool
+
+        public init(id: String, name: String, isDefault: Bool = false) {
+            self.id = id
+            self.name = name
+            self.isDefault = isDefault
+        }
+    }
+
     public var type: String
     public var id: Int?
     public var role: String?
@@ -29,11 +43,14 @@ public struct ControlMessage: Codable, Equatable, Sendable {
     public var flatSinceNanos: UInt64?
     public var which: String?
     public var permission: String?
+    public var inputs: [Input]?
+    public var peak: Float?
 
     public init(
         type: String, id: Int? = nil, role: String? = nil, protocol: String? = nil, sources: [Source]? = nil,
         source: String? = nil, microphone: String? = nil, code: String? = nil, message: String? = nil,
-        channel: String? = nil, flatSinceNanos: UInt64? = nil, which: String? = nil, permission: String? = nil
+        channel: String? = nil, flatSinceNanos: UInt64? = nil, which: String? = nil, permission: String? = nil,
+        inputs: [Input]? = nil, peak: Float? = nil
     ) {
         self.type = type
         self.id = id
@@ -48,6 +65,8 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         self.flatSinceNanos = flatSinceNanos
         self.which = which
         self.permission = permission
+        self.inputs = inputs
+        self.peak = peak
     }
 
     // What the companion sends.
@@ -66,6 +85,9 @@ public struct ControlMessage: Codable, Equatable, Sendable {
     public static func sound(channel: String) -> ControlMessage { ControlMessage(type: "sound", channel: channel) }
     public static func deviceChanged(which: String) -> ControlMessage { ControlMessage(type: "deviceChanged", which: which) }
     public static func permissionDenied(_ permission: String) -> ControlMessage { ControlMessage(type: "permissionDenied", permission: permission) }
+    public static func inputs(id: Int, _ inputs: [Input]) -> ControlMessage { ControlMessage(type: "inputs", id: id, inputs: inputs) }
+    public static func monitoring(id: Int) -> ControlMessage { ControlMessage(type: "monitoring", id: id) }
+    public static func level(channel: String, peak: Float) -> ControlMessage { ControlMessage(type: "level", channel: channel, peak: peak) }
 
     // What the app sends; here so the companion's tests can name what they expect to read.
     public static func appHello(_ version: ProtocolVersion = .current) -> ControlMessage {
@@ -76,6 +98,10 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         ControlMessage(type: "start", id: id, source: source, microphone: microphone)
     }
     public static func stop(id: Int) -> ControlMessage { ControlMessage(type: "stop", id: id) }
+    public static func listInputs(id: Int) -> ControlMessage { ControlMessage(type: "listInputs", id: id) }
+    public static func monitor(id: Int, microphone: String = "default") -> ControlMessage {
+        ControlMessage(type: "monitor", id: id, microphone: microphone)
+    }
 
     func jsonData() throws -> Data {
         let encoder = JSONEncoder()

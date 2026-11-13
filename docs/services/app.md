@@ -29,7 +29,9 @@ the recording phase's state holder, which turns the companion's `silent` into `R
 discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md));
 and the [`Recording` screen](../screens/screen-recording.md) with plain controls, its three entries —
 the title bar's button, the menu bar item, the empty screen — and the last source the menu bar's quick
-start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)); the store, opened at launch, and
+start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)), with the sheet's microphone and its
+level, both levels while recording, and the title and participants edited while it runs
+([B-35](../backlog/B-35-the-panel-shows-and-edits.md)); the store, opened at launch, and
 the MCP server, run when the owner turns it on in [`Settings`](../screens/screen-settings.md)
 ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)); and the processing of every stored recording —
 models asked for and installed, the pipeline, the import — with a panel showing where it is
@@ -62,6 +64,8 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt` | on, off, the token across launches and its mode, a new token, a taken port, the last request |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` | the source list from a companion of its own, the last source, the default title |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` | the inputs, and the sheet's microphone monitor, each from a companion of its own |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Levels.kt` | both channels' levels: the highest peak of every 100 ms, and the bar's decibels |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` | every state of the screen reached by clicks |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` | the companion protocol: frames, messages, audio frames, the reader |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/companion/WireProtocolTest.kt` | writes `protocol/fixtures/app-to-companion.bin`, reads the companion's |
@@ -100,7 +104,7 @@ A binary that is not there is the companion's refusal `no_companion`, which the 
 
 | File | What it holds |
 |---|---|
-| `meta.json` | title, source, microphone, the expected participants, start time, the companion's protocol version |
+| `meta.json` | title, source, microphone (`default` or the device's UID), the expected participants, start time, the companion's protocol version; rewritten whole when the title or the participants are edited while recording |
 | `call.wav`, `mic.wav` | 16-bit PCM at the channel's own rate and channel count, written as frames arrive |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |

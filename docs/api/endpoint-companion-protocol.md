@@ -22,7 +22,9 @@ companion speaking the same frames.
 tested against ([B-12](../backlog/B-12-companion-protocol.md)); the companion's session, which answers
 every message and streams capture, and the executable that runs it on stdin and stdout
 ([B-13](../backlog/B-13-companion-capture.md)); the app launching it as a child process and recording
-through it ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)). **Not yet observed:** capture on a
+through it ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and version 0.2, the inputs, a
+monitor of one microphone and its `level` for the setup sheet
+([B-35](../backlog/B-35-the-panel-shows-and-edits.md)). **Not yet observed:** capture on a
 real call — it asks for the system's permission, and is measured in use (B-03, research D17).
 
 ## Transport
@@ -68,13 +70,18 @@ the meeting, never closes up.
 
 | `type` | Direction | Fields | Meaning |
 |---|---|---|---|
-| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version. Majors differ: the app shows both and stops; nothing else is sent |
+| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version, `0.2` since B-35. Majors differ: the app shows both and stops; nothing else is sent |
 | `listSources` | app → companion | `id` | Which sources can be recorded now |
 | `sources` | companion → app | `id`, `sources`: `[{id, name, bundleId?}]` | The applications playing sound now, and `system`, all system sound |
 | `start` | app → companion | `id`, `source` (`system` or `app:<bundle id>`), `microphone` (`default` or a device UID) | Begin capturing the source and the microphone |
 | `started` | companion → app | `id` | Capture runs; audio frames follow |
-| `stop` | app → companion | `id` | End the capture |
+| `stop` | app → companion | `id` | End the capture, or the monitor |
 | `stopped` | companion → app | `id` | Sent after the last audio frame |
+| `listInputs` | app → companion | `id` | Which microphones there are (0.2) |
+| `inputs` | companion → app | `id`, `inputs`: `[{id, name, isDefault}]` | Every device with an input stream: its UID, its name, whether it is the system's default input now (0.2) |
+| `monitor` | app → companion | `id`, `microphone` (`default` or a device UID) | Open the microphone alone and report its level; no audio is sent (0.2) |
+| `monitoring` | companion → app | `id` | The monitor runs; `level` follows (0.2) |
+| `level` | companion → app | `channel` (`microphone`), `peak` | The highest peak, linear 0 to 1, of the last 100 ms of host time, while a monitor runs (0.2) |
 | `error` | companion → app | `id?`, `code`, `message` | A request failed (`id`) or capture broke (no `id`) |
 | `silent` | companion → app | `channel`, `flatSinceNanos` | The channel's level has been flat for 10 s (D12's reading: reported within one IO cycle) |
 | `sound` | companion → app | `channel` | A channel reported silent has a level again |
@@ -88,6 +95,7 @@ the meeting, never closes up.
 | Side | Code |
 |---|---|
 | Companion: frames, messages, the incremental reader | `companion-macos/Sources/Companion/Protocol/` |
+| Companion: the inputs, and the level a monitor reports | `companion-macos/Sources/Companion/Capture/Inputs.swift`, `companion-macos/Sources/Companion/Capture/LevelMeter.swift` |
 | App: the same | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` |
 | The recorded frames | `protocol/fixtures/` |
 | Companion tests | `companion-macos/Tests/CompanionTests/WireProtocolTests.swift` |
@@ -97,6 +105,7 @@ the meeting, never closes up.
 | The app's client: requests by `id`, the reader thread, the close reason | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` |
 | The app and the real companion binary over its pipes | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RealCompanionTest.kt` |
 | The app asking a companion of its own for the sources, before a recording | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` |
+| The app asking for the inputs and monitoring the sheet's microphone, each from a companion of its own | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
 
 ## Request and response bodies
 
@@ -111,6 +120,9 @@ a change on one side that the other cannot read fails the other side's test.
 |---|---|
 | Versions with different majors | `hello` with the companion's version; the app refuses to go on and shows both |
 | `start` while a capture runs, with a source it cannot read, or capture that cannot be created | `error` with the request's `id`: `busy`, `bad_source`, `capture_failed` |
+| `start` or `monitor` while the other runs — one capture per companion | `error` with the request's `id`: `busy` |
+| `monitor` with a microphone that cannot be opened | `error` with the request's `id`: `capture_failed` |
+| `listInputs` or `monitor` sent to a 0.1 companion | `error` with `unknown_type`; the app offers the default microphone alone and shows no level |
 | `start` for an application that is not playing | no check that it plays: the tap is by bundle id with process restore on. Whether the system creates it for an application that is not running — `started`, then `silent` — or refuses it — `capture_failed` — is not observed (B-03) |
 | Capture that breaks while running | `error` without an `id`, then `stopped` is never sent |
 | A broken frame | the reader stops with the offset; the app ends the recording with what it has |
@@ -121,5 +133,11 @@ a change on one side that the other cannot read fails the other side's test.
 * **`permissionDenied` cannot be sent for audio capture.** A denied tap delivers zeros and no error
   (research §1.6, consequence 3); `silent` is the only signal for that case, and this event is for the
   microphone alone.
+* **A monitor opens the microphone, and so asks for its permission.** The system's microphone prompt
+  is expected on the first setup sheet, not on the first `start`. Whether a denied microphone fails the
+  monitor (`capture_failed`, and no level on the sheet) or delivers silence (a level that stays at the
+  bottom) is not observed (B-03).
+* **`level` is the monitor's alone.** During a recording the app measures both channels from the
+  audio frames it already receives, so no second stream runs beside them.
 * **A source is a live thing.** It is a set of processes playing sound now (research §1.1); a source
   listed a minute ago may be gone at `start`.

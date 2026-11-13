@@ -22,12 +22,22 @@ data class ControlMessage(
     val flatSinceNanos: Long? = null,
     val which: String? = null,
     val permission: String? = null,
+    val inputs: List<Input>? = null,
+    val peak: Float? = null,
 ) {
     @Serializable
     data class Source(
         val id: String,
         val name: String,
         val bundleId: String? = null,
+    )
+
+    /** An audio input the microphone channel can be taken from (protocol 0.2): its device UID and name. */
+    @Serializable
+    data class Input(
+        val id: String,
+        val name: String,
+        val isDefault: Boolean = false,
     )
 
     companion object {
@@ -44,6 +54,13 @@ data class ControlMessage(
         ) = ControlMessage("start", id = id, source = source, microphone = microphone)
 
         fun stop(id: Int) = ControlMessage("stop", id = id)
+
+        fun listInputs(id: Int) = ControlMessage("listInputs", id = id)
+
+        fun monitor(
+            id: Int,
+            microphone: String = "default",
+        ) = ControlMessage("monitor", id = id, microphone = microphone)
 
         // What the companion sends; here so the app's tests can name what they expect to read.
         fun companionHello(version: ProtocolVersion = ProtocolVersion.CURRENT) =
@@ -68,6 +85,18 @@ data class ControlMessage(
             channel: String,
             flatSinceNanos: Long,
         ) = ControlMessage("silent", channel = channel, flatSinceNanos = flatSinceNanos)
+
+        fun inputs(
+            id: Int,
+            inputs: List<Input>,
+        ) = ControlMessage("inputs", id = id, inputs = inputs)
+
+        fun monitoring(id: Int) = ControlMessage("monitoring", id = id)
+
+        fun level(
+            channel: String,
+            peak: Float,
+        ) = ControlMessage("level", channel = channel, peak = peak)
     }
 }
 
@@ -81,7 +110,8 @@ data class ProtocolVersion(
     override fun toString(): String = "$major.$minor"
 
     companion object {
-        val CURRENT = ProtocolVersion(0, 1)
+        /** 0.2 added the inputs, the microphone's monitor and `level` (B-35). */
+        val CURRENT = ProtocolVersion(0, 2)
 
         fun parse(text: String): ProtocolVersion? =
             text.split('.').takeIf { it.size == 2 }?.let { (a, b) ->
