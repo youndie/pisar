@@ -59,8 +59,17 @@ public data class AudioFile(
     val bytes: Long,
 )
 
+/** A segment a search found, with the meeting it is in; [rank] is FTS5's bm25, lower is better. */
+public data class SearchHit(
+    val segment: Segment,
+    val meetingTitle: String,
+    val meetingStartedAt: Instant,
+    val rank: Double,
+)
+
 /**
- * Meetings, their speakers and segments, and where their audio is, in one SQLite file (B-20). Every
+ * Meetings, their speakers and segments, and where their audio is, in one SQLite file (B-20), with a
+ * full-text index of the segments that finds a phrase inflected or not (B-21). Every
  * segment carries the meeting, its start and end, the speaker's id and name or `unnamed`, and the text
  * — the shape the MCP tools return. One connection, in WAL mode so later readers do not block the writer;
  * calls are serialised on it.
@@ -69,6 +78,8 @@ public class MeetingStore private constructor(
     private val connection: Connection,
     private val now: () -> Instant,
 ) : AutoCloseable {
+    private val stems = Stems()
+
     public companion object {
         /** Opens [file], creating it and bringing its schema up to this app's version. */
         public fun open(
@@ -82,7 +93,7 @@ public class MeetingStore private constructor(
                 it.execute("PRAGMA journal_mode = WAL")
             }
             Schema.migrate(connection)
-            return MeetingStore(connection, now)
+            return MeetingStore(connection, now).also { it.indexWhatIsNot() }
         }
     }
 
@@ -105,6 +116,7 @@ public class MeetingStore private constructor(
         transaction {
             if (meeting(id) != null) {
                 if (!replace) return@transaction
+                update("DELETE FROM segment_index WHERE meeting_id = ?", id)
                 update("DELETE FROM meetings WHERE id = ?", id)
             }
             update(
@@ -149,6 +161,7 @@ public class MeetingStore private constructor(
                     s.speaker ?: Speaker.UNATTRIBUTED,
                     s.text,
                 )
+                index(id, i, s.text)
             }
             for ((channel, name) in listOf("call" to "call.wav", "microphone" to "mic.wav")) {
                 val file = directory.resolve(name).takeIf { it.isFile } ?: continue
@@ -156,6 +169,67 @@ public class MeetingStore private constructor(
             }
         }
         return id
+    }
+
+    /**
+     * The segments that hold every word of [query], inflected or not, best first (B-21). Each word is
+     * stemmed as the index was; a stem of four letters or more matches as a prefix, so a stem Snowball
+     * cut differently in two forms of a word ("депл", "депло") still meets. Operators and quotes in
+     * [query] are words to it, never FTS5 syntax.
+     */
+    @Synchronized
+    public fun search(
+        query: String,
+        limit: Int = 20,
+    ): List<SearchHit> {
+        val terms = stems.of(query).distinct().map { if (it.length >= PREFIX_FROM) "\"$it\"*" else "\"$it\"" }
+        if (terms.isEmpty()) return emptyList()
+        return query(
+            """
+            SELECT i.meeting_id, s.start_seconds, s.end_seconds, s.speaker_id, p.name, s.text, m.title, m.started_at,
+                   bm25(segment_index) AS rank
+            FROM segment_index i
+            JOIN segments s ON s.meeting_id = i.meeting_id AND s.position = i.position
+            JOIN speakers p ON p.meeting_id = s.meeting_id AND p.id = s.speaker_id
+            JOIN meetings m ON m.id = s.meeting_id
+            WHERE segment_index MATCH ?
+            ORDER BY rank, m.started_at DESC, s.position
+            LIMIT ?
+            """,
+            terms.joinToString(" "),
+            limit,
+        ) {
+            SearchHit(
+                Segment(
+                    it.getString(1),
+                    it.getDouble(2),
+                    it.getDouble(3),
+                    it.getString(4),
+                    it.getString(5),
+                    it.getString(6),
+                ),
+                meetingTitle = it.getString(7),
+                meetingStartedAt = Instant.parse(it.getString(8)),
+                rank = it.getDouble(9),
+            )
+        }
+    }
+
+    /** Names a speaker of one meeting, or takes the name away with null; what `Speakers_Naming` will call. */
+    @Synchronized
+    public fun nameSpeaker(
+        meetingId: String,
+        speakerId: String,
+        name: String?,
+    ) {
+        val changed =
+            connection.prepareStatement("UPDATE speakers SET name = ? WHERE meeting_id = ? AND id = ?").use {
+                it.setString(1, name)
+                it.setString(2, meetingId)
+                it.setString(3, speakerId)
+                it.executeUpdate()
+            }
+        if (changed == 0) throw StoreException("meeting $meetingId has no speaker $speakerId")
     }
 
     @Synchronized
@@ -201,6 +275,37 @@ public class MeetingStore private constructor(
     @Synchronized
     override fun close() {
         connection.close()
+    }
+
+    private fun index(
+        meetingId: String,
+        position: Int,
+        text: String,
+    ) {
+        update(
+            "INSERT INTO segment_index (stems, meeting_id, position) VALUES (?, ?, ?)",
+            stems.of(text).joinToString(" "),
+            meetingId,
+            position,
+        )
+    }
+
+    /**
+     * Indexes the segments the index does not hold: a store migrated from version 1 has segments and an
+     * empty index. Rebuilt whole when the counts differ, so the index is never half of the segments.
+     */
+    private fun indexWhatIsNot() {
+        val segments = query("SELECT count(*) FROM segments") { it.getLong(1) }.single()
+        val indexed = query("SELECT count(*) FROM segment_index") { it.getLong(1) }.single()
+        if (segments == indexed) return
+        transaction {
+            update("DELETE FROM segment_index")
+            val all =
+                query(
+                    "SELECT meeting_id, position, text FROM segments",
+                ) { Triple(it.getString(1), it.getInt(2), it.getString(3)) }
+            all.forEach { (meeting, position, text) -> index(meeting, position, text) }
+        }
     }
 
     private fun meetingsWhere(
@@ -283,3 +388,6 @@ public class MeetingStore private constructor(
         return FloatArray(bytes.size / 4) { b.getFloat() }
     }
 }
+
+/** A stem this long or longer matches as a prefix; shorter ones are too common to. */
+private const val PREFIX_FROM = 4

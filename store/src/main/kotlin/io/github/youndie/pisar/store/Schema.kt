@@ -62,6 +62,16 @@ internal object Schema {
                 PRIMARY KEY (meeting_id, channel)
             );
             """,
+            // 2 — B-21: the search index, one row per segment, its text stemmed (research §1.5). The
+            // rows are written in Kotlin; a store migrated here is indexed when it is opened.
+            """
+            CREATE VIRTUAL TABLE segment_index USING fts5(
+                stems,
+                meeting_id UNINDEXED,
+                position UNINDEXED,
+                tokenize = 'unicode61 remove_diacritics 2'
+            );
+            """,
         )
 
     /** Applies what [connection]'s database has not seen yet; each migration in its own transaction. */

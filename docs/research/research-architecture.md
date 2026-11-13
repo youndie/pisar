@@ -346,6 +346,19 @@ research D17 —*
 
 *— so B-11 keeps only the tokenizer's question.*
 
+*Amended 2026-11-13 by B-21, which built the setup B-11's answer named — a second column of text stemmed
+in Kotlin, Snowball's Russian and English stemmers from `org.apache.lucene:lucene-analysis-common`
+10.6.0, a query stem of four letters or more matched as a prefix:*
+
+| Fact | Where verified |
+|---|---|
+| Snowball Russian stems "переносим", "переноса", "переносится" and "перенос" alike to "перенос", and "релиза", "релизы", "релизом" to "релиз" | the stemmer run on those words, 2026-11-13; `store/src/test/kotlin/io/github/youndie/pisar/store/SearchTest.kt` holds the brief's case |
+| It does not reduce vowel alternation: "перенесем" is "перенес", "перенесли" "перенесл" | the same run |
+| It cuts some pairs differently: "деплой" is "депл", "деплоя" "депло" | the same run |
+| FTS5's `unicode61` with `remove_diacritics 2` matches "еще" to "ещё" by itself | `SearchTest`, and a mutant without the code's own ё → е that still passed |
+
+*The brief's search passes; whether the alternation loses the owner's queries is RQ9's measurement.*
+
 ### 1.6 Existing tools: what to take, and one that already does all of it
 
 Read for [B-09](../backlog/B-09-rq7-existing-tools.md) on 2026-11-12, each repository at its head

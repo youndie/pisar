@@ -15,16 +15,17 @@ publishes: []
 
 Owns everything about a meeting but its audio, in one SQLite file: the meeting, who was expected, who
 spoke — the owner, the call's voices, their embeddings and later their profiles — what each said and
-when, and where the audio files are. It is what the MCP tools will read (B-23) and what search will
-index (B-21).
+when, and where the audio files are; and the full-text index that finds a phrase in any of its forms.
+It is what the MCP tools will read (B-23).
 
 It deliberately does **not**: hold audio — a recording's WAV files stay in its directory, and the store
-lists them; transcribe or diarize (`pipeline`); search (B-21); expire or delete audio (B-22); decide when a
-recording is imported (the app, B-36).
+lists them; transcribe or diarize (`pipeline`); expire or delete audio (B-22); decide when a recording is
+imported (the app, B-36).
 
-**What exists** ([B-20](../backlog/B-20-schema-and-store.md)): the schema at version 1, the import of a
-processed recording, and the reads — meetings, segments in the contract's shape, speakers with their
-embeddings, audio files. **What is target:** search, retention, profiles filled by naming (B-19).
+**What exists:** the schema, the import of a processed recording, and the reads — meetings, segments in
+the contract's shape, speakers with their embeddings, audio files ([B-20](../backlog/B-20-schema-and-store.md));
+the search index, `search`, and naming a speaker of a meeting ([B-21](../backlog/B-21-full-text-search.md)).
+**What is target:** retention (B-22), profiles filled by naming across meetings (B-19).
 **Not yet observed:** a meeting the app recorded, processed and imported end to end (B-36).
 
 ## 2. API contracts
@@ -45,6 +46,8 @@ embeddings, audio files. **What is target:** search, retention, profiles filled 
 | `store/src/main/kotlin/io/github/youndie/pisar/store/MeetingStore.kt` | opening, the import, the reads; `Meeting`, `Speaker`, `AudioFile` |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Schema.kt` | the migrations, counted in `user_version` |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/RecordingFiles.kt` | `meta.json` and `transcript.json` as the store reads them |
+| `store/src/main/kotlin/io/github/youndie/pisar/store/Stems.kt` | words and their Snowball stems, Russian or English by script |
+| `store/src/test/kotlin/io/github/youndie/pisar/store/SearchTest.kt` | the brief's search, every word, English forms, the prefix, syntax, reindexing |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Segment.kt` | the segment as the MCP contract has it |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/MeetingStoreTest.kt` | a restart, the speakers, a second import, the schema, FTS5 in the driver |
 
@@ -53,7 +56,7 @@ embeddings, audio files. **What is target:** search, retention, profiles filled 
 `./gradlew :store:check`; `make build` runs it with the rest. The file is `pisar.db` under the app's data
 directory once the app opens it (B-36); tests use a temporary one.
 
-**The schema, version 1:**
+**The schema, version 2:**
 
 | Table | One row per | Key |
 |---|---|---|
@@ -63,6 +66,7 @@ directory once the app opens it (B-36); tests use a temporary one.
 | `profiles` | voice carried across meetings (B-19) | `id` |
 | `segments` | segment, in order | `meeting_id`, `position` |
 | `audio_files` | channel's WAV: path and size | `meeting_id`, `channel` |
+| `segment_index` | segment, its words' stems — an FTS5 table, `unicode61` with diacritics removed | `meeting_id`, `position`, unindexed |
 
 Deleting a meeting deletes its rows (`ON DELETE CASCADE`, foreign keys on); deleting a profile leaves its
 voices unnamed (`ON DELETE SET NULL`).
@@ -73,6 +77,7 @@ voices unnamed (`ON DELETE SET NULL`).
 |---|---|---|
 | Library | `org.xerial:sqlite-jdbc:3.54.1.0` | the driver, with its own SQLite, built with FTS5 (research §1.5) |
 | Library | kotlinx.serialization JSON | the recording's files |
+| Library | `org.apache.lucene:lucene-analysis-common:10.6.0`, with `lucene-core` | Snowball's Russian and English stemmers, 6.6 MB together, Apache-2.0 |
 | Module, tests only | `pipeline` | the contract test: the transcript the pipeline writes |
 
 ## 8. Quirks
@@ -83,3 +88,7 @@ voices unnamed (`ON DELETE SET NULL`).
 * **One connection, calls serialised on it**, in WAL mode: the MCP server's reads (B-23) will not block
   the writer once they come.
 * **Embeddings are little-endian float32 blobs**; a voice too short to embed has none.
+* **The index is written in Kotlin, not by SQL**: a store at schema 1 has segments and no index, and is
+  indexed when it is opened; the index is rebuilt whole whenever its count differs from the segments'.
+* **A search ANDs its words.** A query of many words finds less; each word a stem of four letters or more
+  matches as a prefix, which is how "деплой" ("депл") finds "деплоя" ("депло").
