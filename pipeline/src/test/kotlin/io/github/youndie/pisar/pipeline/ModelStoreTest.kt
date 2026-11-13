@@ -16,6 +16,7 @@ import kotlin.test.assertTrue
 class ModelStoreTest {
     private val work: File = Files.createTempDirectory("pisar-models").toFile()
     private val archive: ByteArray = pack()
+    private val single: ByteArray = "one file of weights".toByteArray()
     private val server =
         HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/release") { ex ->
@@ -26,6 +27,10 @@ class ModelStoreTest {
             createContext("/asset") { ex ->
                 ex.sendResponseHeaders(200, archive.size.toLong())
                 ex.responseBody.use { it.write(archive) }
+            }
+            createContext("/single") { ex ->
+                ex.sendResponseHeaders(200, single.size.toLong())
+                ex.responseBody.use { it.write(single) }
             }
             start()
         }
@@ -53,10 +58,14 @@ class ModelStoreTest {
 
     private fun model(
         size: Long = archive.size.toLong(),
-        sha256: String = sha(archive),
-        files: List<String> = listOf("model.onnx", "tokens.txt"),
+        sha256: String? = sha(archive),
+        files: List<ModelFile> =
+            listOf(
+                ModelFile("model.onnx", sha("weights".toByteArray())),
+                ModelFile("tokens.txt", sha("tokens".toByteArray())),
+            ),
         at: String = url,
-    ) = ModelPackage("test", "Test", "MIT", at, size, sha256, "pkg", files)
+    ) = ModelPackage("test", "Test", "MIT", at, size, sha256, archive = true, directory = "pkg", files = files)
 
     @Test
     fun `a package is downloaded, checked, unpacked and installed`() {
@@ -102,10 +111,55 @@ class ModelStoreTest {
     @Test
     fun `a package without the files it should hold is not installed, and leaves nothing behind`() {
         val store = ModelStore(models)
-        val e = assertFailsWith<ModelException> { store.install(model(files = listOf("model.onnx", "joiner.onnx"))) }
+        val e =
+            assertFailsWith<ModelException> {
+                store.install(model(files = model().files + ModelFile("joiner.onnx", "0".repeat(64))))
+            }
         assertEquals("contents", e.code)
         assertFalse(store.directory(model()).exists())
         assertTrue(models.listFiles().orEmpty().all { it.name == ".downloads" })
+    }
+
+    @Test
+    fun `an archive whose digest the release does not state is checked by its files`() {
+        val store = ModelStore(models)
+        store.install(model(sha256 = null))
+        assertTrue(store.isInstalled(model()))
+    }
+
+    @Test
+    fun `a file inside the archive that is not the stated one installs nothing`() {
+        val store = ModelStore(models)
+        val wrong = listOf(ModelFile("model.onnx", "0".repeat(64)), model().files[1])
+        val e = assertFailsWith<ModelException> { store.install(model(sha256 = null, files = wrong)) }
+        assertEquals("checksum", e.code)
+        assertFalse(store.directory(model()).exists())
+    }
+
+    @Test
+    fun `a package that is one file is installed into its own directory`() {
+        val store = ModelStore(models)
+        val one =
+            ModelPackage(
+                "one",
+                "One",
+                "MIT",
+                url.replace("/release", "/single"),
+                single.size.toLong(),
+                null,
+                archive = false,
+                directory = "one",
+                files = listOf(ModelFile("weights.onnx", sha(single))),
+            )
+        store.install(one)
+        assertEquals("one file of weights", store.file(one, "weights.onnx").readText())
+        assertTrue(
+            models
+                .resolve(".downloads")
+                .listFiles()
+                .orEmpty()
+                .isEmpty(),
+        )
     }
 
     @Test

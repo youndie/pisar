@@ -26,7 +26,7 @@ The documentation is layered; links run top to bottom.
 
 **`main` describes what exists.** On 2026-11-13 that is the research, the backlog and stage 1's
 capture — the companion, its protocol, the recorder and the `Recording` screen with plain controls —
-and stage 2's transcription. A
+and stage 2's transcription with speakers. A
 feature, screen, contract or module that is not built is `status: draft` in an open pull request
 (research D11); one partly built says, at its top, what exists, what is target and what has not been
 observed in use (research D17).
@@ -81,14 +81,15 @@ machine only guards the membership.
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
 - [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
-- [x] [pipeline](services/pipeline.md) — a recording to a transcript with Parakeet v3, and the models' manifest and store
+- [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and WeSpeaker; the models' manifest and store
 
-### Features (2)
+### Features (3)
 
-Two of the seven the brief lists:
+Three of the seven the brief lists:
 
 - [x] [feature-capture-call](features/feature-capture-call.md) — record a call's audio and the microphone as two channels without joining; silence is reported, not recorded
 - [x] [feature-transcribe](features/feature-transcribe.md) — a recorded call becomes segments per channel, on the Mac, an hour in under ten minutes
+- [x] [feature-speakers](features/feature-speakers.md) — the owner is the microphone, the call's voices are diarized, the microphone's echo of the call is dropped
 
 ### Screens / flows (1)
 

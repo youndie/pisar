@@ -13,27 +13,33 @@ publishes: []
 
 ## 1. Responsibility
 
-Turns a recording directory into a transcript: speech cut out of each channel, each piece recognized,
-segments with their times on the call's clock (research §1.2). It also owns the models: the manifest of
+Turns a recording directory into a transcript with speakers: speech cut out of each channel, each
+piece recognized, the microphone's echo of the call dropped, the call diarized into voices, segments
+with their speaker and their times on the call's clock (research §1.2). It also owns the models: the manifest of
 what may be downloaded, and the store that installs a package whole or not at all — the app's only
 network traffic (D5).
 
-It deliberately does **not**: record (that is `app` and the companion); name speakers (B-18, B-19);
+It deliberately does **not**: record (that is `app` and the companion); name voices or recognise them
+across meetings (B-19);
 store meetings (`store`, B-20); decide when a recording is transcribed or show progress (the app, B-36);
 download anything unasked — `ModelStore.install` is called by whoever asks the user.
 
-**What exists** ([B-17](../backlog/B-17-transcription-pipeline.md)): transcription with Parakeet TDT
-0.6B v3, the level cut, `transcript.json`, the manifest and the store, and a command that times one
-recording. **What is target:** diarization and voice matching, the other two stages of `PipelineStage`
-(B-18, B-19). **Not yet observed:** a recording made by the app on a real call (B-03).
+**What exists:** transcription with Parakeet TDT 0.6B v3, the level cut, `transcript.json`, the
+manifest and the store, and a command that times one recording
+([B-17](../backlog/B-17-transcription-pipeline.md)); diarization of the call with pyannote and
+WeSpeaker, the echo rule, speakers on segments and an embedding per voice
+([B-18](../backlog/B-18-diarization-and-voice-matching.md)). **What is target:** voice matching, the
+third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by the app on a real call (B-03).
 
 ## 2. API contracts
 
 * **Reads:** a recording directory as the [app](app.md) writes it — `call.wav`, `mic.wav`, `end.json`
   (section 3a there).
-* **Writes:** `transcript.json` beside them, the `Transcript` class: the model, the call's length, the
-  speech cut out, the wall time, and the segments, each with its channel (`call` or `microphone`), start,
-  end and text.
+* **Reads too:** `meta.json`'s `participants`, whose number is the call's number of voices.
+* **Writes:** `transcript.json` beside them, the `Transcript` class: the models, the call's length, the
+  speech cut out, the wall time per stage; the segments, each with its channel (`call` or `microphone`),
+  start, end, text and speaker (`me`, `voice-<n>`, or none); the voices with their seconds and
+  embedding; the diarizer's turns; and how many microphone pieces were dropped as echo.
 * **Auth tiers:** none; a library inside the app's process.
 
 ## 2a. Code anchors
@@ -42,12 +48,18 @@ recording. **What is target:** diarization and voice matching, the other two sta
 |---|---|
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` | a recording to a transcript: channels, offsets, pieces, progress |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt` | the level cut: threshold, joins, pads, the split of a long piece |
-| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt` | the recognizer's interface and Parakeet behind sherpa-onnx's Java API |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt` | the recognizer's interface, its words, and Parakeet behind sherpa-onnx's Java API |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` | the diarizer's interface, and pyannote segmentation with the WeSpeaker embedding |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` | the echo rule, a piece split by voice, the voices' numbering |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` | any rate to the diarizer's 16 kHz, block by block |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcript.kt` | what `transcript.json` holds |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/PcmWav.kt` | 16-bit WAV read in pieces, any chunk layout, a crashed header |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Models.kt` | the manifest, and the store that installs a package |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcribe.kt` | `transcribe <recording>`: one recording timed |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/PipelineStage.kt` | the three stages `Meeting_Processing` shows |
-| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipelineTest.kt` | two channels at two rates through a fake recognizer: times, offsets, progress, the file |
+| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipelineTest.kt` | two channels at two rates through a fake recognizer and diarizer: times, offsets, speakers, echo, progress, the file |
+| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/AttributionTest.kt` | the echo rule, the split by voice, the nearest turn, the numbering |
+| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/WeSpeakerTest.kt` | the real diarizer on a public meeting, when its models are installed |
 | `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/ModelStoreTest.kt` | a package served on loopback behind a redirect: installed, or refused on size, digest, contents, status |
 | `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/ParakeetTest.kt` | the real model on its own sample, when it is installed |
 
@@ -63,8 +75,10 @@ offline.
 | `PISAR_MODELS` | the research cache, for `ParakeetTest` only | where the installed models are |
 | `-Precording`, `-Pmodels` | — | `./gradlew :pipeline:transcribe`: the recording to time and the models to use |
 
-**Speed** on the stand, both channels of a 48 kHz recording, the microphone carrying the whole call: RTF
-0.106–0.150, an hour in 6–9 minutes, 1.4–1.6 GB at peak (`docs/research/rq3/b17/README.md`).
+**Speed** on the stand, both channels of a 48 kHz recording, the microphone carrying the whole call:
+transcription at RTF 0.106–0.150, an hour in 6–9 minutes (`docs/research/rq3/b17/README.md`); with the
+call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
+(`docs/research/rq4/b18/README.md`).
 
 ## 4. Dependencies
 
@@ -72,6 +86,8 @@ offline.
 |---|---|---|
 | Library | `sherpa-onnx-jvm-2.0.1.jar`, `sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar` | the runtime: recognition, later diarization (research §1.2, consequence 1) |
 | Model | Parakeet TDT 0.6B v3 int8, 487 MB, CC BY 4.0 | transcription, Russian and English (research §1.2, consequence 6) |
+| Model | pyannote segmentation 3.0 int8, a 7 MB package, MIT | where speech is and where it overlaps (diarization) |
+| Model | WeSpeaker ResNet34-LM on VoxCeleb, 27 MB, CC BY 4.0 | the voice embedding: clustering, and each voice's embedding (research §1.2, consequence 7) |
 | System | `/usr/bin/tar` | unpacking a `.tar.bz2` package |
 
 ## 8. Quirks
@@ -86,3 +102,13 @@ offline.
   which the recorder's never is. Harmless, and loud.
 * **A package is whole or absent.** It is unpacked beside its place and moved in one step; a failed
   download, digest or unpack leaves nothing that `isInstalled` would count.
+* **Two of the three packages have no digest of their own.** GitHub states none for release assets older
+  than its digests; the manifest holds the SHA-256 of every file inside instead, read from the packages
+  B-34 downloaded from the same URLs, and the store checks those after unpacking.
+* **The diarizer takes the whole call at 16 kHz in memory**: 230 MB an hour, beside the models. Peak was
+  1.9 GB on the stand with all three models loaded.
+* **The resampling filter moves the diarization.** Two filters 1 dB of SNR apart gave one meeting 19.4 %
+  and 15.0 % DER (research §1.2, consequence 8). `Resampler`'s cutoff and width are measured choices; a
+  change to them is re-measured on the AMI recordings before it merges.
+* **The echo rule works on text**, Daisy's rule (research §1.6, consequence 7): no signal processing, and
+  a one-word reply the call also said within 2 s is dropped with the echo.

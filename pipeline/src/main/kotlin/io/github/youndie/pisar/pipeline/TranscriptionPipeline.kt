@@ -1,46 +1,11 @@
 package io.github.youndie.pisar.pipeline
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import java.io.File
-
-/** The two channels of a recording (B-14): the call's audio, and the owner's microphone. */
-@Serializable
-public enum class Channel(
-    internal val file: String,
-) {
-    @SerialName("call")
-    Call("call.wav"),
-
-    @SerialName("microphone")
-    Microphone("mic.wav"),
-}
-
-/** One stretch of speech on one channel; times are seconds from the call channel's first sample. */
-@Serializable
-public data class TranscriptSegment(
-    val channel: Channel,
-    val start: Double,
-    val end: Double,
-    val text: String,
-)
-
-/** A recording's transcript, as `transcript.json` holds it. */
-@Serializable
-public data class Transcript(
-    val model: String,
-    /** The longer channel's length: the call's duration. */
-    val audioSeconds: Double,
-    /** Speech found and transcribed, both channels together. */
-    val speechSeconds: Double,
-    /** Wall time of the whole pass, reading and cutting included. */
-    val wallSeconds: Double,
-    val segments: List<TranscriptSegment>,
-)
 
 /** How far a recording has got, per stage of `Meeting_Processing`; [fraction] runs from 0 to 1. */
 public fun interface Progress {
@@ -51,15 +16,22 @@ public fun interface Progress {
 }
 
 /**
- * A recording of B-14 becomes a transcript (B-17): each channel is cut where it has speech
- * ([SpeechRegions]), each piece is recognized on its own, and the pieces are segments with the time they
- * start and end on the call's clock. The result is written beside the audio as `transcript.json`.
+ * A recording of B-14 becomes a transcript with speakers (B-17, B-18):
  *
- * The channels are transcribed apart: the microphone is the owner by construction (research D9), and
- * that attribution costs nothing here and cannot be recovered from a mix.
+ * 1. each channel is cut where it has speech ([SpeechRegions]) and each piece is recognized, its words
+ *    placed on the call's clock;
+ * 2. the microphone's pieces that are the call heard through the loudspeakers are dropped;
+ * 3. the call channel is diarized into voices, with the setup sheet's expected participants as the
+ *    number of voices when there are any;
+ * 4. the microphone is the owner (research D9), and the call's words go to the voices whose turns they
+ *    fall in, a piece split where the voice changes.
+ *
+ * The result is written beside the audio as `transcript.json`. Without a [diarizer] the call's segments
+ * carry no speaker.
  */
 public class TranscriptionPipeline(
     private val recognizer: Recognizer,
+    private val diarizer: Diarizer? = null,
     private val nanos: () -> Long = System::nanoTime,
 ) {
     public fun transcribe(
@@ -74,38 +46,34 @@ public class TranscriptionPipeline(
             }
         require(channels.isNotEmpty()) { "$recording holds neither call.wav nor mic.wav" }
         try {
-            val cut = channels.map { (channel, wav) -> Triple(channel, wav, regions(wav)) }
-            val frame = { wav: PcmWav -> (wav.sampleRate * SpeechRegions.FRAME_SECONDS).toInt() }
-            val seconds = { wav: PcmWav, frames: Int -> frames.toDouble() * frame(wav) / wav.sampleRate }
-            val speech = cut.sumOf { (_, wav, regions) -> regions.sumOf { seconds(wav, it.length) } }
-            var done = 0.0
-            progress.report(PipelineStage.Transcription, 0.0)
-            val segments = mutableListOf<TranscriptSegment>()
-            for ((channel, wav, regions) in cut) {
-                val offset = offsets[channel] ?: 0.0
-                for (region in regions) {
-                    val samples = wav.mono(region.first.toLong() * frame(wav), region.length * frame(wav))
-                    val heard = recognizer.recognize(samples, wav.sampleRate)
-                    val from = seconds(wav, region.first)
-                    val to = seconds(wav, region.end)
-                    if (heard.text.isNotBlank()) {
-                        val lead = (heard.tokenStarts.firstOrNull()?.toDouble() ?: 0.0).coerceIn(0.0, to - from)
-                        segments += TranscriptSegment(channel, offset + from + lead, offset + to, heard.text)
-                    }
-                    done += to - from
-                    progress.report(
-                        PipelineStage.Transcription,
-                        if (speech >
-                            0
-                        ) {
-                            (done / speech).coerceAtMost(1.0)
-                        } else {
-                            1.0
-                        },
+            val (pieces, speech) = recognize(channels, offsets, progress)
+            val recognized = nanos()
+            val call = pieces.filter { it.channel == Channel.Call }
+            val (microphone, echoes) =
+                Attribution.withoutEcho(pieces.filter { it.channel == Channel.Microphone }, call)
+            val callWav = channels.firstOrNull { it.first == Channel.Call }?.second
+            val turns: List<VoiceTurn>
+            val voices: List<Voice>
+            if (diarizer != null && callWav != null && call.isNotEmpty()) {
+                val samples = Resampler.toRate(callWav)
+                progress.report(PipelineStage.Diarization, 0.0)
+                turns =
+                    Attribution.name(
+                        diarizer.diarize(
+                            samples,
+                            expected(recording),
+                        ) { progress.report(PipelineStage.Diarization, it) },
                     )
-                }
+                voices = voices(turns, samples)
+                progress.report(PipelineStage.Diarization, 1.0)
+            } else {
+                turns = emptyList()
+                voices = emptyList()
             }
-            progress.report(PipelineStage.Transcription, 1.0)
+            val diarized = nanos()
+            val segments =
+                microphone.map { TranscriptSegment(it.channel, it.start, it.end, it.text, TranscriptSegment.ME) } +
+                    call.flatMap { Attribution.split(it, turns) }
             val transcript =
                 Transcript(
                     model = recognizer.model,
@@ -113,12 +81,60 @@ public class TranscriptionPipeline(
                     speechSeconds = speech,
                     wallSeconds = (nanos() - started) / 1e9,
                     segments = segments.sortedBy { it.start },
+                    diarizer = diarizer?.takeIf { turns.isNotEmpty() }?.model,
+                    voices = voices,
+                    turns = turns,
+                    echoDropped = echoes,
+                    stageSeconds =
+                        buildMap {
+                            put(PipelineStage.Transcription, (recognized - started) / 1e9)
+                            if (turns.isNotEmpty()) put(PipelineStage.Diarization, (diarized - recognized) / 1e9)
+                        },
                 )
             recording.resolve(TRANSCRIPT).writeText(json.encodeToString(Transcript.serializer(), transcript) + "\n")
             return transcript
         } finally {
             channels.forEach { it.second.close() }
         }
+    }
+
+    /** Every channel's pieces, recognized; the speech they cover, both channels together. */
+    private fun recognize(
+        channels: List<Pair<Channel, PcmWav>>,
+        offsets: Map<Channel, Double>,
+        progress: Progress,
+    ): Pair<List<Piece>, Double> {
+        val frame = { wav: PcmWav -> (wav.sampleRate * SpeechRegions.FRAME_SECONDS).toInt() }
+        val seconds = { wav: PcmWav, frames: Int -> frames.toDouble() * frame(wav) / wav.sampleRate }
+        val cut = channels.map { (channel, wav) -> Triple(channel, wav, regions(wav)) }
+        val speech = cut.sumOf { (_, wav, regions) -> regions.sumOf { seconds(wav, it.length) } }
+        var done = 0.0
+        progress.report(PipelineStage.Transcription, 0.0)
+        val pieces = mutableListOf<Piece>()
+        for ((channel, wav, regions) in cut) {
+            val offset = offsets[channel] ?: 0.0
+            for (region in regions) {
+                val samples = wav.mono(region.first.toLong() * frame(wav), region.length * frame(wav))
+                val from = seconds(wav, region.first)
+                val to = seconds(wav, region.end)
+                val words =
+                    recognizer.recognize(samples, wav.sampleRate).words(to - from).map {
+                        Word(
+                            it.text,
+                            offset + from + it.start.coerceIn(0.0, to - from),
+                            offset + from + it.end.coerceIn(0.0, to - from),
+                        )
+                    }
+                if (words.isNotEmpty()) {
+                    pieces +=
+                        Piece(channel, words.first().start, maxOf(words.first().start, words.last().end), words)
+                }
+                done += to - from
+                progress.report(PipelineStage.Transcription, if (speech > 0) (done / speech).coerceAtMost(1.0) else 1.0)
+            }
+        }
+        progress.report(PipelineStage.Transcription, 1.0)
+        return pieces to speech
     }
 
     /** The channel's levels, read in blocks of whole frames so an hour never sits in memory. */
@@ -138,6 +154,40 @@ public class TranscriptionPipeline(
         return SpeechRegions.regions(levels)
     }
 
+    /** Each voice with an embedding from its longest turns, up to [EMBED_SECONDS] of them. */
+    private fun voices(
+        turns: List<VoiceTurn>,
+        samples: FloatArray,
+    ): List<Voice> =
+        turns
+            .groupBy { it.voice }
+            .map { (id, own) ->
+                val rate = Resampler.DIARIZER_RATE
+                val longest = own.sortedByDescending { it.end - it.start }
+                val pieces = mutableListOf<FloatArray>()
+                var total = 0
+                for (t in longest) {
+                    if (total >= EMBED_SECONDS * rate) break
+                    val from = (t.start * rate).toInt().coerceIn(0, samples.size)
+                    val to = (t.end * rate).toInt().coerceIn(from, samples.size)
+                    pieces += samples.copyOfRange(from, minOf(to, from + EMBED_SECONDS * rate - total))
+                    total += pieces.last().size
+                }
+                val audio =
+                    FloatArray(total).also { a ->
+                        pieces.fold(0) { at, p -> p.copyInto(a, at).let { at + p.size } }
+                    }
+                val embedding = if (total >= rate) diarizer!!.embed(audio).toList() else emptyList()
+                Voice(id, own.sumOf { it.end - it.start }, embedding)
+            }
+
+    /** The setup sheet's expected others (B-16), when the recording has any: the call's voices. */
+    private fun expected(recording: File): Int? {
+        val meta = recording.resolve("meta.json").takeIf { it.isFile } ?: return null
+        val names = json.parseToJsonElement(meta.readText()).jsonObject["participants"] as? JsonArray ?: return null
+        return names.size.takeIf { it > 0 }
+    }
+
     /**
      * Where each channel's first sample is on the call's clock. The recorder writes each channel's first
      * host time into `end.json`; a recording without it is taken as starting together.
@@ -154,6 +204,9 @@ public class TranscriptionPipeline(
     public companion object {
         public const val TRANSCRIPT: String = "transcript.json"
         private const val BLOCK_FRAMES = 1000
-        private val json = Json { prettyPrint = false }
+        private const val EMBED_SECONDS = 20
+
+        // Every field is written, a missing speaker as null: a reader of the file should not need the defaults.
+        private val json = Json { encodeDefaults = true }
     }
 }

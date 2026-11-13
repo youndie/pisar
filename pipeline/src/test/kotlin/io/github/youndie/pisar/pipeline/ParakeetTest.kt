@@ -2,14 +2,16 @@ package io.github.youndie.pisar.pipeline
 
 import java.io.File
 import java.nio.file.Files
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The real model on a real recording, when it is installed: `PISAR_MODELS`, else the research cache
- * (B-34). Skipped without it, like the real companion's test — the model is 487 MB and is not fetched
- * by a test.
+ * The real models on real audio, when they are installed: `PISAR_MODELS`, else the research cache
+ * (B-34). Skipped without them, like the real companion's test — they are over 500 MB and no test
+ * fetches them.
  */
 class ParakeetTest {
     private val models =
@@ -35,9 +37,17 @@ class ParakeetTest {
     }
 
     @Test
-    fun `the manifest names the files the installed package holds`() {
-        if (!store.isInstalled(model)) return
-        assertTrue(model.files.all { store.directory(model).resolve(it).isFile })
-        assertTrue(model.url.endsWith("/asr-models/${model.directory}.tar.bz2"))
+    fun `every installed package's files are the ones the manifest states`() {
+        for (p in ModelManifest.all.filter { store.isInstalled(it) }) {
+            for (f in p.files) {
+                val digest = MessageDigest.getInstance("SHA-256")
+                DigestInputStream(store.file(p, f.name).inputStream(), digest).use { input ->
+                    val buffer = ByteArray(1 shl 20)
+                    var read = 0
+                    while (read >= 0) read = input.read(buffer)
+                }
+                assertEquals(f.sha256, digest.digest().joinToString("") { "%02x".format(it) }, "${p.id}/${f.name}")
+            }
+        }
     }
 }

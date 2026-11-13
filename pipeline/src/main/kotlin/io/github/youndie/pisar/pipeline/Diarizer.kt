@@ -1,0 +1,122 @@
+package io.github.youndie.pisar.pipeline
+
+import com.k2fsa.sherpa.onnx.FastClusteringConfig
+import com.k2fsa.sherpa.onnx.OfflineSpeakerDiarization
+import com.k2fsa.sherpa.onnx.OfflineSpeakerDiarizationConfig
+import com.k2fsa.sherpa.onnx.OfflineSpeakerSegmentationModelConfig
+import com.k2fsa.sherpa.onnx.OfflineSpeakerSegmentationPyannoteModelConfig
+import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractor
+import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractorConfig
+import java.io.File
+
+/** One stretch of one cluster's speech; [speaker] is the diarizer's own number, meaningful in one call. */
+public data class Turn(
+    val start: Double,
+    val end: Double,
+    val speaker: Int,
+)
+
+/** Who speaks when on one channel at 16 kHz: WeSpeaker behind sherpa-onnx, or a fake in tests. */
+public interface Diarizer : AutoCloseable {
+    /** Which models these are, as the transcript records them. */
+    public val model: String
+
+    /**
+     * The turns of [samples] at 16 kHz. [speakers], when known, is the number of clusters; otherwise the
+     * diarizer finds it by its threshold. [progress] runs from 0 to 1.
+     */
+    public fun diarize(
+        samples: FloatArray,
+        speakers: Int?,
+        progress: (Double) -> Unit = {},
+    ): List<Turn>
+
+    /** A voice's embedding from some of its speech at 16 kHz: what a profile is made of (B-19). */
+    public fun embed(samples: FloatArray): FloatArray
+}
+
+/**
+ * pyannote segmentation 3.0 and the WeSpeaker ResNet34-LM embedding, fast clustering (research §1.2,
+ * consequence 7): the arm the pre-run measured at 16–25 % DER with the number of speakers given.
+ * [threshold] is the pre-run's 0.9, tuned on one meeting and known not to carry over — the reason
+ * [Diarizer.diarize] takes the number of speakers whenever the setup sheet gave it.
+ */
+public class WeSpeakerDiarizer(
+    segmentation: File,
+    embedding: File,
+    private val threshold: Float = 0.9f,
+    private val threads: Int = 4,
+) : Diarizer {
+    override val model: String = "${ModelManifest.pyannoteSegmentation.id}+${ModelManifest.wespeaker.id}"
+
+    private val segmentationModel = segmentation.also { require(it.isFile) { "$it is missing" } }.absolutePath
+    private val embeddingModel = embedding.also { require(it.isFile) { "$it is missing" } }.absolutePath
+    private val extractor =
+        SpeakerEmbeddingExtractor(
+            SpeakerEmbeddingExtractorConfig
+                .builder()
+                .setModel(embeddingModel)
+                .setNumThreads(threads)
+                .build(),
+        )
+
+    override fun diarize(
+        samples: FloatArray,
+        speakers: Int?,
+        progress: (Double) -> Unit,
+    ): List<Turn> {
+        val config =
+            OfflineSpeakerDiarizationConfig
+                .builder()
+                .setSegmentation(
+                    OfflineSpeakerSegmentationModelConfig
+                        .builder()
+                        .setPyannote(
+                            OfflineSpeakerSegmentationPyannoteModelConfig.builder().setModel(segmentationModel).build(),
+                        ).setNumThreads(threads)
+                        .build(),
+                ).setEmbedding(
+                    SpeakerEmbeddingExtractorConfig
+                        .builder()
+                        .setModel(embeddingModel)
+                        .setNumThreads(threads)
+                        .build(),
+                ).setClustering(
+                    FastClusteringConfig
+                        .builder()
+                        .setNumClusters(speakers ?: -1)
+                        .setThreshold(threshold)
+                        .build(),
+                ).setMinDurationOn(0.3f)
+                .setMinDurationOff(0.5f)
+                .build()
+        val diarizer = OfflineSpeakerDiarization(config)
+        try {
+            check(diarizer.sampleRate == Resampler.DIARIZER_RATE) { "the diarizer wants ${diarizer.sampleRate} Hz" }
+            val segments =
+                diarizer.processWithCallback(samples) { done, total, _ ->
+                    if (total > 0) progress(done.toDouble() / total)
+                    0
+                }
+            return segments.map { Turn(it.start.toDouble(), it.end.toDouble(), it.speaker) }
+        } finally {
+            diarizer.release()
+        }
+    }
+
+    override fun embed(samples: FloatArray): FloatArray {
+        val stream = extractor.createStream()
+        try {
+            stream.acceptWaveform(samples, Resampler.DIARIZER_RATE)
+            stream.inputFinished()
+            check(extractor.isReady(stream)) { "too little speech for an embedding: ${samples.size} samples" }
+            return extractor.compute(stream)
+        } finally {
+            stream.release()
+        }
+    }
+
+    override fun close() {
+        extractor.release()
+    }
+}

@@ -16,9 +16,9 @@ tags: [pipeline]
 
 **What exists** ([B-17](../backlog/B-17-transcription-pipeline.md)): the `pipeline` module turns a
 recording directory into `transcript.json`, with Parakeet TDT 0.6B v3 on this Mac, inside the speed bar
-on two public meetings; the models install from a manifest. **Target:** the app running it when a
-recording is stored, and installing the model it needs, with progress (B-36); speakers (B-18) and known
-voices (B-19); `Meeting_Processing` drawn (stage 5). **Not yet observed:** the owner's calls — RQ3's
+on two public meetings; the models install from a manifest. The segments carry speakers since B-18
+([feature-speakers](feature-speakers.md)). **Target:** the app running it when a recording is stored,
+and installing the models it needs, with progress (B-36); known voices (B-19); `Meeting_Processing` drawn (stage 5). **Not yet observed:** the owner's calls — RQ3's
 word error rate and the mixed Russian–English case are B-05.
 
 ## 1. Overview
@@ -93,14 +93,15 @@ everyone else's before any speaker is recognized.
 
 ## 6. Out of scope
 
-* Speakers within the call channel and their names: B-18, B-19.
+* Who said what: [feature-speakers](feature-speakers.md).
 * Summaries, or any language model (D3).
 * A live transcript during the call; the owner's answer is no.
 
 ## 7. Quirks
 
 * **Without headphones the call is transcribed twice**, once from each channel, since the microphone
-  hears the speakers. Which copy is the call's is B-18's to settle; the pipeline does not guess.
+  hears the speakers; the microphone's copy is dropped afterwards by the echo rule of
+  [feature-speakers](feature-speakers.md), so the time is spent either way.
 * **The level cut keeps a noisy room as speech** and spends time on it; the recognizer returns nothing
   for it. On the noisier of the two meetings 77 % of each channel was kept.
 * **Numbers and English terms are spelled as the model spells them.** Whether that matches how the

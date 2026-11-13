@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (22)
+## Open (21)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -60,7 +60,6 @@ measurement that caused it.
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
-| [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[ ]` | The transcript's segments carry a speaker | P1 | L | B-17 |
 | [B-20](docs/backlog/B-20-schema-and-store.md) `[ ]` | The store: meetings, segments, speakers, voice profiles, audio files | P1 | M | - |
 | [B-21](docs/backlog/B-21-full-text-search.md) `[ ]` | A phrase from last week's call is found, inflected or not | P1 | M | B-20 |
 | [B-23](docs/backlog/B-23-mcp-read-tools.md) `[ ]` | The MCP tools: list, get, transcript, search, speakers — read-only | P1 | M | B-21 |
@@ -77,7 +76,7 @@ measurement that caused it.
 | [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[ ]` | The panel shows two live levels, and the sheet picks the microphone | P2 | M | B-16 |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (14)
+## Closed (15)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -100,6 +99,7 @@ measurement that caused it.
 **Transcription, diarization, voice profiles**
 
 - [B-17](docs/backlog/B-17-transcription-pipeline.md) `[x]` - A recorded call becomes a transcript
+- [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[x]` - The transcript's segments carry a speaker
 
 **The screens per the design, with parity against the references**
 

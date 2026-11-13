@@ -6,11 +6,47 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import java.io.File
 
-/** What a recognizer heard in one piece of audio; times are seconds from the piece's start. */
+/**
+ * What a recognizer heard in one piece of audio; times are seconds from the piece's start. [tokens] are
+ * the model's pieces of words, a leading space starting a word, as Parakeet gives them through
+ * sherpa-onnx; with [tokenStarts] and [tokenDurations] they place each word in time. A model that gives
+ * no times leaves them empty.
+ */
 public data class Recognized(
     val text: String,
-    /** When each token starts; empty when the model gives no times. */
+    val tokens: List<String> = emptyList(),
     val tokenStarts: List<Float> = emptyList(),
+    val tokenDurations: List<Float> = emptyList(),
+) {
+    /**
+     * The words, each with its start and end. Without token times the whole text is one word spanning
+     * [length] seconds, so a piece is never lost for want of times.
+     */
+    public fun words(length: Double): List<Word> {
+        if (tokens.isEmpty() || tokens.size != tokenStarts.size) {
+            return if (text.isBlank()) emptyList() else listOf(Word(text, 0.0, length))
+        }
+        val words = mutableListOf<Word>()
+        for (i in tokens.indices) {
+            val token = tokens[i]
+            val start = tokenStarts[i].toDouble()
+            val end = start + (tokenDurations.getOrNull(i)?.toDouble() ?: 0.0)
+            val last = words.lastOrNull()
+            if (last == null || token.startsWith(" ")) {
+                words += Word(token.trim(), start, end)
+            } else {
+                words[words.size - 1] = Word(last.text + token, last.start, maxOf(last.end, end))
+            }
+        }
+        return words.filter { it.text.isNotBlank() }
+    }
+}
+
+/** One word, in seconds from the start of whatever it was cut from. */
+public data class Word(
+    val text: String,
+    val start: Double,
+    val end: Double,
 )
 
 /** Speech to text for one piece of audio at a time: Parakeet, or a fake in tests. */
@@ -73,7 +109,12 @@ public class ParakeetRecognizer(
             stream.acceptWaveform(samples, sampleRate)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
-            return Recognized(result.text.trim(), result.timestamps?.toList().orEmpty())
+            return Recognized(
+                text = result.text.trim(),
+                tokens = result.tokens?.toList().orEmpty(),
+                tokenStarts = result.timestamps?.toList().orEmpty(),
+                tokenDurations = result.durations?.toList().orEmpty(),
+            )
         } finally {
             stream.release()
         }

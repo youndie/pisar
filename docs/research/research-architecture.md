@@ -179,6 +179,23 @@ as the number of clusters when it is known.** A threshold alone is the worst arm
 time: diarization, not transcription, is the slow stage, and whether RQ3's 10-minute bar covers the
 whole pipeline is a reading the owner has not made.
 
+**Measured 2026-11-13 by B-18** (`docs/research/rq4/b18/README.md`), the pipeline as built on the same
+two AMI meetings, four participants expected:
+
+| Fact | Where verified |
+|---|---|
+| On the corpus's own 16 kHz file the product's diarizer scores TS3003a at 16.0 % DER, the pre-run's figure | `docs/research/rq4/b18/runs/2026-11-13/TS3003a.diarizer-16k.der.json` |
+| On recordings shaped as the app writes them: DER 16.4 % and 15.0 %; 81 % and 94 % of the call segments' time given to the right speaker | `docs/research/rq4/b18/runs/2026-11-13/` |
+| Two resampling filters 1 dB of SNR apart moved TS3003a's DER from 19.4 % to 15.0 % | the same, `TS3003a.pipeline-first-filter.der.json` |
+| The whole pipeline runs at RTF 0.44–0.50, an hour in 26–30 minutes; diarization is three quarters of it | the same, `*.pipeline.json` |
+| The text rule dropped every microphone piece that was the call's own audio: 172 of 172, 316 of 316 | the same |
+
+**Consequence 8 — RQ4 is measured on audio recorded through the app, and on nothing else.** The
+clustering moved four points of DER for one decibel of difference in its input. A corpus, or the
+owner's audio resampled some other way, measures the resampling as much as the diarizer. *Amended
+2026-11-13: B-18 built consequence 7 as written — the expected participants' count when the setup sheet
+has any, the threshold of 0.9 otherwise.*
+
 **Not verified here.** Whether the runtime is published under a Maven coordinate (a search of
 Maven Central for the name returned nothing, which proves little); what the native jar contains;
 how long any model takes on the owner's Mac. The Mac this document was written on is a
@@ -666,7 +683,10 @@ channels, the owner's channel attributes them to the owner, and the transcript s
 everything. Mitigation: RQ4 runs once with loudspeakers; its red outcome includes "no working
 suppression". Candidates for the suppression, none verified: echo cancellation on the microphone
 path in the companion; dropping microphone segments that coincide in time with call segments and
-match them by voice.
+match them by voice. *Amended 2026-11-13: B-18 built Daisy's text rule (§1.6, consequence 7) — a
+microphone piece is dropped when the call said 60 % of its words within 2 s of it. It dropped every
+echo of the AMI recordings, whose microphone carries the call's own audio; a real room's echo, quieter
+and recognized differently, is not observed (B-03, B-06), and the signal-level candidates stay open.*
 
 **Risk 5. The two channels drift, or lose buffers, and nothing shows it.** Diarization and "me
 versus them" both depend on the channels lining up. Mitigation: every audio frame on the companion
