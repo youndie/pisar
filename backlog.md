@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (10)
+## Open (11)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -63,6 +63,7 @@ measurement that caused it.
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
+| [B-39](docs/backlog/B-39-the-apps-russian-in-the-kits-faces.md) `[ ]` | The app's own Russian is set in the kit's faces, not the platform's fallback | P2 | S | - |
 | [B-38](docs/backlog/B-38-rq8-on-the-kits-transcript-turn.md) `[ ]` | RQ8 re-run on the kit's own transcript turn: 1,500 turns still scroll | P3 | S | B-33 |
 
 ## Closed (28)
