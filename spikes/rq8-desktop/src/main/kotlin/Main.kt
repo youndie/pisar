@@ -43,6 +43,8 @@ import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonListItem
 import io.github.youndie.toon.component.ToonListTrailing
+import io.github.youndie.toon.component.ToonSpeakerKind
+import io.github.youndie.toon.component.ToonTranscriptTurn
 import io.github.youndie.toon.icon.ToonIcon
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
@@ -58,12 +60,13 @@ import kotlin.system.exitProcess
 
 // RQ8's spike (B-10). Two commands:
 //
-//   frames   --arm A|B|C|D --theme light|night|cel --seconds S --out FILE.json
+//   frames   --arm A|B|C|D|T --theme light|night|cel --seconds S --out FILE.json
 //            A window of 1280 × 800 that scrolls a 1,500-turn transcript at a constant speed and records,
 //            per frame, the interval between frames and the time from the frame's start to the end of
 //            drawing. Arms: A text only; B an ink icon as the speaker sticker, then the text; C a full
 //            ToonListItem row as the header of every turn, then the text; D the same as A with 25 ms of
-//            busy work in every frame — the positive control, which has to read red.
+//            busy work in every frame — the positive control, which has to read red; T the kit's own
+//            ToonTranscriptTurn (toon-core 0.1.0.37), the design's turn (B-38).
 //   titlebar --out DIR
 //            appframe's TitleBar rendered headless in the three themes, its colours and title type
 //            bridged from toon-ui's tokens through a MaterialTheme, toon-ui icon buttons in its slot.
@@ -128,6 +131,25 @@ private fun TurnRow(arm: String, turn: Turn) {
     val colors = Toon.colors
     val body = ToonTypeScale.Body.textStyle.copy(color = colors.text, fontSize = 16.sp, lineHeight = 25.6.sp)
     val label = ToonTypeScale.Label.textStyle.copy(color = colors.textMuted)
+    if (arm == "T") {
+        val name = speakers[turn.speaker]
+        val kind = when {
+            name == "Я" -> ToonSpeakerKind.Me
+            name.startsWith("Голос") -> ToonSpeakerKind.Unnamed
+            else -> ToonSpeakerKind.Named
+        }
+        ToonTranscriptTurn(
+            speaker = name,
+            paragraphs = listOf(turn.text),
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            kind = kind,
+            shape = turn.speaker % 8,
+            color = turn.speaker % 3,
+            time = turn.time,
+            seed = turn.index,
+        )
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
         when (arm) {
             "C" -> ToonListItem(
@@ -271,7 +293,7 @@ fun main(argv: Array<String>) {
             }
         }
         else -> {
-            System.err.println("usage: frames --arm A|B|C|D --theme light|night|cel --seconds S --out FILE | titlebar --out DIR")
+            System.err.println("usage: frames --arm A|B|C|D|T --theme light|night|cel --seconds S --out FILE | titlebar --out DIR")
             exitProcess(64)
         }
     }

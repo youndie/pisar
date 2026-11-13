@@ -1,7 +1,7 @@
 ---
 id: B-38
 title: "RQ8 re-run on the kit's own transcript turn: 1,500 turns still scroll"
-status: open
+status: done
 priority: P3
 size: S
 stage: stage-5-ui
@@ -22,3 +22,18 @@ when it exists. `ToonTranscriptTurn` is in `toon-core` 0.1.0.37 ([B-33](B-33-too
   raw logs under `docs/research/rq8/`; the research's RQ8 entry and the README's "Not measured" amended
   at the place they say it.
 - Anchors: `spikes/rq8-desktop/`, `docs/research/rq8/README.md`.
+
+## Done, 2026-11-14: green
+
+Arm T added to `spikes/rq8-desktop/` — 1,500 `ToonTranscriptTurn`s, a named voice, an unnamed one or
+"me" by speaker — and the spike moved to toon-core 0.1.0.37; A–C ran again beside it, D first and last.
+Twelve runs, raw JSON and logs in `docs/research/rq8/runs/2026-11-14/`, the table in
+[rq8/README.md](../research/rq8/README.md).
+
+- **The new arm's frame work at p95**: 3.32 ms light, 3.34 night, 2.20 Bright Cel, against B-10's
+  threshold of 16.7 ms; 60 FPS by Skiko's count once each run settled. **Green.**
+- **The control** read 25.6 ms and 37–39 FPS, first and last, as on 2026-11-12.
+- **The stand was loaded** (load average 19.6–24.2: two other sessions were starting builds), which
+  the old arms show — B light 1.48 ms against 1.15 on 2026-11-12 — so T's figures are an upper bound.
+  The verdict does not depend on them: the margin is fivefold.
+- The research's RQ8 table carries the row; the README's "Not measured" no longer lists the turn.

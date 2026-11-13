@@ -1,0 +1,40 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.jetbrains.skiko.LibraryLoader in an unnamed module (file:/Users/youndie/.gradle/caches/modules-2/files-2.1/org.jetbrains.skiko/skiko-awt/0.150.1/e03fd8140c0e331c3c7018b00a9710ec98d78fc1/skiko-awt-0.150.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+132449030 Long frame 2543.796417 ms
+132449331 Long frame 301.195625 ms
+132449397 Long frame 25.45475 ms
+132449555 Long frame 128.660125 ms
+132449601 Long frame 45.44025 ms
+132449747 Long frame 27.94325 ms
+132450486 Long frame 50.134584 ms
+132450596 Long frame 26.5895 ms
+132450819 Long frame 26.901042 ms
+132450978 Long frame 58.826167 ms
+132451479 Long frame 26.406958 ms
+132451534 Long frame 54.67025 ms
+[132451534] FPS 24 (0-216)
+132451587 Long frame 53.601542 ms
+132451884 Long frame 30.459333 ms
+132453682 Long frame 29.05225 ms
+132454333 Long frame 30.477292 ms
+132454966 Long frame 30.54375 ms
+132455498 Long frame 28.971875 ms
+132455684 Long frame 38.943 ms
+132455718 Long frame 34.106959 ms
+132456239 Long frame 31.727625 ms
+[132456535] FPS 59 (19-364)
+132456822 Long frame 26.59825 ms
+132456869 Long frame 47.203542 ms
+132457255 Long frame 37.101791 ms
+132459245 Long frame 25.631917 ms
+132460985 Long frame 32.250708 ms
+[132461551] FPS 59 (21-276)
+132462144 Long frame 26.215583 ms
+132462717 Long frame 26.721958 ms
+[132466551] FPS 60 (37-363)
+132467477 Long frame 26.598958 ms
+132468437 Long frame 26.7655 ms
+132470403 Long frame 36.346708 ms

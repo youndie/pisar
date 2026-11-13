@@ -1,0 +1,14 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.jetbrains.skiko.LibraryLoader in an unnamed module (file:/Users/youndie/.gradle/caches/modules-2/files-2.1/org.jetbrains.skiko/skiko-awt/0.150.1/e03fd8140c0e331c3c7018b00a9710ec98d78fc1/skiko-awt-0.150.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+132392901 Long frame 906.548958 ms
+132393062 Long frame 161.635334 ms
+[132397007] FPS 48 (1-223)
+132401466 Long frame 25.711708 ms
+[132402024] FPS 60 (39-133)
+132403599 Long frame 25.632833 ms
+132404447 Long frame 31.454417 ms
+[132407039] FPS 60 (32-102)
+[132412056] FPS 60 (42-121)

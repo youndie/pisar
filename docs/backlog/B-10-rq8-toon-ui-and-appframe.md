@@ -46,5 +46,5 @@ the facts went into research §1.4 and D6.
   text at a steady 60 FPS — the frame clock's jitter.
 - **Found on the way:** toon-core is published for JVM 25, so the app runs on 25 (consequence 7 of
   §1.4 carries it to RQ2).
-- **Not covered:** the design's own transcript turn, which does not exist yet (B-33) — re-run then; a
+- **Not covered:** the design's own transcript turn, which did not exist yet (B-33) — re-run by [B-38](B-38-rq8-on-the-kits-transcript-turn.md) on 2026-11-14, green at 3.3 ms; a
   120 Hz display; fling speeds.

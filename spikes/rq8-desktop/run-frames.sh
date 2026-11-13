@@ -9,7 +9,7 @@ out=${OUT:-../../docs/research/rq8/runs/$(date +%F)}
 seconds=${SECONDS_PER_RUN:-20}
 mkdir -p "$out"
 ./gradlew --no-daemon -q classes
-runs=${RUNS:-"D:light A:light B:light C:light B:night C:night B:cel C:cel D:light"}
+runs=${RUNS:-"D:light A:light B:light C:light T:light B:night C:night T:night B:cel C:cel T:cel D:light"}
 n=0
 for run in $runs; do
   n=$((n + 1))
