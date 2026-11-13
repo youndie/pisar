@@ -36,3 +36,6 @@ is not shippable, and a grant lost on every update is not usable.
 
 **Build to the end (research D17):** packaging is built as B-30; the prompts and the grant across an
 update are observed when the owner installs a signed build. Until then this item is `question`.
+
+*2026-11-13:* the bundle exists ([B-30](B-30-signed-notarized-build.md), `make package`); what is left is
+the owner's signed and notarized build installed on a Mac that has never seen it — B-30's question.

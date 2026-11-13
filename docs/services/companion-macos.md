@@ -72,7 +72,11 @@ this is where it changes.
 
 ## 5. Infrastructure and deploy
 
-Ships inside the app's bundle; where it sits and how it is signed is packaging's (B-30).
+Ships inside the app's bundle ([B-30](../backlog/B-30-signed-notarized-build.md)): `:app:buildCompanion`
+builds it with `swift build -c release`, it sits in the bundle's resources, and `:app:signCompanion`
+signs it with the hardened runtime and `app/macos/companion-entitlements.plist` when the owner's
+identity is given. The app runs it from a copy in its data directory, because the bundle's file loses
+its executable bit ([app §8](app.md)).
 
 ## 8. Quirks
 

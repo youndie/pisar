@@ -65,7 +65,10 @@ import kotlinx.coroutines.withContext
  */
 fun main() {
     val paths = AppPaths.fromEnvironment()
-    val launch = { OsCompanionProcess(paths.companion, paths.companionLog) }
+    val companion = BundledCompanion.runnable(paths.companion, paths.data)
+    // One line a person reads when capture does not start: which companion, and whether it can run.
+    System.err.println("pisar: companion $companion (${if (companion.canExecute()) "found" else "missing"})")
+    val launch = { OsCompanionProcess(companion, paths.companionLog) }
     val store = MeetingStore.open(paths.store)
     // Audio past the chosen days goes at launch; by default it is kept (B-22).
     val retention = AudioRetention(paths.data.resolve("audio-retention-days")).also { it.apply(store) }

@@ -55,4 +55,18 @@ class SourcesTest {
         val set = AppPaths.fromEnvironment(mapOf("PISAR_DATA" to "/d", "PISAR_COMPANION" to "/c"), home, app)
         assertEquals(AppPaths(File("/d"), File("/c")), set)
     }
+
+    @Test
+    fun `inside a bundle the companion is the one its resources carry`() {
+        val resources = root.resolve("resources").apply { mkdirs() }
+        val bundled = resources.resolve("pisar-companion").apply { writeText("#!/bin/sh\n") }
+        val paths = AppPaths.fromEnvironment(emptyMap(), File("/Users/someone"), File("/work/pisar/app"), resources)
+        assertEquals(bundled, paths.companion)
+        // Resources with no companion in them fall back to the development build.
+        val empty = root.resolve("empty").apply { mkdirs() }
+        assertEquals(
+            File("/work/pisar/companion-macos/.build/debug/pisar-companion"),
+            AppPaths.fromEnvironment(emptyMap(), File("/Users/someone"), File("/work/pisar/app"), empty).companion,
+        )
+    }
 }

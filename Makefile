@@ -91,10 +91,16 @@ report: docs-report
 
 # The product build: the four Gradle modules and the Swift companion, with their tests. Not part of
 # `check`, which is the documentation gate; CI runs both (.github/workflows/build.yaml).
-.PHONY: build
+.PHONY: build package
 build:
 	./gradlew build
 	cd companion-macos && swift build && swift test
+
+# The app bundle and its disk image (B-30). Unsigned by default; signed with
+# `-Ppisar.sign.identity=<Developer ID Application …>`, notarized with `./gradlew :app:notarizeDmg`
+# and PISAR_NOTARY_APPLE_ID, PISAR_NOTARY_PASSWORD, PISAR_NOTARY_TEAM_ID.
+package:
+	./gradlew :app:packageDmg
 
 fix: docs-fix
 

@@ -4,8 +4,9 @@ import java.io.File
 
 /**
  * Where the app keeps its data and finds its companion. `PISAR_DATA` and `PISAR_COMPANION` override
- * both. The companion's default is the package's debug build beside `app/`, which is where
- * `./gradlew :app:run` runs from; inside a bundle it is packaging's to place (B-30).
+ * both. The companion is the one the bundle carries in its resources (B-30), which Compose names in
+ * `compose.application.resources.dir`; without it — a test, a run of the classes — the package's
+ * debug build beside `app/`.
  */
 data class AppPaths(
     val data: File,
@@ -18,18 +19,22 @@ data class AppPaths(
     val store: File get() = data.resolve("pisar.db")
 
     companion object {
+        private const val COMPANION = "pisar-companion"
+
         fun fromEnvironment(
             env: Map<String, String> = System.getenv(),
             home: File = File(System.getProperty("user.home")),
             workingDirectory: File = File(System.getProperty("user.dir")),
+            resources: File? = System.getProperty("compose.application.resources.dir")?.let(::File),
         ): AppPaths {
             val data = env["PISAR_DATA"]?.let(::File) ?: home.resolve("Library/Application Support/pisar")
             return AppPaths(
                 data = data,
                 companion =
                     env["PISAR_COMPANION"]?.let(::File)
+                        ?: resources?.resolve(COMPANION)?.takeIf { it.isFile }
                         ?: workingDirectory.absoluteFile.parentFile.resolve(
-                            "companion-macos/.build/debug/pisar-companion",
+                            "companion-macos/.build/debug/$COMPANION",
                         ),
                 models = env["PISAR_MODELS"]?.let(::File) ?: data.resolve("models"),
             )

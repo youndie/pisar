@@ -33,7 +33,9 @@ start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)); the store,
 the MCP server, run when the owner turns it on in [`Settings`](../screens/screen-settings.md)
 ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)); and the processing of every stored recording —
 models asked for and installed, the pipeline, the import — with a panel showing where it is
-([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)). **What is target:** every other
+([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)); and the bundle, `pisar.app` in a
+`.dmg` carrying its companion, signed and notarized when the owner's identity is given
+([B-30](../backlog/B-30-signed-notarized-build.md)). **What is target:** every other
 screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
@@ -48,6 +50,9 @@ it needs the system's permissions (B-03, research D17).
 | `app/build.gradle.kts` | the module: Compose Desktop, toon-ui, appframe, kotlinx.serialization |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/BundledCompanion.kt` | the bundle's companion copied to `bin` with its executable bit, again when the bundle changes |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/BundledCompanionTest.kt` | run in place when executable, copied when not, the bit restored, an update copied |
+| `app/macos/` | the entitlements of the app, of the JVM it launches, and of the companion |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` | MCP on and off, the kept token, the last request; the snippets |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/storage/AudioRetention.kt` | how long audio is kept, applied at launch and when changed |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
@@ -76,7 +81,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 |---|---|---|
 | `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |
 | `PISAR_MODELS` | the data directory's `models` | the model packages; a directory that already holds them, such as a cache |
-| `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, packaging's (B-30) |
+| `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, Contents/app/resources/pisar-companion, run from its executable copy in the data directory's `bin` (§3b) |
 
 A binary that is not there is the companion's refusal `no_companion`, which the screen shows as
 `Recording_StartFailed`.
@@ -109,6 +114,24 @@ companion's floor (1e-5) in the whole recording — what a denied capture delive
 deleted when the recording ends, for any reason, and the outcome is `discarded_silent`. The microphone
 does not count: a meeting is the call.
 
+## 3b. The bundle
+
+`make package` runs `./gradlew :app:packageDmg` and writes
+app/build/compose/binaries/main/dmg/pisar-1.0.0.dmg, about 155 MB: `pisar.app` with the whole Java
+runtime (`includeAllModules`, until the module list is measured) and the companion, built by
+`buildCompanion` with `swift build -c release` and put in the bundle's resources.
+
+| What | Where it is set | Value |
+|---|---|---|
+| Bundle id, minimum system | `app/build.gradle.kts`, `macOS { }` | `io.github.youndie.pisar`, 26.0 |
+| The prompts' strings | the same block, `infoPlist` | `NSAudioCaptureUsageDescription`, `NSMicrophoneUsageDescription` |
+| Entitlements | `app/macos/` | the JVM's three under the hardened runtime and `device.audio-input`; the companion's `device.audio-input` |
+| Signing identity | the Gradle property `pisar.sign.identity` | a `Developer ID Application: …` name; signs the app and, by `signCompanion`, the companion with the hardened runtime and a timestamp |
+| Notarization | `PISAR_NOTARY_APPLE_ID`, `PISAR_NOTARY_PASSWORD` (an app-specific password), `PISAR_NOTARY_TEAM_ID` | `./gradlew :app:notarizeDmg -Ppisar.sign.identity=…` submits the signed `.dmg` |
+
+Without the property the bundle is ad-hoc signed and `signCompanion` is skipped: it runs on the Mac
+that built it and cannot be notarized.
+
 ## 8. Quirks
 
 * **appframe's title bar takes its colours from `MaterialTheme` only.** The app builds one from
@@ -120,5 +143,10 @@ does not count: a meeting is the call.
   close.
 * **The models are loaded for each recording and let go after it.** They take 1.9 GB while they work; a
   menu-bar app that holds that between calls is one the owner quits. Loading costs about 2 s a recording.
+* **The bundle's companion is not executable.** Compose copies the app's resources into the bundle
+  after jpackage and drops the executable bit on the way: the file comes out `rw-r--r--`, and a signed
+  bundle cannot be changed in place. The app copies it to the data directory's `bin`, makes the copy
+  executable and runs that; the signature is inside the binary and goes with it, and the copy is made
+  again when the bundled file's SHA-256 changes.
 * **The kit's buttons animate on their own clock.** A UI test drives `mainClock` by hand
   (`autoAdvance = false`), as toon-ui's own sample test does, or it never goes idle.

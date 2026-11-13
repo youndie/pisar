@@ -29,8 +29,101 @@ dependencies {
     testImplementation(wip.compose.ui.test)
 }
 
+// The bundle (B-30): the companion built by SwiftPM and carried in the app's resources, where
+// AppPaths finds it; the usage strings the permission prompts show; the entitlements the hardened
+// runtime asks for. Signing and notarization are the owner's: they run only when their properties are set.
+val signIdentity = providers.gradleProperty("pisar.sign.identity")
+val companionPackage = rootProject.layout.projectDirectory.dir("companion-macos")
+
+val buildCompanion =
+    tasks.register<Exec>("buildCompanion") {
+        description = "Builds the capture companion for the bundle"
+        workingDir = companionPackage.asFile
+        commandLine("swift", "build", "-c", "release", "--product", "pisar-companion")
+        inputs.dir(companionPackage.dir("Sources"))
+        inputs.file(companionPackage.file("Package.swift"))
+        outputs.file(companionPackage.file(".build/release/pisar-companion"))
+    }
+
+val companionResources =
+    tasks.register<Copy>("companionResources") {
+        description = "Puts the companion where the bundle's resources come from"
+        dependsOn(buildCompanion)
+        from(companionPackage.file(".build/release/pisar-companion"))
+        into(layout.buildDirectory.dir("bundle-resources/macos-arm64"))
+    }
+
+// A notarized bundle needs every executable signed with the hardened runtime, the companion too.
+val signCompanion =
+    tasks.register<Exec>("signCompanion") {
+        description = "Signs the bundled companion, when pisar.sign.identity is set"
+        dependsOn(companionResources)
+        val identity = signIdentity
+        val entitlements =
+            layout.projectDirectory
+                .file("macos/companion-entitlements.plist")
+                .asFile.path
+        val target = layout.buildDirectory.file("bundle-resources/macos-arm64/pisar-companion")
+        onlyIf { identity.isPresent }
+        executable = "codesign"
+        argumentProviders.add(
+            CommandLineArgumentProvider {
+                listOf(
+                    "--force",
+                    "--options",
+                    "runtime",
+                    "--timestamp",
+                    "--entitlements",
+                    entitlements,
+                    "--sign",
+                    identity.get(),
+                ) +
+                    target.get().asFile.path
+            },
+        )
+    }
+
 compose.desktop {
     application {
         mainClass = "io.github.youndie.pisar.app.MainKt"
+        nativeDistributions {
+            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg)
+            packageName = "pisar"
+            // jpackage on macOS refuses a first number of 0.
+            packageVersion = "1.0.0"
+            description = "Records calls on this Mac, transcribes them here, and serves them to agents"
+            vendor = "youndie"
+            // The store, MCP's HTTP client and server, Lucene and the native libraries reach for modules
+            // jlink would leave out; the whole runtime is carried until the list is measured.
+            includeAllModules = true
+            appResourcesRootDir.set(layout.buildDirectory.dir("bundle-resources"))
+            macOS {
+                bundleID = "io.github.youndie.pisar"
+                minimumSystemVersion = "26.0"
+                dockName = "pisar"
+                entitlementsFile.set(layout.projectDirectory.file("macos/entitlements.plist"))
+                runtimeEntitlementsFile.set(layout.projectDirectory.file("macos/runtime-entitlements.plist"))
+                infoPlist {
+                    extraKeysRawXml =
+                        """
+                        <key>NSAudioCaptureUsageDescription</key>
+                        <string>pisar records the audio of the call you start recording. Nothing leaves this Mac.</string>
+                        <key>NSMicrophoneUsageDescription</key>
+                        <string>pisar records your microphone as your side of the call. Nothing leaves this Mac.</string>
+                        """.trimIndent()
+                }
+                signing {
+                    sign.set(signIdentity.map { true }.orElse(false))
+                    identity.set(signIdentity)
+                }
+                notarization {
+                    appleID.set(providers.environmentVariable("PISAR_NOTARY_APPLE_ID"))
+                    password.set(providers.environmentVariable("PISAR_NOTARY_PASSWORD"))
+                    teamID.set(providers.environmentVariable("PISAR_NOTARY_TEAM_ID"))
+                }
+            }
+        }
     }
 }
+
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionResources, signCompanion) }
