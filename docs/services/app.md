@@ -36,7 +36,8 @@ the MCP server, run when the owner turns it on in [`Settings`](../screens/screen
 ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)); and the processing of every stored recording —
 models asked for and installed, the pipeline, the import — with a panel showing where it is
 ([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)); and the bundle, `pisar.app` in a
-`.dmg` carrying its companion, signed and notarized when the owner's identity is given
+`.dmg` carrying its companion, signed and notarized when the owner's identity is given, and `make app`, the
+bundle signed for this Mac with an `Apple Development` identity
 ([B-30](../backlog/B-30-signed-notarized-build.md)). **What is target:** every other
 screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
 it needs the system's permissions (B-03, research D17).
@@ -132,9 +133,19 @@ runtime (`includeAllModules`, until the module list is measured) and the compani
 | Entitlements | `app/macos/` | the JVM's three under the hardened runtime and `device.audio-input`; the companion's `device.audio-input` |
 | Signing identity | the Gradle property `pisar.sign.identity` | a `Developer ID Application: …` name; signs the app and, by `signCompanion`, the companion with the hardened runtime and a timestamp |
 | Notarization | `PISAR_NOTARY_APPLE_ID`, `PISAR_NOTARY_PASSWORD` (an app-specific password), `PISAR_NOTARY_TEAM_ID` | `./gradlew :app:notarizeDmg -Ppisar.sign.identity=…` submits the signed `.dmg` |
+| Signing for this Mac | `make app`, `app/macos/sign-for-this-mac.sh`; `PISAR_SIGN_IDENTITY` | an `Apple Development` identity, by default the one that expires last; the runtime, the companion and the app, inside out, each with its entitlements and the hardened runtime; no timestamp, no notarization |
 
 Without the property the bundle is ad-hoc signed and `signCompanion` is skipped: it runs on the Mac
 that built it and cannot be notarized.
+
+**The app as the owner uses it is `make app`'s** (the owner's choice, 2026-11-13: it is not given to
+anyone, so it is not notarized). What its signature buys is a designated requirement that outlives a
+rebuild — the bundle id and the certificate's common name instead of the code's hash — and the system
+keeps a permission grant against that requirement. Checked with `codesign --verify -R` on 2026-11-13: a
+rebuild satisfies the previous build's requirement, so does a build signed by the other certificate of
+the same name, and an ad-hoc build satisfies neither its predecessor's nor the signed one's. Compose's
+own signing cannot take this identity: it puts `Developer ID Application: ` in front of any name that
+lacks it (`compose-gradle-plugin-1.12.1.jar!/org/jetbrains/compose/desktop/application/internal/validation/ValidatedMacOSSigningSettings.class`).
 
 ## 8. Quirks
 

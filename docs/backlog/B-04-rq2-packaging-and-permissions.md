@@ -1,6 +1,6 @@
 ---
 id: B-04
-title: "RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name"
+title: "RQ2: a jpackage-built, signed app gets both permission prompts under its own name"
 status: question
 priority: P0
 size: M
@@ -8,7 +8,7 @@ stage: stage-0-risks
 blocked_by: [B-01, B-03]
 ---
 
-# B-04 — RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name
+# B-04 — RQ2: a jpackage-built, signed app gets both permission prompts under its own name
 
 Decision D2 puts a JVM between the user and a Swift helper. The system decides which of them it
 holds responsible for a permission, and it shows that name in the prompt. A prompt that says `java`
@@ -39,3 +39,8 @@ update are observed when the owner installs a signed build. Until then this item
 
 *2026-11-13:* the bundle exists ([B-30](B-30-signed-notarized-build.md), `make package`); what is left is
 the owner's signed and notarized build installed on a Mac that has never seen it — B-30's question.
+
+*2026-11-13, later:* the owner dropped notarization (B-30's answer): the app is used on this Mac only, so
+the build measured is `make app`'s, signed with the owner's `Apple Development` identity. The run: install
+it from a new user account on this Mac (the grants are per user), start a recording, read both prompts,
+then rebuild, reinstall and record again.

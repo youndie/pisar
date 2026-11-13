@@ -50,24 +50,23 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (12)
+## Open (11)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-03](docs/backlog/B-03-rq1-capture.md) `[?]` | RQ1: a Swift companion captures a call through a process tap, microphone on its own channel | P0 | L | B-01 |
-| [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[?]` | RQ2: a jpackage-built, signed and notarized app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
+| [B-04](docs/backlog/B-04-rq2-packaging-and-permissions.md) `[?]` | RQ2: a jpackage-built, signed app gets both permission prompts under its own name | P0 | M | B-01, B-03 |
 | [B-05](docs/backlog/B-05-rq3-transcription-quality.md) `[?]` | RQ3: transcription quality and speed on the owner's recordings | P0 | L | B-01, B-03 |
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
-| [B-30](docs/backlog/B-30-signed-notarized-build.md) `[?]` | A notarized build installs and records on a clean Mac | P2 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (25)
+## Closed (26)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -111,6 +110,10 @@ measurement that caused it.
 
 - [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[x]` - Freeze the design in the repository and export one reference PNG per artboard
 - [B-29](docs/backlog/B-29-desktop-components-home.md) `[x]` - Decide where the nine desktop components and the hover rule are built
+
+**jpackage, signing, notarization, updates**
+
+- [B-30](docs/backlog/B-30-signed-notarized-build.md) `[x]` - A build signed for this Mac installs and records here
 
 <!-- END INDEX -->
 

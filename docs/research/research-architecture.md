@@ -730,6 +730,9 @@ permission check, and a recording that never left silence stores no meeting. Onb
 Swift helper; which of the three the system holds responsible decides the name in the prompt and
 whether a grant survives an update. Mitigation: RQ2 is measured on a signed and notarized bundle
 before any pipeline code is written, and its red outcome reopens D2 instead of being worked around.
+*Amended 2026-11-13:* the app is not given to anyone, so the owner's bundle is signed for this Mac
+with an `Apple Development` identity and not notarized (B-30); a rebuild satisfies the previous
+build's designated requirement, the thing a grant is kept against, which an ad-hoc bundle does not.
 
 **Risk 4. Without headphones the microphone hears the call.** Remote voices then appear in both
 channels, the owner's channel attributes them to the owner, and the transcript says the owner said
@@ -781,6 +784,7 @@ nothing here is open any more.
 | Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
 | Whose Cyrillic faces the references use | **the kit's**; see D16 | every reference with Russian text |
+| Whether the app is notarized (2026-11-13) | **no**: it is signed for the owner's Mac with an `Apple Development` identity; notarization stays wired for the day it is given to someone ([B-30](../backlog/B-30-signed-notarized-build.md)) | packaging, RQ2 |
 | Whether RQ3's "a 60-minute call in at most 10 minutes" covers the whole pipeline (2026-11-13) | **no, transcription alone**; the pipeline's time is reported beside it (consequence 7 of §1.2) | RQ3's speed verdict |
 
 ---

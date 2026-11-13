@@ -1,13 +1,13 @@
 ---
 id: B-30
-title: "A notarized build installs and records on a clean Mac"
-status: question
+title: "A build signed for this Mac installs and records here"
+status: done
 priority: P2
 size: M
 stage: stage-6-ship
 ---
 
-# B-30 — A notarized build installs and records on a clean Mac
+# B-30 — A build signed for this Mac installs and records here
 
 Seed. The release form of RQ2's bundle: jpackage, signing, notarization, from CI.
 
@@ -91,3 +91,47 @@ it unsigned.
 the `Apple Development` identity — no notarization, no credentials, built and checked here — and
 point 2 a new user account on this Mac. Notarization stays wired for the day the app is given to
 someone else.
+
+## Answer, 2026-11-13
+
+**Rescoped by the owner: a build for this Mac, signed with an `Apple Development` identity, no
+notarization.** The app is not given to anyone, so Gatekeeper never assesses it; what signing has to buy
+is permissions that outlive a rebuild. Notarization stays wired (`make package`, `:app:notarizeDmg`)
+for the day that changes. "From CI" goes with it: there is nothing to release.
+
+- AC: `make app` builds the bundle and signs every executable in it — the runtime's, the companion, the
+  app — with an `Apple Development` identity, and `codesign --verify --deep --strict` passes.
+- AC: a rebuild satisfies the previous build's designated requirement; an ad-hoc build does not.
+- AC: the signed app starts under the hardened runtime, and the companion copy it makes runs.
+- The prompts under the app's own name, and a recording, are observed by the owner installing it —
+  RQ2's run ([B-04](B-04-rq2-packaging-and-permissions.md)), as before.
+
+## Done, 2026-11-13
+
+- **`make app`** runs `:app:createDistributable`, then `app/macos/sign-for-this-mac.sh`: every Mach-O
+  file of the runtime with `runtime-entitlements.plist`, the runtime bundle, the companion in the
+  resources with `companion-entitlements.plist`, then the app with `entitlements.plist`; hardened
+  runtime, `--timestamp=none`, so nothing goes to the network. The identity is `PISAR_SIGN_IDENTITY`, or
+  the `Apple Development` one that expires last; this Mac holds two of the same name, both until
+  2027-10-11. About 4 s on top of the build. Installing is the owner's:
+  `ditto app/build/compose/binaries/main/app/pisar.app /Applications/pisar.app`.
+- **Verified**: `codesign --verify --deep --strict` passes; the companion and `libjvm.dylib` carry the
+  identity and the runtime flag. Started with a scratch `PISAR_DATA`, the signed app was alive after
+  12 s, loaded its unsigned native libraries from the jars (the entitlement for that is in
+  `entitlements.plist`), and copied the companion to `bin`, where the copy, signed by the same
+  certificate, answered `pisar-companion protocol 0.2` and exited 0 when its input closed.
+- **The requirement across rebuilds**, `codesign --verify -R` on copies of the bundle, a resource changed
+  between builds, each signature also checked against its own requirement as a control:
+
+  | Build | Signed | Satisfies the requirement of |
+  |---|---|---|
+  | 2 | ad-hoc | not build 1's (ad-hoc): each ad-hoc build is its own `cdhash` |
+  | 4 | `Apple Development` | build 3's, the same certificate |
+  | 5 | the other certificate of the same name | build 3's — so a renewed certificate should keep the grants, as long as its common name is the same |
+  | 6 | ad-hoc | not build 3's |
+
+- **Found on the way**: `codesign -R <text>` reads the text as a file path; a requirement given as text
+  starts with `=`.
+- What stays the owner's: installing, both prompts, a recording, and whether a rebuild asks again — the
+  grant's half of the table above, which only the system's own store can confirm (B-04, B-31).
+

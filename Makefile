@@ -91,7 +91,7 @@ report: docs-report
 
 # The product build: the four Gradle modules and the Swift companion, with their tests. Not part of
 # `check`, which is the documentation gate; CI runs both (.github/workflows/build.yaml).
-.PHONY: build package references references-check
+.PHONY: build package app references references-check
 build:
 	./gradlew build
 	cd companion-macos && swift build && swift test
@@ -101,6 +101,13 @@ build:
 # and PISAR_NOTARY_APPLE_ID, PISAR_NOTARY_PASSWORD, PISAR_NOTARY_TEAM_ID.
 package:
 	./gradlew :app:packageDmg
+
+# The app for this Mac (B-30): built, then signed with an Apple Development identity - the one that
+# expires last, or PISAR_SIGN_IDENTITY (a name or a SHA-1 hash) - with no notarization and no network.
+# Install it with `ditto app/build/compose/binaries/main/app/pisar.app /Applications/pisar.app`.
+app:
+	./gradlew :app:createDistributable
+	app/macos/sign-for-this-mac.sh app/build/compose/binaries/main/app/pisar.app $(PISAR_SIGN_IDENTITY)
 
 # The design's reference PNGs, one per artboard, drawn from the frozen project (B-28,
 # reference/design/README.md); `references-check` draws them again and fails on any byte that moved.

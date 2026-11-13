@@ -15,6 +15,6 @@ updating something a user can do.
 
 - **The question inside it.** How an update reaches the user is not in the brief and was not
   researched.
-- AC: updating from one notarized build to the next asks for no permission again and loses no
+- AC: updating from one signed build to the next asks for no permission again and loses no
   meeting.
 - Anchors: `app/`.
