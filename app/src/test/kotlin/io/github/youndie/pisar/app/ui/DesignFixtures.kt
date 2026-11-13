@@ -1,0 +1,154 @@
+package io.github.youndie.pisar.app.ui
+
+import androidx.compose.runtime.Composable
+import io.github.youndie.pisar.app.mcp.McpState
+import io.github.youndie.pisar.app.recording.Capture
+import io.github.youndie.pisar.app.recording.Levels
+import io.github.youndie.pisar.app.recording.RecordingState
+import io.github.youndie.pisar.app.recording.SystemSource
+import io.github.youndie.pisar.app.recording.builtIn
+import io.github.youndie.pisar.app.recording.chrome
+import io.github.youndie.pisar.app.recording.jabra
+import io.github.youndie.pisar.app.recording.zoom
+import io.github.youndie.toon.theme.ToonTheme
+import io.github.youndie.toon.theme.ToonThemes
+import io.github.youndie.viddik.annotations.ViddikScreenshot
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+
+// B-27: one fixture per state a screen document ticks and names in its `design:` block, named as the
+// state's reference (`<Screen>_<State>_InkGouacheLight`, 1280 x 800) so `viddikDesignParity` pairs them.
+// `scripts/design-coverage.py`, in `make check`, fails on a ticked state with a reference and no fixture
+// here. Motion is reduced, as in the references (reference/design/README.md).
+
+private const val TITLE = "Созвон 12 ноя, 18:10"
+
+@Composable
+private fun Light(content: @Composable () -> Unit) =
+    ToonTheme(ToonThemes.InkGouacheLight, reduceMotion = true, content = content)
+
+private object Recording : RecordingActions {
+    override fun openSetup() = Unit
+
+    override fun choose(source: String) = Unit
+
+    override fun chooseMicrophone(microphone: String) = Unit
+
+    override fun retitle(title: String) = Unit
+
+    override fun expect(names: String) = Unit
+
+    override fun confirm() = Unit
+
+    override fun cancel() = Unit
+
+    override fun dismiss() = Unit
+
+    override fun stop() = Unit
+
+    override fun quickStart() = Unit
+}
+
+private object Mcp : McpActions {
+    override fun turnOn() = Unit
+
+    override fun turnOff() = Unit
+
+    override fun newToken() = Unit
+
+    override fun copy(text: String) = Unit
+}
+
+/** A capture running for 12:07 — the design's timer — when the fixture is drawn, half a second either way. */
+private fun capture() =
+    Capture(
+        zoom,
+        TITLE,
+        File("recordings/fixture"),
+        System.nanoTime() - 727_500_000_000,
+        listOf("Марина", "Тимур", "Оля"),
+    )
+
+private val levels = Levels(call = 0.25f, microphone = 0.1f)
+
+@Composable
+private fun RecordingIn(
+    state: RecordingState,
+    levels: Levels = Levels.None,
+) = Light { RecordingScreen(state, Recording, levels = levels) }
+
+@ViddikScreenshot(group = "Recording", name = "Setup_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingSetup() =
+    RecordingIn(
+        RecordingState.Setup(
+            listOf(zoom, chrome, SystemSource),
+            zoom,
+            TITLE,
+            listOf("Марина", "Тимур"),
+            listOf(builtIn, jabra),
+        ),
+        levels,
+    )
+
+@ViddikScreenshot(group = "Recording", name = "SetupNoSource_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingSetupNoSource() = RecordingIn(RecordingState.SetupNoSource(TITLE, inputs = listOf(builtIn, jabra)), levels)
+
+// The busy button's spinner runs on every frame while it is busy, reduced motion or not, so the screen
+// never settles: it is captured at a fixed moment of the clock instead of on idle.
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_InkGouacheLight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStarting() = RecordingIn(RecordingState.Starting(zoom))
+
+@ViddikScreenshot(group = "Recording", name = "StartFailed_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingStartFailed() =
+    RecordingIn(RecordingState.StartFailed("capture_failed", "the system refused the audio tap: no permission"))
+
+@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingRecording() = RecordingIn(RecordingState.Recording(capture()), levels)
+
+@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingSilent() = RecordingIn(RecordingState.Silent(capture()), Levels(call = 0f, microphone = 0.1f))
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_InkGouacheLight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStopping() = RecordingIn(RecordingState.Stopping)
+
+private val moscow = ZoneId.of("Europe/Moscow")
+
+@ViddikScreenshot(group = "Settings", name = "McpOff_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOff() = Light { SettingsScreen(McpState.Off(), Mcp, retentionDays = 90, zone = moscow) }
+
+@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOn() =
+    Light {
+        SettingsScreen(
+            McpState.On(
+                "http://127.0.0.1:7429/mcp",
+                "pisar_tk_9f3c0d6e8b1a4c27a21e",
+                Instant.parse("2026-11-12T15:41:00Z"),
+            ),
+            Mcp,
+            retentionDays = 90,
+            zone = moscow,
+        )
+    }

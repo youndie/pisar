@@ -3,6 +3,8 @@ plugins {
     alias(wip.plugins.composeMultiplatform)
     alias(wip.plugins.composeCompiler)
     alias(wip.plugins.kotlinSerialization)
+    alias(wip.plugins.ksp)
+    id("io.github.youndie.viddik") version "0.8.1.67"
     id("io.github.youndie.sborka.jvm")
     id("io.github.youndie.sborka.lint")
 }
@@ -127,3 +129,17 @@ compose.desktop {
 }
 
 tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionResources, signCompanion) }
+
+// Screenshots of the designed states (B-27): a fixture per state a screen document ticks and names in its
+// `design:` block, named as that state's reference; `check` verifies them against goldens recorded on
+// this Mac. Parity with the frozen references is reported by `viddikDesignParity`, not gated, until
+// stage 5 draws the screens to the design.
+viddik {
+    verifyOnCheck.set(true)
+    designDir.set(
+        rootProject.layout.projectDirectory
+            .dir("reference/design/references")
+            .asFile.path,
+    )
+    designStrict.set(false)
+}
