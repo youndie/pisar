@@ -63,7 +63,10 @@ class McpAccess(
                 started.start()
             } catch (e: IOException) {
                 started.close()
-                mutable.value = McpState.Off("the port $port is taken: ${e.message}")
+                val reason = "the port $port is taken: ${e.message}"
+                // One line a person reads beside Settings' own; the engine's trace is not printed (B-37).
+                System.err.println("pisar: MCP is off, $reason")
+                mutable.value = McpState.Off(reason)
                 return
             }
         server = started

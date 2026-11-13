@@ -15,6 +15,10 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import java.net.BindException
@@ -32,14 +36,22 @@ public class PisarMcpServer(
     private val port: Int = DEFAULT_PORT,
 ) : AutoCloseable {
     private var server: EmbeddedServer<*, *>? = null
+    private var scope: CoroutineScope? = null
 
     /**
      * Starts listening; returns the port, which is the one asked for unless that was 0. A port another
      * program holds is an [IOException]: Ktor reports it as its start's coroutine cancelled, with the
      * bind failure somewhere down the causes, which a caller should not have to dig for.
+     *
+     * The engine runs in a scope of its own (B-37). CIO's server coroutine is launched in the server's
+     * parent context and throws the bind failure again there; with no handler that went to the global one
+     * — a stack trace in the app, and in a test JVM the next coroutine test's failure. Here the bind
+     * failure, already this method's [IOException], is dropped, and anything else the engine throws is
+     * one line on stderr.
      */
     public fun start(): Int {
-        val started = embeddedServer(CIO, host = LOOPBACK, port = port) { module() }
+        val engineScope = CoroutineScope(SupervisorJob() + engineFailures)
+        val started = engineScope.embeddedServer(CIO, host = LOOPBACK, port = port) { module() }
         try {
             started.start(wait = false)
             val bound =
@@ -50,9 +62,11 @@ public class PisarMcpServer(
                         .port
                 }
             server = started
+            scope = engineScope
             return bound
         } catch (e: CancellationException) {
             started.stop(gracePeriodMillis = 0, timeoutMillis = 500)
+            engineScope.cancel()
             val cause = generateSequence<Throwable>(e) { it.cause }.firstOrNull { it is BindException }
             throw IOException("cannot listen on $LOOPBACK:$port: ${cause?.message ?: e.message}", e)
         }
@@ -61,7 +75,16 @@ public class PisarMcpServer(
     override fun close() {
         server?.stop(gracePeriodMillis = 100, timeoutMillis = 1_000)
         server = null
+        scope?.cancel()
+        scope = null
     }
+
+    private val engineFailures =
+        CoroutineExceptionHandler { _, e ->
+            if (generateSequence(e) { it.cause }.none { it is BindException }) {
+                System.err.println("pisar: the MCP server's engine failed: $e")
+            }
+        }
 
     private fun Application.module() {
         routing {

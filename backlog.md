@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (14)
+## Open (13)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -66,10 +66,9 @@ measurement that caused it.
 | [B-30](docs/backlog/B-30-signed-notarized-build.md) `[?]` | A notarized build installs and records on a clean Mac | P2 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[ ]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[~]` | toon-ui ships the nine desktop components and the hover rule | P2 | XL | - |
-| [B-37](docs/backlog/B-37-a-taken-mcp-port-leaks-its-bind-failure.md) `[ ]` | A taken MCP port leaks Ktor's bind failure into whatever coroutine test runs next | P2 | S | - |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (23)
+## Closed (24)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -107,6 +106,7 @@ measurement that caused it.
 
 - [B-23](docs/backlog/B-23-mcp-read-tools.md) `[x]` - The MCP tools: list, get, transcript, search, speakers — read-only
 - [B-24](docs/backlog/B-24-mcp-auth-and-client-setup.md) `[x]` - MCP auth, and a config snippet the user pastes into a client
+- [B-37](docs/backlog/B-37-a-taken-mcp-port-leaks-its-bind-failure.md) `[x]` - A taken MCP port leaks Ktor's bind failure into whatever coroutine test runs next
 
 **The screens per the design, with parity against the references**
 

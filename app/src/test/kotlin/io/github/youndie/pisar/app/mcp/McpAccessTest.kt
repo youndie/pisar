@@ -101,11 +101,25 @@ class McpAccessTest {
 
     @Test
     fun `a port another program holds leaves it off, saying so`() {
+        val err = System.err
+        val printed = java.io.ByteArrayOutputStream()
         ServerSocket(0, 0, java.net.InetAddress.getByName("127.0.0.1")).use { taken ->
             val access = McpAccess(data, store, port = taken.localPort).also { opened += it }
-            access.turnOn()
+            System.setErr(java.io.PrintStream(printed, true))
+            try {
+                access.turnOn()
+            } finally {
+                System.setErr(err)
+            }
             val off = assertIs<McpState.Off>(access.state.value)
             assertTrue(off.reason!!.contains("${taken.localPort}"), off.reason)
+            // One line for a person reading stderr, not the engine's stack trace (B-37).
+            val lines = printed.toString().lines().filter { it.isNotBlank() && "SLF4J" !in it }
+            assertEquals(1, lines.size, "$lines")
+            assertTrue(
+                lines.single().startsWith("pisar: MCP is off,") && "${taken.localPort}" in lines.single(),
+                lines.single(),
+            )
         }
     }
 

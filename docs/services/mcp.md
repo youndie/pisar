@@ -64,6 +64,13 @@ tool called. A client is pointed at `http://127.0.0.1:54329/mcp` with `Authoriza
 ## 8. Quirks
 
 * **Port 54329**, clear of Daisy's 54321 (research §1.6), so both can run on one Mac.
+* **A taken port fails twice inside Ktor.** CIO's start is cancelled — `PisarMcpServer.start` turns that
+  into an `IOException` naming the port — and its server coroutine, launched in the server's parent
+  context, throws the `BindException` again. With no handler there it reached the global one: a stack
+  trace on stderr, and in a test JVM the failure of whichever coroutine test ran next
+  ([B-37](../backlog/B-37-a-taken-mcp-port-leaks-its-bind-failure.md)). The engine now runs in a
+  supervisor scope of its own whose handler drops the bind failure and prints anything else in one line;
+  the app prints «pisar: MCP is off, …» once.
 * **kore-mcp alone lets a foreign `Origin` through** (research §1.3, consequence 4): the refusal is pisar's,
   installed on the route node kore-mcp mounts on. It belongs in kore-mcp; until it is there it is here.
 * **Inside kore-mcp's block, `tools` is the SDK server's own map**: a field of that name in

@@ -112,6 +112,43 @@ class RefusalsTest {
     }
 
     @Test
+    fun `a port another program holds leaves no uncaught exception behind`() {
+        // B-37: the engine's own coroutine used to throw the bind failure again, to the global handler —
+        // a stack trace in the app, and in a test JVM the next coroutine test's failure.
+        val uncaught = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        val err = System.err
+        val printed = java.io.ByteArrayOutputStream()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught += e }
+        System.setErr(java.io.PrintStream(printed, true))
+        try {
+            java.net.ServerSocket(0, 0, java.net.InetAddress.getByName("127.0.0.1")).use { taken ->
+                assertFailsWith<IOException> {
+                    PisarMcpServer(
+                        PisarTools(store),
+                        token,
+                        port = taken.localPort,
+                    ).start()
+                }
+            }
+            Thread.sleep(1_000)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+            System.setErr(err)
+        }
+        assertEquals(emptyList(), uncaught.map { "${it::class.simpleName}: ${it.message}" })
+        // The bind failure is start's IOException alone: the engine's handler adds nothing to it.
+        assertEquals(
+            "",
+            printed
+                .toString()
+                .lines()
+                .filter { "pisar" in it }
+                .joinToString("\n"),
+        )
+    }
+
+    @Test
     fun `a peer that is not loopback cannot connect at all`() {
         val lan =
             NetworkInterface
