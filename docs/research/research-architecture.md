@@ -336,7 +336,15 @@ built from a stemmed query; `trigram`; a second indexed column holding text stem
 write time. A custom tokenizer is last, because it is native code loaded into the database driver.
 
 **Not verified here.** Which JDBC driver, and whether its SQLite is built with FTS5:
-[B-11](../backlog/B-11-rq9-storage-and-search.md).
+[B-11](../backlog/B-11-rq9-storage-and-search.md). *Amended 2026-11-13: B-20 took the driver under
+research D17 —*
+
+| Fact | Where verified |
+|---|---|
+| `org.xerial:sqlite-jdbc` 3.54.1.0 is the latest release on Maven Central, published 2026-10-29, and bundles its own SQLite | `org.xerial:sqlite-jdbc` maven-metadata.xml on repo1, read 2026-11-13 |
+| Its SQLite creates an FTS5 table and matches a word in Russian text | `store/src/test/kotlin/io/github/youndie/pisar/store/MeetingStoreTest.kt` |
+
+*— so B-11 keeps only the tokenizer's question.*
 
 ### 1.6 Existing tools: what to take, and one that already does all of it
 

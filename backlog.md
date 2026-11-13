@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (21)
+## Open (20)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -60,7 +60,6 @@ measurement that caused it.
 | [B-06](docs/backlog/B-06-rq4-diarization-and-names.md) `[?]` | RQ4: the transcript says who spoke, by name | P0 | L | B-01, B-03 |
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
-| [B-20](docs/backlog/B-20-schema-and-store.md) `[ ]` | The store: meetings, segments, speakers, voice profiles, audio files | P1 | M | - |
 | [B-21](docs/backlog/B-21-full-text-search.md) `[ ]` | A phrase from last week's call is found, inflected or not | P1 | M | B-20 |
 | [B-23](docs/backlog/B-23-mcp-read-tools.md) `[ ]` | The MCP tools: list, get, transcript, search, speakers — read-only | P1 | M | B-21 |
 | [B-24](docs/backlog/B-24-mcp-auth-and-client-setup.md) `[ ]` | MCP auth, and a config snippet the user pastes into a client | P1 | S | B-23 |
@@ -76,7 +75,7 @@ measurement that caused it.
 | [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[ ]` | The panel shows two live levels, and the sheet picks the microphone | P2 | M | B-16 |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (15)
+## Closed (16)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -100,6 +99,10 @@ measurement that caused it.
 
 - [B-17](docs/backlog/B-17-transcription-pipeline.md) `[x]` - A recorded call becomes a transcript
 - [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[x]` - The transcript's segments carry a speaker
+
+**The schema, full-text search, retention**
+
+- [B-20](docs/backlog/B-20-schema-and-store.md) `[x]` - The store: meetings, segments, speakers, voice profiles, audio files
 
 **The screens per the design, with parity against the references**
 

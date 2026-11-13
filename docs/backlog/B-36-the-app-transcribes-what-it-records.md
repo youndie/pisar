@@ -25,6 +25,9 @@ either. A stored recording ends on the `RecordingEnded` panel and stays audio.
 - Not covered: the onboarding screens; transcribing recordings stored before this item, which a later
   pass over the data directory can do; speakers (B-18).
 
-- AC: a recording stopped in the app becomes `transcript.json` without another action, the panel shows
-  the progress reach the end, and with no model installed the panel offers to install it and does.
-- Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/`, `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/`.
+- When the transcript is written, the app imports the recording into the store (`MeetingStore.import`,
+  B-20), whose file is `pisar.db` under the data directory.
+- AC: a recording stopped in the app becomes `transcript.json` and a meeting in the store without
+  another action, the panel shows the progress reach the end, and with no model installed the panel
+  offers to install it and does.
+- Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/`, `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/`, `store/`.
