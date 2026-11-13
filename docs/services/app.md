@@ -31,7 +31,9 @@ and the [`Recording` screen](../screens/screen-recording.md) with plain controls
 the title bar's button, the menu bar item, the empty screen — and the last source the menu bar's quick
 start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)); the store, opened at launch, and
 the MCP server, run when the owner turns it on in [`Settings`](../screens/screen-settings.md)
-([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)). **What is target:** every other
+([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)); and the processing of every stored recording —
+models asked for and installed, the pipeline, the import — with a panel showing where it is
+([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)). **What is target:** every other
 screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
@@ -47,6 +49,9 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` | MCP on and off, the kept token, the last request; the snippets |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/ProcessingPanel.kt` | the panel above the open screen: models needed, downloading, the three stages, done, failed |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/processing/ProcessorTest.kt` | the wait for models, the download, the order, a failure and its retry |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` | `Settings_McpOff`, `Settings_McpOn` |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt` | on, off, the token across launches and its mode, a new token, a taken port, the last request |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |
@@ -69,6 +74,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 | Setting | Default | What for |
 |---|---|---|
 | `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, and the companion's log in logs |
+| `PISAR_MODELS` | the data directory's `models` | the model packages; a directory that already holds them, such as a cache |
 | `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, packaging's (B-30) |
 
 A binary that is not there is the companion's refusal `no_companion`, which the screen shows as
@@ -111,5 +117,7 @@ does not count: a meeting is the call.
 * **Closing the window while recording only hides it.** The recording keeps running and the menu bar
   item brings the window back; «Выйти» stops the recording first, because a WAV header is patched on
   close.
+* **The models are loaded for each recording and let go after it.** They take 1.9 GB while they work; a
+  menu-bar app that holds that between calls is one the owner quits. Loading costs about 2 s a recording.
 * **The kit's buttons animate on their own clock.** A UI test drives `mainClock` by hand
   (`autoAdvance = false`), as toon-ui's own sample test does, or it never goes idle.

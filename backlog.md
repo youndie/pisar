@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (17)
+## Open (16)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -61,7 +61,6 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-36](docs/backlog/B-36-the-app-transcribes-what-it-records.md) `[ ]` | The app transcribes what it records, and installs the model it needs | P1 | M | B-17 |
 | [B-19](docs/backlog/B-19-voice-profiles.md) `[ ]` | A named voice is recognised in the next meeting | P2 | M | B-18 |
 | [B-22](docs/backlog/B-22-retention.md) `[ ]` | Audio is deletable per meeting, and old audio expires | P2 | S | B-20 |
 | [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
@@ -72,7 +71,7 @@ measurement that caused it.
 | [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[ ]` | The panel shows two live levels, and the sheet picks the microphone | P2 | M | B-16 |
 | [B-27](docs/backlog/B-27-design-parity-gate.md) `[ ]` | A screenshot test per designed state, checked in CI | infra | S | B-02, B-28 |
 
-## Closed (19)
+## Closed (20)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -96,6 +95,7 @@ measurement that caused it.
 
 - [B-17](docs/backlog/B-17-transcription-pipeline.md) `[x]` - A recorded call becomes a transcript
 - [B-18](docs/backlog/B-18-diarization-and-voice-matching.md) `[x]` - The transcript's segments carry a speaker
+- [B-36](docs/backlog/B-36-the-app-transcribes-what-it-records.md) `[x]` - The app transcribes what it records, and installs the model it needs
 
 **The schema, full-text search, retention**
 

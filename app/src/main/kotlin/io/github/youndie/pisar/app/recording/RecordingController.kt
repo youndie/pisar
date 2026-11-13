@@ -97,6 +97,8 @@ class RecordingController(
     private val onEvent: (AppEvent) -> Unit = {},
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
     private val nanos: () -> Long = System::nanoTime,
+    /** Told how each recording ended, once, whichever way: what hands a stored one to processing (B-36). */
+    private val onEnded: (RecordingEnd) -> Unit = {},
 ) {
     private val mutable = MutableStateFlow<RecordingState>(RecordingState.Idle)
     val state: StateFlow<RecordingState> = mutable.asStateFlow()
@@ -251,6 +253,7 @@ class RecordingController(
         val end = stopping.stop()
         synchronized(lock) { mutable.value = RecordingState.Ended(end) }
         onEvent(AppEvent.RecordStop)
+        onEnded(end)
     }
 
     private fun sheet(
@@ -309,6 +312,7 @@ class RecordingController(
             mutable.value = RecordingState.Ended(end)
         }
         onEvent(AppEvent.RecordStop)
+        onEnded(end)
     }
 
     private fun isClosed(state: RecordingState): Boolean =

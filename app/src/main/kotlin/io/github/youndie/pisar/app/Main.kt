@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.pisar.app.mcp.McpAccess
+import io.github.youndie.pisar.app.processing.Processor
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
 import io.github.youndie.pisar.app.recording.FileLastSource
 import io.github.youndie.pisar.app.recording.OsCompanionProcess
@@ -36,10 +38,13 @@ import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.McpActions
+import io.github.youndie.pisar.app.ui.ProcessingActions
+import io.github.youndie.pisar.app.ui.ProcessingPanel
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.copyToClipboard
+import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.MeetingStore
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
@@ -60,13 +65,22 @@ import kotlinx.coroutines.withContext
 fun main() {
     val paths = AppPaths.fromEnvironment()
     val launch = { OsCompanionProcess(paths.companion, paths.companionLog) }
+    val store = MeetingStore.open(paths.store)
+    // A stored recording becomes a meeting by itself: transcribed, diarized, imported (B-36).
+    val processor = Processor(ModelStore(paths.models), store)
+    val processingActions =
+        object : ProcessingActions {
+            override fun installModels() = processor.installModels()
+
+            override fun retry() = processor.retry()
+        }
     val controller =
         RecordingController(
             starter = Recorder(paths.data, launch),
             sources = CompanionSourceLister(launch),
             lastSource = FileLastSource(paths.lastSource),
+            onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
-    val store = MeetingStore.open(paths.store)
     // Off until the owner turns it on in Settings; then on at every launch (B-24).
     val mcp = McpAccess(paths.data, store).also { it.restore() }
     val mcpActions =
@@ -86,6 +100,7 @@ fun main() {
         var windowVisible by remember { mutableStateOf(true) }
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
+        val processing by processor.state.collectAsState()
         val running = state is RecordingState.Recording || state is RecordingState.Silent
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -98,6 +113,7 @@ fun main() {
             scope.launch(Dispatchers.IO) {
                 controller.stop()
                 mcp.close()
+                processor.close()
                 store.close()
                 withContext(Dispatchers.Main) { exitApplication() }
             }
@@ -139,10 +155,13 @@ fun main() {
                 ) {
                     ToonStage(Modifier.fillMaxSize()) {
                         // Content keeps 8 dp from the edges, where appframe's resize strip lies.
-                        if (settingsOpen) {
-                            SettingsScreen(mcpState, mcpActions, Modifier.padding(8.dp))
-                        } else {
-                            RecordingScreen(state, actions, Modifier.padding(8.dp))
+                        Column(Modifier.padding(8.dp)) {
+                            ProcessingPanel(processing, processingActions)
+                            if (settingsOpen) {
+                                SettingsScreen(mcpState, mcpActions)
+                            } else {
+                                RecordingScreen(state, actions)
+                            }
                         }
                     }
                 }

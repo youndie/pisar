@@ -10,6 +10,8 @@ import java.io.File
 data class AppPaths(
     val data: File,
     val companion: File,
+    /** The models; `PISAR_MODELS` points them elsewhere, such as a cache that already holds them. */
+    val models: File = data.resolve("models"),
 ) {
     val companionLog: File get() = data.resolve("logs/companion.log")
     val lastSource: File get() = data.resolve("last-source.json")
@@ -20,14 +22,17 @@ data class AppPaths(
             env: Map<String, String> = System.getenv(),
             home: File = File(System.getProperty("user.home")),
             workingDirectory: File = File(System.getProperty("user.dir")),
-        ): AppPaths =
-            AppPaths(
-                data = env["PISAR_DATA"]?.let(::File) ?: home.resolve("Library/Application Support/pisar"),
+        ): AppPaths {
+            val data = env["PISAR_DATA"]?.let(::File) ?: home.resolve("Library/Application Support/pisar")
+            return AppPaths(
+                data = data,
                 companion =
                     env["PISAR_COMPANION"]?.let(::File)
                         ?: workingDirectory.absoluteFile.parentFile.resolve(
                             "companion-macos/.build/debug/pisar-companion",
                         ),
+                models = env["PISAR_MODELS"]?.let(::File) ?: data.resolve("models"),
             )
+        }
     }
 }

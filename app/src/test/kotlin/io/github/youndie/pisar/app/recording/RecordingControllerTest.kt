@@ -331,6 +331,22 @@ class RecordingControllerTest {
     }
 
     @Test
+    fun `how a recording ended is told once, stopped or not, for processing to take it`() {
+        val ended = mutableListOf<RecordingEnd>()
+        val handle = FakeHandle(dir)
+        val stopped = RecordingController(FakeStarter(handle), onEnded = { ended += it })
+        stopped.start(SystemSource, "t")
+        stopped.stop()
+        assertEquals(listOf("stopped"), ended.map { it.reason })
+
+        val dying = FakeHandle(dir)
+        val died = RecordingController(FakeStarter(dying), onEnded = { ended += it })
+        died.start(SystemSource, "t")
+        dying.die("companion_exited")
+        assertEquals(listOf("stopped", "companion_exited"), ended.map { it.reason })
+    }
+
+    @Test
     fun `a second start while recording is ignored`() {
         val starter = FakeStarter(FakeHandle(dir))
         val controller = controller(starter)

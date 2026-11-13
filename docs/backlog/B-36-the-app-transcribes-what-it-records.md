@@ -1,7 +1,7 @@
 ---
 id: B-36
 title: "The app transcribes what it records, and installs the model it needs"
-status: open
+status: done
 priority: P1
 size: M
 stage: stage-2-pipeline
@@ -31,3 +31,20 @@ either. A stored recording ends on the `RecordingEnded` panel and stays audio.
   another action, the panel shows the progress reach the end, and with no model installed the panel
   offers to install it and does.
 - Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/`, `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/`, `store/`.
+
+## Done, 2026-11-13
+
+- **The AC, by tests:** a stopped, stored recording reaches `Processor` through the controller's new
+  `onEnded`; it is transcribed, diarized and imported, and the panel shows each stage to the end
+  (`ProcessorTest`, `RealEnginesTest` on the real models). With a model missing, the panel names the
+  missing models and their megabytes and downloads them only on «Скачать», showing the bytes.
+- **One at a time, on a thread of its own**, in the order recordings were stored; the models are loaded
+  for each recording and let go after it, so 1.9 GB is not held between calls.
+- **The panel** stands above whichever screen is open, with plain controls: `ModelsNeeded`,
+  `Settings_ModelDownloading`, `Meeting_Processing` with the design's three stages — the third, voice
+  matching, says it comes with profiles (B-19) — then done or failed with «Ещё раз».
+- **`PISAR_MODELS`** points the app at a directory that already holds the models, such as the research
+  cache; by default they go under the data directory.
+- 5 mutants, each killed by a named test.
+- **Not here,** as the item said: the onboarding screens, and recordings stored before this item — they
+  stay audio until a later pass. **Not observed:** a real call recorded and processed in the app (B-03).

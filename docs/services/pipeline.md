@@ -21,7 +21,8 @@ network traffic (D5).
 
 It deliberately does **not**: record (that is `app` and the companion); name voices or recognise them
 across meetings (B-19);
-store meetings (`store`, B-20); decide when a recording is transcribed or show progress (the app, B-36);
+store meetings (`store`, B-20); decide when a recording is transcribed or show progress — the app does,
+`Processor` (B-36);
 download anything unasked — `ModelStore.install` is called by whoever asks the user.
 
 **What exists:** transcription with Parakeet TDT 0.6B v3, the level cut, `transcript.json`, the

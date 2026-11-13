@@ -36,7 +36,7 @@ and `Settings_McpOn`, with plain toon-ui controls. **What is target:** `Settings
 ## 1. Screen states
 
 - [ ] **Default:** target
-- [ ] **ModelDownloading:** target (B-36)
+- [ ] **ModelDownloading:** the download's progress is shown by the processing panel above whatever screen is open, under this tag (B-36); its place inside `Settings` is stage 5's
 - [x] **McpOff:** MCP is off and nothing listens; «Включить»; if it could not be turned on, the reason in one line
 - [x] **McpOn:** the address and the token, each with a copy button; the command for Claude Code and the JSON for other clients, each with a copy button; when a tool was last called; «Новый токен», «Выключить»
 - [ ] **PermissionMissing:** target
