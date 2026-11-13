@@ -25,7 +25,8 @@ imported (the app, B-36).
 **What exists:** the schema, the import of a processed recording, and the reads — meetings, segments in
 the contract's shape, speakers with their embeddings, audio files ([B-20](../backlog/B-20-schema-and-store.md));
 the search index, `search`, and naming a speaker of a meeting ([B-21](../backlog/B-21-full-text-search.md)).
-**What is target:** retention (B-22), profiles filled by naming across meetings (B-19).
+voice profiles: made by naming a voice, matched on import, undone or deleted by the owner
+([B-19](../backlog/B-19-voice-profiles.md)). **What is target:** retention (B-22).
 **Not yet observed:** a meeting the app recorded, processed and imported end to end (B-36).
 
 ## 2. API contracts
@@ -47,6 +48,8 @@ the search index, `search`, and naming a speaker of a meeting ([B-21](../backlog
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Schema.kt` | the migrations, counted in `user_version` |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/RecordingFiles.kt` | `meta.json` and `transcript.json` as the store reads them |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Stems.kt` | words and their Snowball stems, Russian or English by script |
+| `store/src/main/kotlin/io/github/youndie/pisar/store/VoiceMatching.kt` | which profile a voice is: cosine, mean, the measured thresholds |
+| `store/src/test/kotlin/io/github/youndie/pisar/store/ProfilesTest.kt` | naming, the next meeting, a guess between two, undo, delete, the thresholds |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/SearchTest.kt` | the brief's search, every word, English forms, the prefix, syntax, reindexing |
 | `store/src/main/kotlin/io/github/youndie/pisar/store/Segment.kt` | the segment as the MCP contract has it |
 | `store/src/test/kotlin/io/github/youndie/pisar/store/MeetingStoreTest.kt` | a restart, the speakers, a second import, the schema, FTS5 in the driver |
@@ -56,14 +59,14 @@ the search index, `search`, and naming a speaker of a meeting ([B-21](../backlog
 `./gradlew :store:check`; `make build` runs it with the rest. The file is `pisar.db` under the app's data
 directory once the app opens it (B-36); tests use a temporary one.
 
-**The schema, version 2:**
+**The schema, version 3:**
 
 | Table | One row per | Key |
 |---|---|---|
 | `meetings` | processed recording: title, start, source, length, directory, models | `id`, the recording directory's name |
 | `participants` | expected other, in the setup sheet's order | `meeting_id`, `position` |
-| `speakers` | speaker of a meeting: name, seconds, embedding, profile | `meeting_id`, `id` |
-| `profiles` | voice carried across meetings (B-19) | `id` |
+| `speakers` | speaker of a meeting: name, seconds, embedding, profile, whether a profile named it | `meeting_id`, `id` |
+| `profiles` | voice carried across meetings (B-19): name, mean embedding, how many voices made it | `id` |
 | `segments` | segment, in order | `meeting_id`, `position` |
 | `audio_files` | channel's WAV: path and size | `meeting_id`, `channel` |
 | `segment_index` | segment, its words' stems — an FTS5 table, `unicode61` with diacritics removed | `meeting_id`, `position`, unindexed |
@@ -87,7 +90,9 @@ voices unnamed (`ON DELETE SET NULL`).
 * **The owner's name is "me"**, so an agent reads the owner's words as `me`, not as `unnamed`.
 * **One connection, calls serialised on it**, in WAL mode: the MCP server's reads (B-23) will not block
   the writer once they come.
-* **Embeddings are little-endian float32 blobs**; a voice too short to embed has none.
+* **Embeddings are little-endian float32 blobs**; a voice too short to embed has none, and is never matched.
+* **A profile learns only from people.** A voice a profile named is not folded into it; only a voice a
+  person names is, so a wrong guess does not drift the profile towards the wrong voice.
 * **The index is written in Kotlin, not by SQL**: a store at schema 1 has segments and no index, and is
   indexed when it is opened; the index is rebuilt whole whenever its count differs from the segments'.
 * **A search ANDs its words.** A query of many words finds less; each word a stem of four letters or more

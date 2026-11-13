@@ -48,7 +48,7 @@ Every tool is marked `readOnlyHint`; nothing writes. Each answers one text conte
 | `get_meeting` | `meeting_id` | `{id, title, started_at, duration_seconds, source, participants, speakers, segments, transcript_model, diarizer?}` — `segments` is a count |
 | `get_transcript` | `meeting_id`, `offset` (default 0), `limit` (default 100, at most 500) | `{meeting_id, total, offset, segments, next_offset}`; `next_offset` is null on the last page |
 | `search_transcripts` | `query`, `limit` (default 20) | `[segment + {meeting_title, meeting_started_at}]`, best first — every word of the query, in any of its forms |
-| `list_speakers` | `meeting_id` | `[{id, speaker, named, seconds}]` |
+| `list_speakers` | `meeting_id` | `[{id, speaker, named, auto_named, seconds}]` — `auto_named` when a voice profile, not a person, gave the name (B-19) |
 
 **A segment**, in every tool that returns one: `meeting_id`, `start` and `end` in seconds from the start
 of the call, `speaker_id`, `speaker` — the name, or `unnamed` — and `text`. The speaker ids are `me` (the

@@ -128,6 +128,8 @@ public class PisarTools(
                         put("id", s.id)
                         put("speaker", s.name ?: Segment.UNNAMED)
                         put("named", s.name != null)
+                        // Named by a voice profile, not by a person: a guess the owner may undo (B-19).
+                        put("auto_named", s.autoNamed)
                         put("seconds", s.seconds)
                     },
                 )
@@ -189,8 +191,9 @@ public class PisarTools(
         server.addTool(
             name = McpTool.ListSpeakers.wireName,
             description =
-                "The speakers of one meeting: id, name or 'unnamed', whether a person named them, and how many " +
-                    "seconds they spoke. 'me' is the owner; 'unattributed' is call speech with no voice.",
+                "The speakers of one meeting: id, name or 'unnamed', whether they are named, whether the name " +
+                    "came from a known voice rather than a person ('auto_named'), and how many seconds they spoke. " +
+                    "'me' is the owner; 'unattributed' is call speech with no voice.",
             inputSchema = schema(meetingId(), required = listOf(MEETING_ID)),
             toolAnnotations = readOnly,
         ) { call(it) { r -> listSpeakers(r.string(MEETING_ID)) } }

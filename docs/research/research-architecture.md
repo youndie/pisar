@@ -190,6 +190,11 @@ two AMI meetings, four participants expected:
 | The whole pipeline runs at RTF 0.44–0.50, an hour in 26–30 minutes; diarization is three quarters of it | the same, `*.pipeline.json` |
 | The text rule dropped every microphone piece that was the call's own audio: 172 of 172, 316 of 316 | the same |
 
+*Measured 2026-11-13 by B-19* (`docs/research/rq4/b19/README.md`): a speaker's two halves of an AMI
+meeting meet at cosine 0.63–0.92, different speakers at most at 0.53; at 0.6 near and 0.1 clear of the
+next profile, 7 of 8 later voices are named right and none wrong — the eighth speaks little and stays
+unnamed. RQ4's 9 of 10 is the owner's meetings.
+
 **Consequence 8 — RQ4 is measured on audio recorded through the app, and on nothing else.** The
 clustering moved four points of DER for one decibel of difference in its input. A corpus, or the
 owner's audio resampled some other way, measures the resampling as much as the diarizer. *Amended

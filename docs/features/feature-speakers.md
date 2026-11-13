@@ -6,6 +6,7 @@ status: active
 owner: unassigned
 involved_services:
   - pipeline
+  - store
 client_entries: []
 api: []
 tags: [pipeline]
@@ -18,7 +19,9 @@ carry a speaker — `me` on the microphone, a voice of the call (`voice-1`, `voi
 and each voice an embedding to be matched later; the microphone's echo of the call is dropped. On two
 public meetings 81–94 % of the call segments' time goes to the right speaker
 (`docs/research/rq4/b18/README.md`).
-**Target:** naming a voice and recognising it in the next meeting (B-19); the naming screens (stage 5).
+Naming a voice makes a voice profile, and a later meeting's voice that matches it is named by itself,
+marked so the owner can undo it ([B-19](../backlog/B-19-voice-profiles.md)). **Target:** the naming
+screens, `Speakers_*` and `Meeting_AutoNamed` (stage 5).
 **Not yet observed:** the owner's meetings — RQ4's rate is B-06 — and a call heard through loudspeakers,
 which only the owner can record (B-03).
 
@@ -42,6 +45,12 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
   turn within a second, else to its neighbours' voice; a piece with no turn near it has no speaker.
 * Voices are numbered in the order they are first heard, so `voice-1` is whoever spoke first.
 * Each voice keeps an embedding of up to 20 s of its longest turns, on the Mac only (D5).
+* A person naming a voice makes a profile of that name, or folds the voice into the profile of that name:
+  its embedding is the mean of the voices named after it.
+* A new meeting's voice takes a profile's name when it is at least 0.6 near it by cosine and at least 0.1
+  nearer than to any other profile; one profile names at most one voice of a meeting, the nearest.
+* A name a profile gave is marked so, and the owner can take it back; a name a person gave is theirs.
+* Deleting a profile takes back the names it gave and leaves the names people gave.
 
 ## 3. Flow
 
@@ -60,6 +69,8 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` — pyannote segmentation and WeSpeaker behind sherpa-onnx |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` — the call channel at the diarizer's 16 kHz |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` — the stages in order |
+| store | `store/src/main/kotlin/io/github/youndie/pisar/store/VoiceMatching.kt` — the cosine, the profile's mean, the match and its thresholds |
+| store | `store/src/main/kotlin/io/github/youndie/pisar/store/MeetingStore.kt` — `nameSpeaker`, the match on import, `undoAutoName`, `deleteProfile` |
 
 ## 5. Scenarios (BDD / test cases)
 
@@ -88,6 +99,24 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 * **Then:** the owner's words are a segment of `me`
 * **Automated:** `AttributionTest.the owner's own words are kept, over the call or not`
 
+### Scenario: A named voice is named by itself in the next meeting
+* **Given:** the owner named a voice "Анна" in one meeting
+* **When:** the next meeting has a voice near hers, and one that is nobody's
+* **Then:** the first is "Анна", marked as named by her profile, and the other stays unnamed
+* **Automated:** `ProfilesTest.a voice named in one meeting is named by itself in the next, and a stranger stays unnamed`
+
+### Scenario: A guess between two voices names nobody
+* **Given:** two profiles of similar voices
+* **When:** a voice is about as near one as the other
+* **Then:** it is named by neither
+* **Automated:** `ProfilesTest.a voice as near one profile as another is named by neither`, `ProfilesTest.the thresholds are the measured ones, 0_6 near and 0_1 clear`
+
+### Scenario: The owner takes a profile's name back
+* **Given:** a voice named by a profile
+* **When:** the owner undoes it, or deletes the profile
+* **Then:** the voice is unnamed again, and names people gave are untouched
+* **Automated:** `ProfilesTest.a name a profile gave can be undone, one a person gave cannot be undone that way`, `ProfilesTest.deleting a profile takes the names it gave, and leaves the ones people gave`
+
 ### Scenario: With no participants expected, the number of voices is found
 * **Given:** a recording whose setup sheet named nobody
 * **When:** it is diarized
@@ -96,7 +125,7 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 
 ## 6. Out of scope
 
-* Naming a voice, and the voice found again in the next meeting: B-19.
+* Merging two profiles by hand (`Speakers_Merge`), as B-19 left it.
 * Echo cancellation on the signal; the rule here works on the text alone.
 * Telling apart voices on the microphone channel — several people in the owner's room.
 

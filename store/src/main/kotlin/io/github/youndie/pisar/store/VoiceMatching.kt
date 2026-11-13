@@ -1,0 +1,72 @@
+package io.github.youndie.pisar.store
+
+import kotlin.math.sqrt
+
+/**
+ * Which profile a new meeting's voice is (B-19): the cosine of its embedding with each profile's mean, and
+ * a name only for a voice that is near one profile and clearly nearer it than any other. Measured on AMI —
+ * a speaker's two halves of a meeting against everyone else — at [NEAR] and [CLEAR] it named 7 of 8 later
+ * voices right and none wrong (`docs/research/rq4/b19/README.md`); RQ4's own rate is the owner's meetings (B-06).
+ */
+internal object VoiceMatching {
+    /** At least this near the profile: same speakers measured 0.63–0.92, different ones at most 0.53. */
+    const val NEAR = 0.6
+
+    /** And this much nearer it than the next profile, so two profiles of similar voices name nobody. */
+    const val CLEAR = 0.1
+
+    fun normalized(v: FloatArray): FloatArray {
+        val n = sqrt(v.sumOf { it.toDouble() * it })
+        return if (n == 0.0) v.copyOf() else FloatArray(v.size) { (v[it] / n).toFloat() }
+    }
+
+    fun cosine(
+        a: FloatArray,
+        b: FloatArray,
+    ): Double {
+        val x = normalized(a)
+        val y = normalized(b)
+        return x.indices.sumOf { x[it].toDouble() * y[it] }
+    }
+
+    /** The mean of [samples] voices folded into [mean] and one more, both normalized first. */
+    fun fold(
+        mean: FloatArray,
+        samples: Int,
+        added: FloatArray,
+    ): FloatArray {
+        val m = normalized(mean)
+        val a = normalized(added)
+        return normalized(FloatArray(m.size) { (m[it] * samples + a[it]) / (samples + 1) })
+    }
+
+    /**
+     * Voices to profiles, at most one voice per profile and one profile per voice: the nearest pairs first,
+     * each kept only when it is [NEAR] and [CLEAR] of the voice's next profile.
+     */
+    fun match(
+        voices: Map<String, FloatArray>,
+        profiles: Map<String, FloatArray>,
+    ): Map<String, String> {
+        if (profiles.isEmpty()) return emptyMap()
+        val scored = voices.mapValues { (_, v) -> profiles.mapValues { (_, p) -> cosine(v, p) } }
+        val candidates =
+            scored.flatMap { (voice, byProfile) ->
+                val sorted = byProfile.entries.sortedByDescending { it.value }
+                val best = sorted.first()
+                val next = sorted.getOrNull(1)?.value ?: -1.0
+                if (best.value >= NEAR &&
+                    best.value - next >= CLEAR
+                ) {
+                    listOf(Triple(voice, best.key, best.value))
+                } else {
+                    emptyList()
+                }
+            }
+        val taken = mutableSetOf<String>()
+        return candidates
+            .sortedByDescending { it.third }
+            .filter { taken.add(it.second) }
+            .associate { it.first to it.second }
+    }
+}

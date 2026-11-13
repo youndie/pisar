@@ -72,6 +72,12 @@ internal object Schema {
                 tokenize = 'unicode61 remove_diacritics 2'
             );
             """,
+            // 3 — B-19: a profile is the mean of the voices named after it; a voice can be named by a
+            // profile rather than by a person, and the owner can undo that.
+            """
+            ALTER TABLE profiles ADD COLUMN samples INTEGER NOT NULL DEFAULT 1;
+            ALTER TABLE speakers ADD COLUMN auto_named INTEGER NOT NULL DEFAULT 0;
+            """,
         )
 
     /** Applies what [connection]'s database has not seen yet; each migration in its own transaction. */

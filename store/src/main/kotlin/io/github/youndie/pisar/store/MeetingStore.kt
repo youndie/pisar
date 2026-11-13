@@ -7,6 +7,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
 import java.time.Instant
+import java.util.UUID
 
 /** A stored meeting. [directory] is where its recording and audio are. */
 public data class Meeting(
@@ -33,10 +34,12 @@ public data class Speaker(
     val seconds: Double,
     val embedding: FloatArray?,
     val profileId: String?,
+    /** Named by a profile, not by a person: `Meeting_AutoNamed`, which the owner can undo (B-19). */
+    val autoNamed: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean =
         other is Speaker && meetingId == other.meetingId && id == other.id && name == other.name &&
-            seconds == other.seconds && profileId == other.profileId &&
+            seconds == other.seconds && profileId == other.profileId && autoNamed == other.autoNamed &&
             (embedding?.contentEquals(other.embedding) ?: (other.embedding == null))
 
     override fun hashCode(): Int =
@@ -49,6 +52,24 @@ public data class Speaker(
         /** Call speech the diarizer gave no voice. */
         public const val UNATTRIBUTED: String = "unattributed"
     }
+}
+
+/**
+ * A voice carried across meetings (B-19): made when a person names a voice, its [embedding] the mean of
+ * every voice named after it since, [samples] of them. Kept on the Mac only (D5); deletable.
+ */
+public data class Profile(
+    val id: String,
+    val name: String,
+    val samples: Int,
+    val embedding: FloatArray,
+    val createdAt: Instant,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is Profile && id == other.id && name == other.name && samples == other.samples &&
+            embedding.contentEquals(other.embedding) && createdAt == other.createdAt
+
+    override fun hashCode(): Int = listOf(id, name, samples, embedding.contentHashCode(), createdAt).hashCode()
 }
 
 /** An audio file of a meeting, one per channel; deletable apart from the meeting (B-22). */
@@ -167,6 +188,7 @@ public class MeetingStore private constructor(
                 val file = directory.resolve(name).takeIf { it.isFile } ?: continue
                 update("INSERT INTO audio_files VALUES (?, ?, ?, ?)", id, channel, file.absolutePath, file.length())
             }
+            nameByProfiles(id)
         }
         return id
     }
@@ -222,14 +244,62 @@ public class MeetingStore private constructor(
         speakerId: String,
         name: String?,
     ) {
-        val changed =
-            connection.prepareStatement("UPDATE speakers SET name = ? WHERE meeting_id = ? AND id = ?").use {
-                it.setString(1, name)
-                it.setString(2, meetingId)
-                it.setString(3, speakerId)
-                it.executeUpdate()
-            }
-        if (changed == 0) throw StoreException("meeting $meetingId has no speaker $speakerId")
+        val speaker =
+            speakers(meetingId).firstOrNull { it.id == speakerId }
+                ?: throw StoreException("meeting $meetingId has no speaker $speakerId")
+        transaction {
+            // A person naming a voice is a profile: made, or the voice folded into the one of that name (B-19).
+            val profile =
+                if (name != null && speaker.id.startsWith(VOICE) && speaker.embedding != null) {
+                    enrol(name, speaker.embedding)
+                } else {
+                    null
+                }
+            update(
+                "UPDATE speakers SET name = ?, profile_id = ?, auto_named = 0 WHERE meeting_id = ? AND id = ?",
+                name,
+                profile,
+                meetingId,
+                speakerId,
+            )
+        }
+    }
+
+    /** `Meeting_AutoNamed`, undone for one voice: the name a profile gave it is taken back. */
+    @Synchronized
+    public fun undoAutoName(
+        meetingId: String,
+        speakerId: String,
+    ) {
+        update(
+            "UPDATE speakers SET name = NULL, profile_id = NULL, auto_named = 0 WHERE meeting_id = ? AND id = ? AND auto_named = 1",
+            meetingId,
+            speakerId,
+        )
+    }
+
+    @Synchronized
+    public fun profiles(): List<Profile> =
+        query("SELECT id, name, samples, embedding, created_at FROM profiles ORDER BY name") {
+            Profile(
+                it.getString(1),
+                it.getString(2),
+                it.getInt(3),
+                floats(it.getBytes(4)),
+                Instant.parse(it.getString(5)),
+            )
+        }
+
+    /**
+     * Deletes a profile (`Speakers_DeleteProfile`): the names it gave by itself go with it; the names
+     * people gave stay, no longer tied to it.
+     */
+    @Synchronized
+    public fun deleteProfile(id: String) {
+        transaction {
+            update("UPDATE speakers SET name = NULL, auto_named = 0 WHERE profile_id = ? AND auto_named = 1", id)
+            update("DELETE FROM profiles WHERE id = ?", id)
+        }
     }
 
     @Synchronized
@@ -253,7 +323,7 @@ public class MeetingStore private constructor(
     @Synchronized
     public fun speakers(meetingId: String): List<Speaker> =
         query(
-            "SELECT id, name, seconds, embedding, profile_id FROM speakers WHERE meeting_id = ? ORDER BY id",
+            "SELECT id, name, seconds, embedding, profile_id, auto_named FROM speakers WHERE meeting_id = ? ORDER BY id",
             meetingId,
         ) {
             Speaker(
@@ -263,6 +333,7 @@ public class MeetingStore private constructor(
                 it.getDouble(3),
                 it.getBytes(4)?.let(::floats),
                 it.getString(5),
+                it.getInt(6) == 1,
             )
         }
 
@@ -275,6 +346,54 @@ public class MeetingStore private constructor(
     @Synchronized
     override fun close() {
         connection.close()
+    }
+
+    /** The profile named [name], made or with [embedding] folded into its mean; its id. */
+    private fun enrol(
+        name: String,
+        embedding: FloatArray,
+    ): String {
+        val existing = profiles().firstOrNull { it.name == name }
+        if (existing == null) {
+            val id = UUID.randomUUID().toString()
+            update(
+                "INSERT INTO profiles (id, name, embedding, created_at, samples) VALUES (?, ?, ?, ?, 1)",
+                id,
+                name,
+                blob(VoiceMatching.normalized(embedding)),
+                now().toString(),
+            )
+            return id
+        }
+        val mean = VoiceMatching.fold(existing.embedding, existing.samples, embedding)
+        update(
+            "UPDATE profiles SET embedding = ?, samples = ? WHERE id = ?",
+            blob(mean),
+            existing.samples + 1,
+            existing.id,
+        )
+        return existing.id
+    }
+
+    /** A new meeting's voices named by the profiles they match (B-19), marked as named by a profile. */
+    private fun nameByProfiles(meetingId: String) {
+        val profiles = profiles()
+        val voices =
+            speakers(meetingId)
+                .filter {
+                    it.id.startsWith(VOICE) && it.name == null && it.embedding != null &&
+                        it.embedding.isNotEmpty()
+                }.associate { it.id to it.embedding!! }
+        val byId = profiles.associateBy { it.id }
+        for ((voice, profile) in VoiceMatching.match(voices, profiles.associate { it.id to it.embedding })) {
+            update(
+                "UPDATE speakers SET name = ?, profile_id = ?, auto_named = 1 WHERE meeting_id = ? AND id = ?",
+                byId.getValue(profile).name,
+                profile,
+                meetingId,
+                voice,
+            )
+        }
     }
 
     private fun index(
@@ -391,3 +510,6 @@ public class MeetingStore private constructor(
 
 /** A stem this long or longer matches as a prefix; shorter ones are too common to. */
 private const val PREFIX_FROM = 4
+
+/** A voice of the call, as the pipeline names it: `voice-1`, `voice-2`, … */
+private const val VOICE = "voice-"

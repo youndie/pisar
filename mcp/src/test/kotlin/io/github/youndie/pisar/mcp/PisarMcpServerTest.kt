@@ -186,6 +186,7 @@ class PisarMcpServerTest {
         assertEquals(setOf("me", "voice-1", "voice-2"), byId.keys)
         assertEquals("unnamed", byId["voice-1"]!!["speaker"]!!.jsonPrimitive.content)
         assertEquals("true", byId["voice-2"]!!["named"]!!.jsonPrimitive.content)
+        assertEquals("false", byId["voice-2"]!!["auto_named"]!!.jsonPrimitive.content)
     }
 
     @Test
