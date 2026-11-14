@@ -98,6 +98,10 @@ its executable bit ([app §8](app.md)).
   thread blocked in the stdin read, so the companion's missing run loop is not it. The log now also
   carries TCC's own preflight for audio capture and the microphone (private API, read for the log only)
   and, when the tap has not called back in 3 s, a one-second probe of an aggregate holding the tap alone.
+  The third run answered: both permissions granted (preflight 0), the aggregate alive but not
+  running, the tap-only probe silent too. A tap's aggregate, unlike a plain one, did not start with the
+  main thread blocked, so the companion now reads stdin on a thread of its own and runs the main run
+  loop (`main.swift`).
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.

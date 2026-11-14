@@ -14,18 +14,24 @@ let session = CompanionSession(sources: liveSources, inputs: liveInputs, backend
     }
 }
 
-var reader = WireReader()
 log("pisar-companion protocol \(ProtocolVersion.current)")
-while true {
-    let data = FileHandle.standardInput.availableData
-    if data.isEmpty { break }
-    do {
-        for frame in try reader.feed(data) { session.handle(frame) }
-    } catch {
-        log("broken stream from the app: \(error)")
-        break
+// The app's frames are read on a thread of their own, because the main thread has to run its run loop:
+// Core Audio starts a process tap's aggregate through notifications it delivers there, and with the main
+// thread blocked in a read the tap never ran — alive, not running, no IO callback (B-03, 2026-11-14).
+Thread.detachNewThread {
+    var reader = WireReader()
+    while true {
+        let data = FileHandle.standardInput.availableData
+        if data.isEmpty { break }
+        do {
+            for frame in try reader.feed(data) { session.handle(frame) }
+        } catch {
+            log("broken stream from the app: \(error)")
+            break
+        }
     }
+    session.shutdown()
+    writer.sync {}
+    exit(0)
 }
-session.shutdown()
-writer.sync {}
-exit(0)
+RunLoop.main.run()
