@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +33,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +54,8 @@ import io.github.youndie.pisar.app.recording.SystemSource
 import io.github.youndie.pisar.app.recording.meterFraction
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
+import io.github.youndie.toon.component.ToonLevelMeter
+import io.github.youndie.toon.component.ToonLevelState
 import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonRadioGroup
 import io.github.youndie.toon.component.ToonRecordButton
@@ -53,8 +64,12 @@ import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonTextField
 import io.github.youndie.toon.component.ToonTitleCard
 import io.github.youndie.toon.component.ToonTitleCardVariant
+import io.github.youndie.toon.icon.ToonIcon
+import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
+import io.github.youndie.toon.theme.backed
+import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
 import io.github.youndie.toon.tokens.ToonTypeSpec
 import kotlinx.coroutines.CoroutineDispatcher
@@ -62,6 +77,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 /** What the `Recording` screen's controls do. */
 interface RecordingActions {
@@ -138,6 +155,46 @@ fun RecordingScreen(
     actions: RecordingActions,
     modifier: Modifier = Modifier,
     levels: Levels = Levels.None,
+    stoppingCapture: Capture? = null,
+) {
+    // The panel is drawn to the design (B-47) and fills the pane; the rest stand in its 24 dp, centred.
+    var last by remember { mutableStateOf(stoppingCapture) }
+    when (state) {
+        is RecordingState.Recording -> last = state.capture
+        is RecordingState.Silent -> last = state.capture
+        else -> Unit
+    }
+    when {
+        state is RecordingState.Recording -> {
+            RecordingPanel(state.capture, silent = false, actions, levels)
+        }
+
+        state is RecordingState.Silent -> {
+            RecordingPanel(state.capture, silent = true, actions, levels)
+        }
+
+        state == RecordingState.Stopping && last != null -> {
+            RecordingPanel(
+                last!!,
+                silent = false,
+                actions,
+                levels,
+                stopping = true,
+            )
+        }
+
+        else -> {
+            PlainStates(state, actions, modifier, levels)
+        }
+    }
+}
+
+@Composable
+private fun PlainStates(
+    state: RecordingState,
+    actions: RecordingActions,
+    modifier: Modifier,
+    levels: Levels,
 ) {
     Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         when (state) {
@@ -177,13 +234,8 @@ fun RecordingScreen(
                 StartFailed(state, actions)
             }
 
-            is RecordingState.Recording -> {
-                RecordingPanel(state.capture, silent = false, actions, levels)
-            }
-
-            is RecordingState.Silent -> {
-                RecordingPanel(state.capture, silent = true, actions, levels)
-            }
+            // Drawn by the panel, which the screen chose before this.
+            is RecordingState.Recording, is RecordingState.Silent -> {}
 
             RecordingState.Stopping -> {
                 Busy("Recording_Stopping", "Закрываю запись", "Остановить")
@@ -457,48 +509,200 @@ private fun RecordingPanel(
     silent: Boolean,
     actions: RecordingActions,
     levels: Levels,
+    stopping: Boolean = false,
 ) {
-    // Driven from here, like the sheet's fields; Silent and Recording are separate branches, so a switch
-    // between them starts these again from the capture, which already holds what was typed.
+    // `PisarRecordingView` (B-47): the state and the stop button, the timer, the title (edited where it
+    // stands), the app and when it started; the two meters, the people expected. Roomier above 600 dp.
     var typed by remember { mutableStateOf(capture.title) }
-    var names by remember { mutableStateOf(capture.participants.joinToString(", ")) }
-    Column(
-        Modifier
-            .testTag(if (silent) "Recording_Silent" else "Recording_Recording")
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Line(rememberElapsed(capture.startedAtNanos), ToonTypeScale.Display)
-        ToonTextField(
-            value = typed,
-            onValueChange = {
-                typed = it
-                actions.retitle(it)
-            },
-            label = "Название",
-            modifier = Modifier.testTag("panel-title"),
-        )
-        Line("Источник: ${capture.source.label()}", ToonTypeScale.Body)
-        Meter("Звонок", levels.call, "panel-level-call")
-        Meter("Микрофон", levels.microphone, "panel-level-microphone")
-        Line("Участники: я, и кого ещё ждать", ToonTypeScale.Label)
-        ToonTextField(
-            value = names,
-            onValueChange = {
-                names = it
-                actions.expect(it)
-            },
-            label = "Через запятую",
-            modifier = Modifier.testTag("panel-participants"),
-        )
-        if (silent) {
-            Line(
-                "Звонок молчит уже 10 секунд. Если в нём говорят — у pisar нет разрешения на захват звука.",
-                ToonTypeScale.Body,
+    val c = Toon.colors
+    val tag =
+        when {
+            stopping -> "Recording_Stopping"
+            silent -> "Recording_Silent"
+            else -> "Recording_Recording"
+        }
+    BoxWithConstraints(Modifier.fillMaxSize().testTag(tag)) {
+        val roomy = maxHeight > 600.dp
+        val pane = maxWidth
+        val meter = (pane - 64.dp - 24.dp) / 2
+        Column(
+            Modifier.padding(start = 32.dp, end = 32.dp, top = if (roomy) 28.dp else 16.dp),
+            verticalArrangement =
+                Arrangement.spacedBy(
+                    if (roomy) {
+                        22.dp
+                    } else if (silent) {
+                        8.dp
+                    } else {
+                        12.dp
+                    },
+                ),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ToonIcon(ToonIcons.Rec, contentDescription = null, size = 20.dp, filled = true, color = c.danger)
+                ToonText(
+                    if (stopping) "СОХРАНЯЮ ЗАПИСЬ" else "ИДЁТ ЗАПИСЬ",
+                    ToonTypeSpec(12f, 16f, 800, display = false),
+                    Modifier.weight(1f),
+                )
+                ToonButton(
+                    "Остановить · ⌘⇧R",
+                    onClick = actions::stop,
+                    modifier = Modifier.testTag("panel-stop"),
+                    variant = ToonButtonVariant.Outlined,
+                    width = 210.dp,
+                    loading = stopping,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val size =
+                    if (roomy) {
+                        64f
+                    } else if (silent) {
+                        38f
+                    } else {
+                        44f
+                    }
+                // The design's line is the size itself; Compose lays the figures out taller, so they are held to it.
+                Box(Modifier.height(size.dp), contentAlignment = Alignment.CenterStart) {
+                    ToonText(
+                        rememberClock(capture.startedAtNanos),
+                        ToonTypeSpec(size, size, 800, display = false),
+                        Modifier.wrapContentHeight(unbounded = true),
+                    )
+                }
+                Row(
+                    Modifier.padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(Modifier.weight(1f, fill = false).testTag("panel-title")) {
+                        BasicTextField(
+                            typed,
+                            {
+                                typed = it
+                                actions.retitle(it)
+                            },
+                            Modifier,
+                            enabled = !stopping,
+                            singleLine = true,
+                            textStyle = TITLE_SPEC.textStyle.copy(color = c.text),
+                            // The title's Cyrillic in the kit's backing face, as `ToonText` sets it (B-39).
+                            visualTransformation = backedTitle(typed),
+                        )
+                    }
+                    ToonIcon(ToonIcons.Edit, contentDescription = "Переименовать", size = 20.dp, color = c.textMuted)
+                }
+                ToonText(
+                    "${appOf(capture)} · идёт звонок · " +
+                        "начато в ${startedAt(capture)}",
+                    ToonTypeSpec(14f, 20f, 600, display = false),
+                    color = c.textMuted,
+                )
+            }
+            if (silent) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ToonIcon(ToonIcons.Warning, contentDescription = null, size = 22.dp)
+                    ToonText(
+                        "Звонок молчит 10 секунд. Если в Zoom говорят, macOS могла не дать доступ к звуку.",
+                        ToonTypeSpec(15f, 21f, 700, display = false),
+                        Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                LevelMeter(
+                    "Микрофон",
+                    "встроенный",
+                    ToonIcons.Mic,
+                    levels.microphone,
+                    meter,
+                    "panel-level-microphone",
+                    !stopping,
+                )
+                LevelMeter(
+                    "Звонок",
+                    appOf(capture),
+                    ToonIcons.Wave,
+                    levels.call,
+                    meter,
+                    "panel-level-call",
+                    !stopping,
+                    silent,
+                )
+            }
+            ParticipantsField(
+                capture.participants,
+                { actions.expect(it.joinToString(", ")) },
+                minOf(520.dp, pane - 64.dp),
+                Modifier.testTag("panel-participants"),
+                helper = if (roomy) "Помогают сопоставить голоса с именами после обработки." else "",
+                enabled = !stopping,
             )
         }
-        ToonButton("Остановить", onClick = actions::stop, modifier = Modifier.testTag("panel-stop"))
+        if (roomy) {
+            ToonText(
+                "Транскрипт появится после остановки. Аудио и текст остаются на этом Mac.",
+                ToonTypeSpec(14f, 20f, 500, display = false),
+                Modifier.align(Alignment.BottomStart).padding(start = 32.dp, end = 32.dp, bottom = 22.dp),
+                color = c.textMuted,
+            )
+        }
     }
+}
+
+/** The kit's meter at [peak], its fraction also told to tests and assistive technology. */
+@Composable
+private fun LevelMeter(
+    label: String,
+    source: String,
+    icon: io.github.youndie.toon.icon.ToonIconGlyph,
+    peak: Float?,
+    width: androidx.compose.ui.unit.Dp,
+    tag: String,
+    live: Boolean,
+    silent: Boolean = false,
+) {
+    val fraction = meterFraction(peak)
+    Box(Modifier.testTag(tag).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
+        ToonLevelMeter(
+            label,
+            source = source,
+            icon = icon,
+            state = if (silent) ToonLevelState.Silent else ToonLevelState.Live,
+            level = if (live) fraction else 0f,
+            animate = false,
+            width = width,
+            silentLabel = "Тишина",
+            clipLabel = "Слишком громко",
+        )
+    }
+}
+
+private val TITLE_SPEC = ToonTypeSpec(26f, 31f, 400, display = true)
+
+/** The app the capture records, as the library names it: «Zoom» for `app:us.zoom.xos`. */
+private fun appOf(capture: Capture): String =
+    sourceName(capture.source.id).takeIf { it != capture.source.id } ?: capture.source.label()
+
+/** [title] drawn with its Cyrillic in the kit's backing face; any other text as it is typed. */
+@Composable
+private fun backedTitle(title: String): VisualTransformation {
+    val backed = TITLE_SPEC.backed(title)
+    return VisualTransformation { t -> TransformedText(if (t.text == title) backed else t, OffsetMapping.Identity) }
+}
+
+/** This Mac's wall clock and zone, which a fixture stops, as it stops [LocalNanoClock]. */
+val LocalWallClock = staticCompositionLocalOf<() -> ZonedDateTime> { ZonedDateTime::now }
+
+/** When the capture started, on this Mac's clock: «18:10». */
+@Composable
+private fun startedAt(capture: Capture): String {
+    val ago = (LocalNanoClock.current() - capture.startedAtNanos) / 1_000_000_000
+    return LocalWallClock.current().minusSeconds(ago).format(DateTimeFormatter.ofPattern("HH:mm"))
 }
 
 @Composable

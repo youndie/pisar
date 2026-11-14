@@ -66,6 +66,7 @@ object WindowLayout {
 const val PLACEHOLDER_PANEL = 4
 const val MEETING_PANEL = 2
 const val SPEAKERS_PANEL = 8
+const val RECORDING_PANEL = 7
 
 /**
  * What lies under the title bar, as wide as the window: [sidebar] at the width [WindowLayout.sidebarWidth]

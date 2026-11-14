@@ -32,8 +32,9 @@ content area while it runs.
 toon-ui controls — buttons, radio groups, text fields, bars, lines of text — and all three entries;
 and ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)) the microphone chosen on the sheet with its
 live level, both channels' live levels in the panel, and the title and participants edited in the
-panel. **What is target:** the drawing — the design's two-column sheet, its meters, the participants'
-suggestions and chips, and the pinned row of `Library_Recording` are stage 5's. The drawing comes from the design, frozen
+panel. Since [B-47](../backlog/B-47-recording-drawn.md) the panel — `Recording`, `Silent`, `Stopping` — is drawn
+as the design draws it, with the kit's meters and chips, and the recording is pinned in the library.
+**What is target:** the setup sheet's drawing, two columns over the window ([B-53](../backlog/B-53-setup-sheet.md)). The drawing comes from the design, frozen
 in `reference/design/project/` with one reference PNG per artboard
 ([B-28](../backlog/B-28-freeze-design-and-references.md)); the `design:` block names the Ink & Gouache
 light one at 1280 × 800 for each state, and the other two themes and 960 × 600 lie beside it. **Not

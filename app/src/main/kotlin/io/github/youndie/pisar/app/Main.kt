@@ -67,6 +67,7 @@ import io.github.youndie.pisar.app.ui.PeopleDialogView
 import io.github.youndie.pisar.app.ui.PersonRow
 import io.github.youndie.pisar.app.ui.ProcessingActions
 import io.github.youndie.pisar.app.ui.ProcessingPanel
+import io.github.youndie.pisar.app.ui.RECORDING_PANEL
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SPEAKERS_PANEL
@@ -319,7 +320,12 @@ fun main() {
                             panelSeed =
                                 when {
                                     speakersOpen && people.isNotEmpty() -> SPEAKERS_PANEL
+
+                                    !settingsOpen && !speakersOpen && !reading &&
+                                        (running || state == RecordingState.Stopping) -> RECORDING_PANEL
+
                                     onMeeting -> MEETING_PANEL
+
                                     else -> PLACEHOLDER_PANEL
                                 },
                             sidebar = { width ->

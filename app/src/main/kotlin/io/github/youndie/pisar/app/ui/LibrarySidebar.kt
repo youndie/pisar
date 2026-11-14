@@ -75,9 +75,10 @@ internal fun minutes(seconds: Double): String {
     }
 }
 
-/** The app a meeting was recorded from, by the companion's source id; an unknown one by its id. */
+/** The app a meeting was recorded from, by the companion's source id, `app:` or not; an unknown one by its id. */
 internal fun sourceName(id: String): String =
-    when (id) {
+    // The companion names an application's source `app:<bundle id>` (companion protocol, listSources).
+    when (id.removePrefix("app:")) {
         "us.zoom.xos" -> "Zoom"
         "com.google.Chrome" -> "Google Meet"
         "system" -> "Весь звук системы"

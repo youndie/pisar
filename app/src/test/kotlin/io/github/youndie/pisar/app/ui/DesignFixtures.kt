@@ -32,6 +32,7 @@ import io.github.youndie.viddik.annotations.ViddikScreenshot
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 // B-27: one fixture per state a screen document ticks and names in its `design:` block, named as the
 // state's reference (`<Screen>_<State>_InkGouacheLight`, 1280 x 800) so `viddikDesignParity` pairs them.
@@ -133,24 +134,6 @@ fun RecordingStarting() = RecordingIn(RecordingState.Starting(zoom))
 @Composable
 fun RecordingStartFailed() =
     RecordingIn(RecordingState.StartFailed("capture_failed", "the system refused the audio tap: no permission"))
-
-@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun RecordingRecording() = RecordingIn(RecordingState.Recording(capture()), levels)
-
-@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun RecordingSilent() = RecordingIn(RecordingState.Silent(capture()), Levels(call = 0f, microphone = 0.1f))
-
-@ViddikScreenshot(
-    group = "Recording",
-    name = "Stopping_InkGouacheLight",
-    width = 1280,
-    height = 800,
-    captureAtMillis = 500,
-)
-@Composable
-fun RecordingStopping() = RecordingIn(RecordingState.Stopping)
 
 private val moscow = ZoneId.of("Europe/Moscow")
 
@@ -693,3 +676,162 @@ fun SpeakersDeleteProfileNight() = SpeakersIn(ToonThemes.InkGouacheNight, Design
 @ViddikScreenshot(group = "Speakers", name = "DeleteProfile_BrightCel", width = 1280, height = 800)
 @Composable
 fun SpeakersDeleteProfileCel() = SpeakersIn(ToonThemes.BrightCel, DesignSample.people, deleting)
+
+// B-47: the recording panel in the window — the recording pinned and chosen in the sidebar, the title
+// bar's «Стоп» running — at the design's levels (the microphone at 0.6 of the meter, the call at 0.7), and
+// the clocks stopped at 18:22:07 on 12 November, twelve minutes and seven seconds in.
+private val designLevels = Levels(call = 0.1259f, microphone = 0.0631f)
+private val wallAt: () -> ZonedDateTime = { ZonedDateTime.of(2026, 11, 12, 18, 22, 7, 0, moscow) }
+
+@Composable
+private fun RecordingWindowIn(
+    theme: ToonTokens,
+    state: RecordingState,
+    levels: Levels,
+) = CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }, LocalWallClock provides wallAt) {
+    ToonTheme(theme, reduceMotion = true) {
+        ToonStage(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                ToonTitleBar("", trafficSlots = true) { RecordButton(state, Recording) }
+                WindowBody(
+                    sidebar = { width ->
+                        LibrarySidebar(
+                            DesignSample.library,
+                            width,
+                            "",
+                            {},
+                            settingsOpen = false,
+                            onNav = {},
+                            selected = PINNED_RECORDING,
+                            recording =
+                                pinnedRecording(
+                                    if (state ==
+                                        RecordingState.Stopping
+                                    ) {
+                                        RecordingState.Recording(capture())
+                                    } else {
+                                        state
+                                    },
+                                ),
+                        )
+                    },
+                    panelSeed = RECORDING_PANEL,
+                ) { RecordingScreen(state, Recording, levels = levels, stoppingCapture = capture()) }
+            }
+        }
+    }
+}
+
+private fun silentLevels() = Levels(call = 0f, microphone = 0.0631f)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingRecordingLight() =
+    RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun RecordingRecordingLightSmall() =
+    RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun RecordingRecordingNight() =
+    RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun RecordingRecordingNightSmall() =
+    RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_BrightCel", width = 1280, height = 800)
+@Composable
+fun RecordingRecordingCel() = RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Recording_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun RecordingRecordingCelSmall() =
+    RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Recording(capture()), designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingSilentLight() =
+    RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun RecordingSilentLightSmall() =
+    RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun RecordingSilentNight() =
+    RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(group = "Recording", name = "Silent_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun RecordingSilentNightSmall() =
+    RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(group = "Recording", name = "Silent_BrightCel", width = 1280, height = 800)
+@Composable
+fun RecordingSilentCel() = RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(group = "Recording", name = "Silent_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun RecordingSilentCelSmall() =
+    RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Silent(capture()), silentLevels())
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_InkGouacheLight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStoppingLight() = RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Stopping, designLevels)
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_InkGouacheLight_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStoppingLightSmall() = RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Stopping, designLevels)
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_InkGouacheNight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStoppingNight() = RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Stopping, designLevels)
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_InkGouacheNight_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStoppingNightSmall() = RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Stopping, designLevels)
+
+@ViddikScreenshot(group = "Recording", name = "Stopping_BrightCel", width = 1280, height = 800, captureAtMillis = 500)
+@Composable
+fun RecordingStoppingCel() = RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Stopping, designLevels)
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Stopping_BrightCel_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStoppingCelSmall() = RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Stopping, designLevels)
