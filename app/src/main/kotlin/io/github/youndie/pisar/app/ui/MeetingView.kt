@@ -29,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.store.AudioDeletion
 import io.github.youndie.pisar.store.AudioDeletionReason
@@ -44,6 +47,9 @@ import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonDivider
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonIconButtonVariant
+import io.github.youndie.toon.component.ToonMenu
+import io.github.youndie.toon.component.ToonMenuItem
+import io.github.youndie.toon.component.ToonPanel
 import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonScrollbar
 import io.github.youndie.toon.component.ToonSearchField
@@ -51,6 +57,7 @@ import io.github.youndie.toon.component.ToonSlider
 import io.github.youndie.toon.component.ToonSpeakerKind
 import io.github.youndie.toon.component.ToonSpeakerSize
 import io.github.youndie.toon.component.ToonSpeakerSticker
+import io.github.youndie.toon.component.ToonTextField
 import io.github.youndie.toon.component.ToonTitleCard
 import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.component.ToonTranscriptTurn
@@ -158,6 +165,24 @@ fun audioDeletedLine(
     val how = if (deletion.reason == AudioDeletionReason.Retention) " по сроку хранения" else ""
     return "Аудио удалено ${deletion.at.atZone(zone).format(deletedDay)}$how. Текст и имена остаются."
 }
+
+/**
+ * Edits of the meeting's people (B-45). [adding] is the add field's text while it is open
+ * (`Meeting_AddParticipant`), with [suggestions] for it; [reassigning] is the turn whose speaker is being
+ * chosen (`Meeting_ReassignTurn`). [onAdd] adds a name, [onReassign] gives a turn to one.
+ */
+class MeetingEdit(
+    val adding: String? = null,
+    val onAdding: (String?) -> Unit = {},
+    val suggestions: List<String> = emptyList(),
+    val onAdd: (String) -> Unit = {},
+    val reassigning: Int? = null,
+    val onReassigning: (Int?) -> Unit = {},
+    val onReassign: (Int, String) -> Unit = { _, _ -> },
+)
+
+/** The names a turn can be given to: everyone of the header but the owner. */
+internal fun MeetingPage.reassignable(): List<String> = people.filter { it.kind != ToonSpeakerKind.Me }.map { it.name }
 
 /** What the meeting view shows. */
 class MeetingPage(
@@ -268,6 +293,7 @@ fun MeetingView(
     find: MeetingFind? = null,
     progress: MeetingProgress? = null,
     audio: MeetingAudio = MeetingAudio(),
+    edit: MeetingEdit = MeetingEdit(),
 ) {
     val c = Toon.colors
     val counts = remember(page, find?.query) { find?.let { page.matchCounts(it.query) } }
@@ -336,13 +362,18 @@ fun MeetingView(
                 ToonIconButton(
                     ToonIcons.Plus,
                     contentDescription = "Добавить участника",
-                    modifier = Modifier.padding(start = 4.dp).size(32.dp),
+                    modifier = Modifier.padding(start = 4.dp).size(32.dp).testTag("meeting-add"),
+                    onClick = { edit.onAdding(if (edit.adding == null) "" else null) },
                     toggle = false,
-                    enabled = false,
                 )
             }
         }
         ToonDivider(Modifier.offset(x = 18.dp, y = 142.dp), width = w - 36.dp)
+        if (edit.adding !=
+            null
+        ) {
+            AddParticipant(edit, Modifier.align(Alignment.TopEnd).padding(top = 134.dp, end = 28.dp).zIndex(2f))
+        }
         if (progress != null) {
             ProgressPane(progress)
             return@BoxWithConstraints
@@ -377,22 +408,47 @@ fun MeetingView(
         ) {
             val playingTurn = page.turnAt(audio.seconds)
             itemsIndexed(page.turns) { i, t ->
-                ToonTranscriptTurn(
-                    speaker = t.speaker.name,
-                    paragraphs = t.paragraphs,
-                    modifier = Modifier.fillMaxWidth(),
-                    letter = t.speaker.letter,
-                    kind = t.speaker.kind,
-                    shape = t.speaker.shape,
-                    color = t.speaker.color,
-                    time = timecode(t.seconds),
-                    mark = find?.query.orEmpty(),
-                    currentMark = if (at != null && i == at.first) at.second else -1,
-                    playing = audio.playing && i == playingTurn,
-                    audio = audio.deleted == null,
-                    onAction = { if (it == ToonTurnAction.Play) audio.onPlay(t.seconds) },
-                    seed = i,
-                )
+                Box(Modifier.zIndex(if (edit.reassigning == i) 1f else 0f)) {
+                    ToonTranscriptTurn(
+                        speaker = t.speaker.name,
+                        paragraphs = t.paragraphs,
+                        modifier = Modifier.fillMaxWidth(),
+                        letter = t.speaker.letter,
+                        kind = t.speaker.kind,
+                        shape = t.speaker.shape,
+                        color = t.speaker.color,
+                        time = timecode(t.seconds),
+                        mark = find?.query.orEmpty(),
+                        currentMark = if (at != null && i == at.first) at.second else -1,
+                        playing = audio.playing && i == playingTurn,
+                        audio = audio.deleted == null,
+                        onAction = {
+                            when (it) {
+                                ToonTurnAction.Play -> audio.onPlay(t.seconds)
+                                ToonTurnAction.Reassign -> edit.onReassigning(i)
+                                else -> Unit
+                            }
+                        },
+                        seed = i,
+                    )
+                    if (edit.reassigning == i) {
+                        val names = page.reassignable()
+                        ToonMenu(
+                            names.map { ToonMenuItem(it, ToonIcons.Person) } +
+                                ToonMenuItem("Новый участник", ToonIcons.Plus),
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .floating()
+                                .padding(top = 40.dp, end = 4.dp)
+                                .testTag("meeting-reassign"),
+                            width = 250.dp,
+                            onSelect = { k ->
+                                edit.onReassigning(null)
+                                if (k < names.size) edit.onReassign(i, names[k]) else edit.onAdding("")
+                            },
+                        )
+                    }
+                }
             }
         }
         ToonScrollbar(list, Modifier.align(Alignment.TopEnd).padding(top = 156.dp, end = 10.dp, bottom = 80.dp))
@@ -607,3 +663,42 @@ private fun ProgressPane(
         }
     }
 }
+
+/**
+ * `Meeting_AddParticipant`: a field on a paper card under the header's «+», the names it may mean under
+ * it, and «Новый участник «…»» for one it does not know.
+ */
+@Composable
+private fun AddParticipant(
+    edit: MeetingEdit,
+    modifier: Modifier = Modifier,
+) {
+    val typed = edit.adding.orEmpty()
+    val names = edit.suggestions.filter { typed.isNotBlank() && it.contains(typed, ignoreCase = true) }.take(5)
+    Box(modifier.width(340.dp).testTag("Meeting_AddParticipant")) {
+        ToonPanel(Modifier.fillMaxWidth().height(140.dp), seed = 5) {
+            Box(Modifier.padding(start = 20.dp, top = 34.dp, end = 18.dp)) {
+                ToonTextField(typed, { edit.onAdding(it) }, label = "Добавить участника", width = 300.dp)
+            }
+        }
+        if (typed.isNotBlank()) {
+            ToonMenu(
+                names.map { ToonMenuItem(it, ToonIcons.Person) } +
+                    ToonMenuItem("Новый участник «$typed»", ToonIcons.Plus),
+                Modifier.padding(start = 16.dp, top = 112.dp),
+                width = 300.dp,
+                onSelect = { k ->
+                    edit.onAdd(if (k < names.size) names[k] else typed.trim())
+                    edit.onAdding(null)
+                },
+            )
+        }
+    }
+}
+
+/** Laid out at its full height but taking none: a menu over the turns after it, not pushing them down. */
+private fun Modifier.floating(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        layout(placeable.width, 0) { placeable.place(0, 0) }
+    }

@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (14)
+## Open (15)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,14 +62,15 @@ measurement that caused it.
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
-| [B-45](docs/backlog/B-45-meeting-speakers.md) `[ ]` | Meeting: naming voices — AutoNamed, UnnamedSpeakers, AddParticipant, ReassignTurn, Speakers_Naming | P2 | L | B-40 |
 | [B-46](docs/backlog/B-46-speakers-screen.md) `[ ]` | Speakers: the people pisar knows by voice | P2 | M | - |
 | [B-47](docs/backlog/B-47-recording-drawn.md) `[ ]` | Recording drawn to the design: the setup sheet over the window and the panel | P2 | L | - |
 | [B-48](docs/backlog/B-48-settings-drawn.md) `[ ]` | Settings drawn to the design: Default, ModelDownloading, McpOff, McpOn, PermissionMissing | P2 | M | - |
 | [B-49](docs/backlog/B-49-onboarding.md) `[ ]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[ ]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
+| [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[ ]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-52](docs/backlog/B-52-naming-sheet.md) `[ ]` | Speakers_Naming: the sheet that names a voice | P2 | L | B-45 |
 
-## Closed (36)
+## Closed (37)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -123,6 +124,7 @@ measurement that caused it.
 - [B-42](docs/backlog/B-42-meeting-processing.md) `[x]` - Meeting: Processing and Failed for a meeting not yet transcribed
 - [B-43](docs/backlog/B-43-meeting-find.md) `[x]` - Meeting_Find: find in a meeting, the matches marked
 - [B-44](docs/backlog/B-44-meeting-playback.md) `[x]` - Meeting: Playing and AudioDeleted
+- [B-45](docs/backlog/B-45-meeting-speakers.md) `[x]` - Meeting: AddParticipant and ReassignTurn
 
 **jpackage, signing, notarization, updates**
 

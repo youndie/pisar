@@ -1,0 +1,58 @@
+package io.github.youndie.pisar.store
+
+import java.io.File
+import java.nio.file.Files
+import java.time.Instant
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** B-45: an expected participant added, and a turn given to someone else. */
+class EditTest {
+    private val root: File = Files.createTempDirectory("pisar-edit").toFile()
+    private val store = MeetingStore.open(root.resolve("pisar.db")) { Instant.parse("2026-11-13T12:00:00Z") }
+
+    @AfterTest
+    fun close() {
+        store.close()
+        root.deleteRecursively()
+    }
+
+    /** A meeting with three segments: voice-1 at 1 s and 4 s, voice-2 at 9 s; Марина expected. */
+    private fun meeting(): String {
+        val dir = root.resolve("recordings/m").apply { mkdirs() }
+        dir.resolve("meta.json").writeText(
+            """{"title":"m","source":"system","startedAt":"2026-11-13T10:00:00Z","participants":["Марина"]}""",
+        )
+        dir.resolve("transcript.json").writeText(
+            """{"model":"m","audioSeconds":60.0,"segments":[""" +
+                """{"channel":"call","start":1.0,"end":3.0,"text":"раз","speaker":"voice-1"},""" +
+                """{"channel":"call","start":4.0,"end":6.0,"text":"два","speaker":"voice-1"},""" +
+                """{"channel":"call","start":9.0,"end":11.0,"text":"три","speaker":"voice-2"}],""" +
+                """"voices":[{"id":"voice-1","seconds":5.0,"embedding":[1,0]},{"id":"voice-2","seconds":2.0,"embedding":[0,1]}]}""",
+        )
+        return store.import(dir)
+    }
+
+    @Test
+    fun `an added participant comes after the expected ones, once`() {
+        val id = meeting()
+        store.addParticipant(id, " Лена ")
+        store.addParticipant(id, "Лена")
+        store.addParticipant(id, "")
+        assertEquals(listOf("Марина", "Лена"), store.meeting(id)!!.participants)
+    }
+
+    @Test
+    fun `a turn given to a named speaker moves its segments, and to a new name makes a speaker with no voice`() {
+        val id = meeting()
+        store.nameSpeaker(id, "voice-2", "Тимур")
+        store.reassign(id, 1.0, 9.0, "Тимур")
+        assertEquals(listOf("voice-2", "voice-2", "voice-2"), store.segments(id).map { it.speakerId })
+        store.reassign(id, 4.0, 9.0, "Лена")
+        assertEquals(listOf("Тимур", "Лена", "Тимур"), store.segments(id).map { it.speakerName })
+        val lena = store.speakers(id).single { it.name == "Лена" }
+        assertEquals("named-1", lena.id)
+        assertEquals(null, lena.embedding)
+    }
+}

@@ -280,6 +280,7 @@ private fun LibraryIn(
     find: Boolean = false,
     progress: MeetingProgress? = null,
     audio: (MeetingPage) -> MeetingAudio = { MeetingAudio() },
+    edit: MeetingEdit = MeetingEdit(),
 ) = ToonTheme(theme, reduceMotion = true) {
     val page = DesignSample.meeting(key)
     val focus = remember { FocusRequester() }
@@ -308,7 +309,7 @@ private fun LibraryIn(
                     )
                 },
                 panelSeed = MEETING_PANEL,
-            ) { MeetingView(page, find = meetingFind, progress = progress, audio = audio(page)) }
+            ) { MeetingView(page, find = meetingFind, progress = progress, audio = audio(page), edit = edit) }
         }
     }
 }
@@ -556,3 +557,55 @@ fun MeetingAudioDeletedNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en"
 @ViddikScreenshot(group = "Meeting", name = "AudioDeleted_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingAudioDeletedCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", audio = goneByRetention)
+
+// B-45: adding someone from the header with «Ан» typed, and the first turn's speaker being chosen.
+private val addingAn = MeetingEdit(adding = "Ан", suggestions = listOf("Анна Ким", "Андрей Белов"))
+private val reassigningFirst = MeetingEdit(reassigning = 0)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingAddParticipantLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingAddParticipantNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingAddParticipantCel() = LibraryIn(ToonThemes.BrightCel, "ru", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAddParticipantLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAddParticipantNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "AddParticipant_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAddParticipantCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", edit = addingAn)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingReassignTurnLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", edit = reassigningFirst)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingReassignTurnNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", edit = reassigningFirst)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingReassignTurnCel() = LibraryIn(ToonThemes.BrightCel, "ru", edit = reassigningFirst)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingReassignTurnLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", edit = reassigningFirst)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingReassignTurnNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", edit = reassigningFirst)
+
+@ViddikScreenshot(group = "Meeting", name = "ReassignTurn_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingReassignTurnCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", edit = reassigningFirst)

@@ -52,6 +52,7 @@ import io.github.youndie.pisar.app.ui.LibrarySidebar
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
 import io.github.youndie.pisar.app.ui.MeetingAudio
+import io.github.youndie.pisar.app.ui.MeetingEdit
 import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingProgress
@@ -184,8 +185,16 @@ fun main() {
         // The open meeting's recordings, or the line that says when and why they went (B-44).
         var audioFiles by remember { mutableStateOf(emptyList<File>()) }
         var audioGone by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(open, meetings) {
+        // An edit of the open meeting's people (B-45) reads it again.
+        var edits by remember { mutableStateOf(0) }
+        var adding by remember { mutableStateOf<String?>(null) }
+        var reassigning by remember { mutableStateOf<Int?>(null) }
+        var known by remember { mutableStateOf(emptyList<String>()) }
+        LaunchedEffect(open, meetings, edits) {
+            adding = null
+            reassigning = null
             withContext(Dispatchers.IO) {
+                known = store.profiles().map { it.name }
                 page =
                     open?.let { id ->
                         store.meeting(id)?.let { meetingPage(it, store.speakers(id), store.segments(id), zone) }
@@ -361,6 +370,31 @@ fun main() {
                                             onPause = player::pause,
                                             onSeek = { player.seek(id, it) },
                                             deleted = audioGone,
+                                        ),
+                                    edit =
+                                        MeetingEdit(
+                                            adding = adding,
+                                            onAdding = { adding = it },
+                                            suggestions =
+                                                known.filter { name ->
+                                                    shown.people.none { it.name == name }
+                                                },
+                                            onAdd = { name ->
+                                                scope.launch(Dispatchers.IO) {
+                                                    store.addParticipant(id, name)
+                                                    edits++
+                                                }
+                                            },
+                                            reassigning = reassigning,
+                                            onReassigning = { reassigning = it },
+                                            onReassign = { turn, name ->
+                                                val from = shown.turns[turn].seconds
+                                                val until = shown.turns.getOrNull(turn + 1)?.seconds ?: Double.MAX_VALUE
+                                                scope.launch(Dispatchers.IO) {
+                                                    store.reassign(id, from, until, name)
+                                                    edits++
+                                                }
+                                            },
                                         ),
                                     find =
                                         findQuery?.let { q ->

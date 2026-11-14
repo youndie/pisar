@@ -36,7 +36,8 @@ chosen. A recording being processed stands in its place — the header from its 
 stages with their bars — and a failed one shows the reason, a retry and its log
 ([B-42](../backlog/B-42-meeting-processing.md)). The player plays the meeting's call and microphone mixed, from the bar or from a
 turn, and a meeting whose audio went says when and why ([B-44](../backlog/B-44-meeting-playback.md)).
-**What is target:** filtering by a person and adding one (B-45), naming voices (B-45). ⌘F finds in the open meeting, Enter and Shift+Enter
+An expected participant is added from the header, and a turn is given to someone else
+(B-45). **What is target:** filtering by a person, the voice banners (B-51), naming voices (B-52). ⌘F finds in the open meeting, Enter and Shift+Enter
 step through the matches, Escape closes it ([B-43](../backlog/B-43-meeting-find.md)). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 
@@ -68,8 +69,8 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 - [x] **Content:** the header, the transcript, the player
 - [ ] **AutoNamed:** voices named by their profiles, a banner to undo each
 - [ ] **UnnamedSpeakers:** voices without a name, and the way to name them
-- [ ] **AddParticipant:** an expected participant added from the header
-- [ ] **ReassignTurn:** one turn moved to another speaker
+- [x] **AddParticipant:** an expected participant added from the header
+- [x] **ReassignTurn:** one turn moved to another speaker
 - [x] **Playing:** the turn being played marked, the bar running
 - [x] **Find:** matches in the meeting marked, the current one in `primary`
 - [x] **AudioDeleted:** the audio gone, the transcript kept
@@ -89,7 +90,7 @@ it leaves the library.
 - **Title**, 28/36 in the display face, one line, ellipsis.
 - **Facts**, 14/20 at 600, muted: «Чт, 12 ноября», «10:30–10:52», «22 мин», «Zoom», «6 голосов».
 - **People**, 48 dp: each a 24 dp sticker and the name; the owner «Я», a voice without a name «Голос N»
-  and muted, an expected participant who never spoke dashed and muted; «+» after them, inert until B-45.
+  and muted, an expected participant who never spoke dashed and muted; «+» after them opens the add card.
 - **Transcript**, from 148 dp to 72 dp above the foot: a speaker's consecutive segments as one turn, the
   time of its first.
 - **Player**, 48 dp at the foot: play or pause, «00:15 / 22:23», the bar, which moves the place; a

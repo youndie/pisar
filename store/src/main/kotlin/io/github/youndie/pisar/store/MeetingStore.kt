@@ -278,6 +278,60 @@ public class MeetingStore private constructor(
     }
 
     /**
+     * `Meeting_AddParticipant`: [name] joins the meeting's expected others, after them; a name already
+     * there is not added twice (B-45).
+     */
+    @Synchronized
+    public fun addParticipant(
+        meetingId: String,
+        name: String,
+    ) {
+        val clean = name.trim()
+        if (clean.isEmpty() || meeting(meetingId)?.participants?.contains(clean) != false) return
+        update(
+            "INSERT INTO participants (meeting_id, position, name) " +
+                "SELECT ?, COALESCE(MAX(position) + 1, 0), ? FROM participants WHERE meeting_id = ?",
+            meetingId,
+            clean,
+            meetingId,
+        )
+    }
+
+    /**
+     * `Meeting_ReassignTurn`: the segments starting in [from] until [until] seconds are [name]'s — the
+     * meeting's speaker of that name, or a new one with no voice, as an expected participant who never
+     * spoke is (B-45). Whose voice it was is not changed: the voice's profile stays as it was.
+     */
+    @Synchronized
+    public fun reassign(
+        meetingId: String,
+        from: Double,
+        until: Double,
+        name: String,
+    ) {
+        val target =
+            speakers(meetingId).firstOrNull { it.name == name }?.id
+                ?: "named-" + (speakers(meetingId).count { it.id.startsWith("named-") } + 1)
+        transaction {
+            if (speakers(meetingId).none { it.id == target }) {
+                update(
+                    "INSERT INTO speakers (meeting_id, id, name, seconds, embedding) VALUES (?, ?, ?, 0, NULL)",
+                    meetingId,
+                    target,
+                    name,
+                )
+            }
+            update(
+                "UPDATE segments SET speaker_id = ? WHERE meeting_id = ? AND start_seconds >= ? AND start_seconds < ?",
+                target,
+                meetingId,
+                from,
+                until,
+            )
+        }
+    }
+
+    /**
      * `Meeting_AudioDeleted`: the meeting's WAV files go; its transcript, speakers and index stay, and the
      * store remembers [at] and [reason] (B-44). A meeting with no audio left is not touched.
      */
