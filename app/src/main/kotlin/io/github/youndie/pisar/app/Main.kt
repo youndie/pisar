@@ -29,6 +29,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.pisar.app.mcp.McpAccess
+import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.app.processing.Processor
 import io.github.youndie.pisar.app.recording.CompanionMicrophones
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
@@ -44,6 +45,7 @@ import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
 import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
+import io.github.youndie.pisar.app.ui.MeetingProgress
 import io.github.youndie.pisar.app.ui.MeetingView
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
@@ -61,6 +63,8 @@ import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.app.ui.pinnedRecording
+import io.github.youndie.pisar.app.ui.recordingPage
+import io.github.youndie.pisar.app.ui.stagesAt
 import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
@@ -75,7 +79,9 @@ import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Desktop
 import java.awt.Dimension
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 
@@ -165,6 +171,20 @@ fun main() {
         }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
         LaunchedEffect(running) { if (!running) reading = false }
+        // A recording being processed, or whose processing failed, stands in the meeting's place
+        // (Meeting_Processing, Meeting_Failed) until the owner opens a meeting instead.
+        val inProgress =
+            (processing as? ProcessingState.Working)?.recording ?: (processing as? ProcessingState.Failed)?.recording
+        var setAside by remember { mutableStateOf<File?>(null) }
+        var progressPage by remember { mutableStateOf<MeetingPage?>(null) }
+        LaunchedEffect(inProgress) {
+            progressPage =
+                inProgress?.let { withContext(Dispatchers.IO) { recordingPage(it, zone) } }
+        }
+        val showProgress =
+            inProgress != null && inProgress != setAside && progressPage != null && !settingsOpen &&
+                state == RecordingState.Idle
+        val onMeeting = showProgress || showMeeting(state, settingsOpen, page, reading)
 
         // The quick start with no last source opens the sheet, which needs the window.
         LaunchedEffect(state) {
@@ -219,18 +239,7 @@ fun main() {
                     }
                     WindowBody(
                         modifier = Modifier.weight(1f),
-                        panelSeed =
-                            if (showMeeting(
-                                    state,
-                                    settingsOpen,
-                                    page,
-                                    reading,
-                                )
-                            ) {
-                                MEETING_PANEL
-                            } else {
-                                PLACEHOLDER_PANEL
-                            },
+                        panelSeed = if (onMeeting) MEETING_PANEL else PLACEHOLDER_PANEL,
                         sidebar = { width ->
                             LibrarySidebar(
                                 groups = libraryGroups(meetings, today(), zone),
@@ -243,6 +252,7 @@ fun main() {
                                     when {
                                         settingsOpen -> null
                                         running && !reading -> PINNED_RECORDING
+                                        showProgress -> null
                                         else -> open
                                     },
                                 onSelect = { id ->
@@ -251,6 +261,7 @@ fun main() {
                                     } else {
                                         chosen = id
                                         reading = running
+                                        setAside = inProgress
                                     }
                                     settingsOpen = false
                                 },
@@ -260,7 +271,10 @@ fun main() {
                         },
                     ) {
                         Column {
-                            ProcessingPanel(processing, processingActions)
+                            // Models and downloads stay here until Settings_ModelDownloading (B-48).
+                            if (processing !is ProcessingState.Working && processing !is ProcessingState.Failed) {
+                                ProcessingPanel(processing, processingActions)
+                            }
                             if (settingsOpen) {
                                 SettingsScreen(
                                     mcpState,
@@ -271,6 +285,27 @@ fun main() {
                                         retentionDays = days
                                         scope.launch(Dispatchers.IO) { retention.apply(store) }
                                     },
+                                )
+                            } else if (showProgress) {
+                                MeetingView(
+                                    progressPage!!,
+                                    progress =
+                                        when (val p = processing) {
+                                            is ProcessingState.Working -> {
+                                                stagesAt(p.stage, p.fraction)
+                                            }
+
+                                            is ProcessingState.Failed -> {
+                                                MeetingProgress.Failed(
+                                                    p.reason,
+                                                    processor::retry,
+                                                ) { openLog(p.recording) }
+                                            }
+
+                                            else -> {
+                                                null
+                                            }
+                                        },
                                 )
                             } else if (showMeeting(state, settingsOpen, page, reading)) {
                                 val shown = page!!
@@ -288,6 +323,13 @@ fun main() {
             }
         }
     }
+}
+
+/** The recording's own log, `events.jsonl`, in the system's viewer; its directory when there is none. */
+private fun openLog(recording: File) {
+    val log = recording.resolve("events.jsonl").takeIf { it.isFile } ?: recording
+    runCatching { Desktop.getDesktop().open(log) }
+        .onFailure { System.err.println("pisar: cannot open $log: ${it.message}") }
 }
 
 /**

@@ -17,6 +17,7 @@ import io.github.youndie.pisar.app.recording.builtIn
 import io.github.youndie.pisar.app.recording.chrome
 import io.github.youndie.pisar.app.recording.jabra
 import io.github.youndie.pisar.app.recording.zoom
+import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonTitleBar
@@ -275,6 +276,7 @@ private fun LibraryIn(
     results: List<ToonSidebarGroup>? = null,
     recording: ToonSidebarRecording? = null,
     find: Boolean = false,
+    progress: MeetingProgress? = null,
 ) = ToonTheme(theme, reduceMotion = true) {
     val page = DesignSample.meeting(key)
     val focus = remember { FocusRequester() }
@@ -305,7 +307,7 @@ private fun LibraryIn(
                     )
                 },
                 panelSeed = MEETING_PANEL,
-            ) { MeetingView(page, find = meetingFind) }
+            ) { MeetingView(page, find = meetingFind, progress = progress) }
         }
     }
 }
@@ -411,3 +413,56 @@ fun LibraryNoResultsNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", D
 @ViddikScreenshot(group = "Library", name = "NoResults_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun LibraryNoResultsCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", DesignSample.nothing, emptyList())
+
+// B-42: the meeting before its transcript — the design's stages at «Готово», 46 % and «Ждёт», and a
+// failure on diarization — under the sample meeting's header.
+private val processing = stagesAt(PipelineStage.Diarization, 0.46)
+private val failed = MeetingProgress.Failed("Сбой на разделении по голосам", {}, {})
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingProcessingLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingProcessingNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingProcessingCel() = LibraryIn(ToonThemes.BrightCel, "ru", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingProcessingLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingProcessingNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Processing_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingProcessingCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", progress = processing)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingFailedLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", progress = failed)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingFailedNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", progress = failed)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingFailedCel() = LibraryIn(ToonThemes.BrightCel, "ru", progress = failed)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFailedLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", progress = failed)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFailedNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", progress = failed)
+
+@ViddikScreenshot(group = "Meeting", name = "Failed_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFailedCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", progress = failed)

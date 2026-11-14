@@ -32,8 +32,11 @@ One meeting beside the library: who was there and what each said, and the player
 **What exists** ([B-40](../backlog/B-40-meeting-content.md)): `Content` — the header with the title, a line
 of facts and the people as the kit's speaker stickers, the transcript as the kit's `ToonTranscriptTurn`s
 with its scrollbar, and the player bar — opened from the sidebar, and on the newest meeting when none is
-chosen. **What is target:** filtering by a person and adding one (B-45), playing (B-44), finding (B-43),
-processing and failure in the meeting's place (B-42), naming voices (B-45). The drawing comes from the
+chosen. A recording being processed stands in its place — the header from its `meta.json`, the three
+stages with their bars — and a failed one shows the reason, a retry and its log
+([B-42](../backlog/B-42-meeting-processing.md)). **What is target:** filtering by a person and adding one
+(B-45), playing (B-44), finding with ⌘F and stepping (B-43; the marks are drawn since B-41), naming
+voices (B-45). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 
 ## 0a. Code anchors
@@ -42,6 +45,7 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 |---|---|
 | The view, and a stored meeting as its page | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/MeetingView.kt` |
 | The meeting chosen in the sidebar, read from the store | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
+| The stages, and a recording's header from its meta | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingProgressTest.kt` |
 | Turns, people and facts from a stored meeting | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
 | The design's sample as fixtures draw it | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignSample.kt` |
 | `Meeting_Content` at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
@@ -49,12 +53,14 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 ## 0. Entry point and visibility
 
 - **Entry point:** a row of the library; with none chosen, the newest meeting.
-- **Shown when:** nothing records and the settings are closed; a recording takes the content.
+- **Shown when:** nothing records and the settings are closed; a recording takes the content. While a
+  recording is processed, or its processing failed, it takes the meeting's place until a meeting is
+  chosen in the sidebar.
 
 ## 1. Screen states
 
-- [ ] **Processing:** the stages of a recording being transcribed, in the meeting's place
-- [ ] **Failed:** processing failed: the reason, a retry
+- [x] **Processing:** the stages of a recording being transcribed, in the meeting's place
+- [x] **Failed:** processing failed: the reason, a retry
 - [x] **Content:** the header, the transcript, the player
 - [ ] **AutoNamed:** voices named by their profiles, a banner to undo each
 - [ ] **UnnamedSpeakers:** voices without a name, and the way to name them

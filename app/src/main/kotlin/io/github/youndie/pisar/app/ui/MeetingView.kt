@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -24,25 +25,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.Segment
 import io.github.youndie.pisar.store.Speaker
+import io.github.youndie.toon.component.ToonButton
+import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonDivider
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonIconButtonVariant
+import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonScrollbar
 import io.github.youndie.toon.component.ToonSearchField
 import io.github.youndie.toon.component.ToonSlider
 import io.github.youndie.toon.component.ToonSpeakerKind
 import io.github.youndie.toon.component.ToonSpeakerSize
 import io.github.youndie.toon.component.ToonSpeakerSticker
+import io.github.youndie.toon.component.ToonTitleCard
+import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.component.ToonTranscriptTurn
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
 import io.github.youndie.toon.tokens.ToonTypeSpec
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -201,6 +216,7 @@ fun MeetingView(
     page: MeetingPage,
     modifier: Modifier = Modifier,
     find: MeetingFind? = null,
+    progress: MeetingProgress? = null,
 ) {
     val c = Toon.colors
     BoxWithConstraints(modifier.fillMaxSize().testTag("Meeting_Content")) {
@@ -214,8 +230,7 @@ fun MeetingView(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // The design's row is 36 dp, or the find field's 40; Compose lays the 28/36 title out taller
-                // than its CSS line box, so it is held to 36 and centred, as the browser centres it.
+                // The design's row is 36 dp, or the find field's 40; the title is held to 36 and centred.
                 Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.CenterStart) {
                     ToonText(
                         page.title,
@@ -273,6 +288,10 @@ fun MeetingView(
             }
         }
         ToonDivider(Modifier.offset(x = 18.dp, y = 142.dp), width = w - 36.dp)
+        if (progress != null) {
+            ProgressPane(progress)
+            return@BoxWithConstraints
+        }
         val list = rememberLazyListState()
         LazyColumn(
             Modifier
@@ -324,6 +343,176 @@ fun MeetingView(
                 ToonText("${timecode(0.0)} / ${timecode(page.durationSeconds)}", NAME, maxLines = 1)
             }
             ToonSlider(0f, onValueChange = {}, width = w - 16.dp - 28.dp - 48.dp - 112.dp - 24.dp)
+        }
+    }
+}
+
+/** What stands in the meeting's place before its transcript (`Meeting_Processing`, `Meeting_Failed`). */
+sealed interface MeetingProgress {
+    /** The pipeline's three stages: each «Готово», «46%» or «Ждёт», with its bar. */
+    class Stages(
+        val stages: List<Stage>,
+    ) : MeetingProgress
+
+    class Stage(
+        val label: String,
+        val status: String,
+        val value: Float,
+    )
+
+    /** Processing stopped: [reason] under «Не получилось», a retry and the recording's log. */
+    class Failed(
+        val reason: String,
+        val onRetry: () -> Unit,
+        val onLog: () -> Unit,
+    ) : MeetingProgress
+}
+
+private val STAGE_LABELS =
+    mapOf(
+        PipelineStage.Transcription to "Распознавание речи",
+        PipelineStage.Diarization to "Разделение по голосам",
+        PipelineStage.VoiceMatching to "Сопоставление с известными голосами",
+    )
+
+/** The stages as `Meeting_Processing` lists them while [stage] runs at [fraction]. */
+fun stagesAt(
+    stage: PipelineStage,
+    fraction: Double,
+): MeetingProgress.Stages =
+    MeetingProgress.Stages(
+        PipelineStage.entries.map { s ->
+            when {
+                s.ordinal < stage.ordinal -> {
+                    MeetingProgress.Stage(STAGE_LABELS.getValue(s), "Готово", 1f)
+                }
+
+                s == stage -> {
+                    MeetingProgress.Stage(
+                        STAGE_LABELS.getValue(s),
+                        "${(fraction * 100).roundToLong()}%",
+                        fraction.toFloat(),
+                    )
+                }
+
+                else -> {
+                    MeetingProgress.Stage(STAGE_LABELS.getValue(s), "Ждёт", 0f)
+                }
+            }
+        },
+    )
+
+/**
+ * The page of a recording not yet in the store, from its `meta.json`: the title, the day, the hours and
+ * the app, the owner and the expected participants. Null when the file cannot be read.
+ */
+fun recordingPage(
+    directory: File,
+    zone: ZoneId,
+): MeetingPage? {
+    val meta =
+        runCatching { Json.parseToJsonElement(directory.resolve("meta.json").readText()).jsonObject }.getOrNull()
+            ?: return null
+
+    fun text(key: String) = meta[key]?.jsonPrimitive?.contentOrNull
+    val started = text("startedAt")?.let(Instant::parse)?.atZone(zone) ?: return null
+    val ended = text("endedAt")?.let(Instant::parse)?.atZone(zone) ?: started
+    val seconds = (ended.toEpochSecond() - started.toEpochSecond()).toDouble()
+    val expected = meta["participants"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
+    val people =
+        listOf(MeetingPerson("me", "Я", "Я", ToonSpeakerKind.Me)) +
+            expected.mapIndexed { i, name ->
+                MeetingPerson(
+                    "expected:$name",
+                    name,
+                    name.take(1),
+                    ToonSpeakerKind.Named,
+                    i % 8,
+                    i % 3,
+                )
+            }
+    return MeetingPage(
+        title = text("title").orEmpty(),
+        facts =
+            listOf(
+                started.format(day).replaceFirstChar { it.titlecase(russian) },
+                "${started.format(clock)}–${ended.format(clock)}",
+                minutes(seconds),
+                sourceName(text("source").orEmpty()),
+            ),
+        people = people,
+        turns = emptyList(),
+        durationSeconds = seconds,
+    )
+}
+
+private val PROGRESS_HEAD = ToonTypeSpec(24f, 28.8f, 400, display = true)
+private val STAGE_TEXT = ToonTypeSpec(15f, 20f, 700, display = false)
+private val NOTE_SMALL = ToonTypeSpec(14f, 21f, 500, display = false)
+private val NOTE = ToonTypeSpec(15f, 22.5f, 500, display = false)
+
+/** `Meeting_Processing` and `Meeting_Failed` below the header, from 148 dp down to 28 dp above the foot. */
+@Composable
+private fun ProgressPane(
+    progress: MeetingProgress,
+    modifier: Modifier = Modifier,
+) {
+    val c = Toon.colors
+    Box(modifier.fillMaxSize().padding(top = 148.dp, bottom = 28.dp), contentAlignment = Alignment.Center) {
+        when (progress) {
+            is MeetingProgress.Stages -> {
+                Column(
+                    Modifier.width(440.dp).testTag("Meeting_Processing"),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
+                ) {
+                    ToonText("Обрабатываю запись", PROGRESS_HEAD)
+                    progress.stages.forEach { s ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                ToonText(s.label, STAGE_TEXT)
+                                ToonText(s.status, STAGE_TEXT, color = if (s.value >= 1f) c.text else c.textMuted)
+                            }
+                            ToonProgress(value = s.value, width = 440.dp)
+                        }
+                    }
+                    ToonText(
+                        "Транскрипт появится здесь. Окно можно закрыть: обработка продолжится, а по готовности придёт уведомление.",
+                        NOTE_SMALL,
+                        color = c.textMuted,
+                    )
+                }
+            }
+
+            is MeetingProgress.Failed -> {
+                Column(
+                    Modifier.testTag("Meeting_Failed"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ToonTitleCard(
+                        variant = ToonTitleCardVariant.Empty,
+                        title = "Не получилось",
+                        sub = progress.reason,
+                        width = 420.dp,
+                        height = 250.dp,
+                    )
+                    ToonText(
+                        "Аудио сохранено. Повторная попытка начнёт обработку заново.",
+                        NOTE,
+                        Modifier.widthIn(max = 420.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ToonButton("Повторить", onClick = progress.onRetry, width = 170.dp)
+                        ToonButton(
+                            "Открыть лог",
+                            onClick = progress.onLog,
+                            variant = ToonButtonVariant.Text,
+                            width = 150.dp,
+                        )
+                    }
+                }
+            }
         }
     }
 }
