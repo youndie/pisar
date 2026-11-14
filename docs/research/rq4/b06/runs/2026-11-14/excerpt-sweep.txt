@@ -1,0 +1,9 @@
+STUDY wespeaker_en_voxceleb_resnet34_LM.onnx t=0.4: clusters 6 (2 with 10 s or more), accuracy 100%, host's main cluster 98%, guest's 100%, turns 24 wall 101s
+STUDY wespeaker_en_voxceleb_resnet34_LM.onnx t=0.3: clusters 9 (4 with 10 s or more), accuracy 100%, host's main cluster 81%, guest's 85%, turns 29 wall 106s
+STUDY wespeaker_en_voxceleb_resnet34_LM.onnx t=0.25: clusters 13 (4 with 10 s or more), accuracy 100%, host's main cluster 81%, guest's 85%, turns 33 wall 106s
+STUDY wespeaker_en_voxceleb_resnet34_LM.onnx t=0.2: clusters 15 (5 with 10 s or more), accuracy 100%, host's main cluster 64%, guest's 85%, turns 38 wall 108s
+STUDY nemo_en_titanet_small.onnx t=0.6: clusters 7 (2 with 10 s or more), accuracy 100%, host's main cluster 96%, guest's 100%, turns 25 wall 45s
+STUDY nemo_en_titanet_small.onnx t=0.5: clusters 9 (3 with 10 s or more), accuracy 100%, host's main cluster 96%, guest's 100%, turns 28 wall 45s
+STUDY nemo_en_titanet_small.onnx t=0.4: clusters 10 (2 with 10 s or more), accuracy 100%, host's main cluster 96%, guest's 100%, turns 28 wall 45s
+
+[exited with code 0]

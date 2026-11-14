@@ -1,0 +1,42 @@
+pairwise distances of voices with >60 s before the cut:
+          1     2     5     7
+ voice-1  0.00  0.06  0.69  0.62  pre    882 post      0
+ voice-2  0.06  0.00  0.68  0.62  pre    668 post      0
+ voice-5  0.69  0.68  0.00  0.10  pre   3224 post      0
+ voice-7  0.62  0.62  0.10  0.00  pre    144 post      0
+avg      t=0.40 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+avg      t=0.50 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+avg      t=0.55 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+avg      t=0.60 clusters  5  top2 pre 100%  host main 100% guest main 100% apart   cross-cut   254s  top (pre/post):  68%/  0%  32%/ 15%   0%/ 82%   0%/  2%   0%/  1%
+avg      t=0.65 clusters  4  top2 pre 100%  host main 100% guest main 100% apart   cross-cut  1649s  top (pre/post):  68%/  0%  32%/ 97%   0%/  2%   0%/  1%
+avg      t=0.70 clusters  3  top2 pre 100%  host main 100% guest main 100% MERGED  cross-cut  1649s  top (pre/post): 100%/ 97%   0%/  2%   0%/  1%
+avg      t=0.75 clusters  3  top2 pre 100%  host main 100% guest main 100% MERGED  cross-cut  1649s  top (pre/post): 100%/ 97%   0%/  2%   0%/  1%
+avg      t=0.80 clusters  2  top2 pre 100%  host main 100% guest main 100% MERGED  cross-cut  1683s  top (pre/post): 100%/ 99%   0%/  1%
+complete t=0.40 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+complete t=0.50 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+complete t=0.55 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+complete t=0.60 clusters  6  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 15%   0%/  2%
+complete t=0.65 clusters  5  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 17%   0%/  1%
+complete t=0.70 clusters  5  top2 pre 100%  host main 100% guest main 100% apart   cross-cut     1s  top (pre/post):  68%/  0%  32%/  0%   0%/ 82%   0%/ 17%   0%/  1%
+complete t=0.75 clusters  4  top2 pre 100%  host main 100% guest main 100% MERGED  cross-cut     1s  top (pre/post): 100%/  0%   0%/ 82%   0%/ 17%   0%/  1%
+complete t=0.80 clusters  4  top2 pre 100%  host main 100% guest main 100% MERGED  cross-cut     1s  top (pre/post): 100%/  0%   0%/ 82%   0%/ 17%   0%/  1%
+
+post voices: {'voice-6': 1, 'voice-12': 1008, 'voice-13': 55, 'voice-14': 73, 'voice-15': 138, 'voice-16': 13, 'voice-17': 18, 'voice-18': 34, 'voice-19': 180, 'voice-20': 169, 'voice-21': 12}
+          6    12    13    14    15    16    17    18    19    20    21
+ voice-6  0.00  0.41  0.43  0.41  0.59  0.63  1.16  0.68  0.46  0.53  0.55  to podcast min 0.23
+voice-12  0.41  0.00  0.12  0.65  0.26  0.36  1.21  0.82  0.74  0.23  0.17  to podcast min 0.60
+voice-13  0.43  0.12  0.00  0.53  0.25  0.34  1.18  0.79  0.59  0.24  0.27  to podcast min 0.60
+voice-14  0.41  0.65  0.53  0.00  0.63  0.67  1.03  0.61  0.07  0.60  0.68  to podcast min 0.57
+voice-15  0.59  0.26  0.25  0.63  0.00  0.23  1.23  0.86  0.67  0.16  0.27  to podcast min 0.70
+voice-16  0.63  0.36  0.34  0.67  0.23  0.00  1.18  0.75  0.68  0.23  0.37  to podcast min 0.74
+voice-17  1.16  1.21  1.18  1.03  1.23  1.18  0.00  1.05  0.98  1.16  1.23  to podcast min 1.08
+voice-18  0.68  0.82  0.79  0.61  0.86  0.75  1.05  0.00  0.63  0.76  0.86  to podcast min 0.72
+voice-19  0.46  0.74  0.59  0.07  0.67  0.68  0.98  0.63  0.00  0.65  0.76  to podcast min 0.58
+voice-20  0.53  0.23  0.24  0.60  0.16  0.23  1.16  0.76  0.65  0.00  0.27  to podcast min 0.64
+voice-21  0.55  0.17  0.27  0.68  0.27  0.37  1.23  0.86  0.76  0.27  0.00  to podcast min 0.74
+0.3 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-21'], ['voice-15', 'voice-16', 'voice-20'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-6'], ['voice-17']]
+0.33 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-21'], ['voice-15', 'voice-16', 'voice-20'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-6'], ['voice-17']]
+0.35 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-21'], ['voice-15', 'voice-16', 'voice-20'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-6'], ['voice-17']]
+0.38 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-6', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-15', 'voice-16', 'voice-20', 'voice-21'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-17']]
+0.4 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-6', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-15', 'voice-16', 'voice-20', 'voice-21'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-17']]
+0.45 [['voice-3', 'voice-5', 'voice-7', 'voice-9', 'voice-10'], ['voice-1', 'voice-2', 'voice-4', 'voice-6', 'voice-8', 'voice-11'], ['voice-12', 'voice-13', 'voice-15', 'voice-16', 'voice-20', 'voice-21'], ['voice-14', 'voice-19'], ['voice-18'], ['voice-17']]

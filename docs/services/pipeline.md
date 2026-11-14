@@ -52,7 +52,7 @@ third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt` | the level cut: threshold, joins, pads, the split of a long piece |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt` | the recognizer's interface, its words, and Parakeet behind sherpa-onnx's Java API |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` | the diarizer's interface, and pyannote segmentation with a speaker embedding, TitaNet small by default |
-| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` | the echo rule, a piece split by voice, the voices' numbering |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` | the echo rule, a piece split by voice, crumbs folded and one person's clusters merged, the voices' numbering |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` | any rate to the diarizer's 16 kHz, block by block |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcript.kt` | what `transcript.json` holds |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/PcmWav.kt` | 16-bit WAV read in pieces, any chunk layout, a crashed header |

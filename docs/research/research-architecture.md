@@ -224,7 +224,17 @@ unnamed. RQ4's 9 of 10 is the owner's meetings.
 clustering moved four points of DER for one decibel of difference in its input. A corpus, or the
 owner's audio resampled some other way, measures the resampling as much as the diarizer. *Amended
 2026-11-13: B-18 built consequence 7 as written — the expected participants' count when the setup sheet
-has any, the threshold of 0.9 otherwise.*
+has any, the threshold of 0.9 otherwise.* *Amended 2026-11-14 by B-06, the first real two-hour call
+(`docs/research/rq4/b06/README.md`): neither part of consequence 7 held. The threshold of 0.9, tuned on
+AMI, put a podcast's host and guest in one voice; told the count of two, the clusterer gave one of the
+two places to a two-second crumb. The pipeline no longer passes the count, and its embedding is TitaNet small (the
+owner's choice: it separated the two as WeSpeaker did, in less than half the time). It clusters at 0.6,
+which separates the two on a hand-marked excerpt and over-splits each of them on the whole call, folds
+clusters under 10 s into the nearest voice, and merges the rest by their own embeddings (complete
+linkage at a cosine distance of 0.5, between the call's 0.37 within a person and 0.75 across two). One
+call: the margin is a hypothesis for the owner's meetings to test, and so is B-19's profile threshold,
+measured on WeSpeaker embeddings. The hand-marked excerpt is the reference this
+document did not have; DER on it is not computed.*
 
 **Not verified here.** Whether the runtime is published under a Maven coordinate (a search of
 Maven Central for the name returned nothing, which proves little); what the native jar contains;

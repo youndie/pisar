@@ -54,3 +54,15 @@ public meeting corpus is B-34.
   apart on this audio, and the threshold the pre-run tuned on one AMI meeting does not carry over (as
   research §1.2 consequence 7 warned). Next, the owner's to choose: a hand-marked reference for the
   excerpt and a comparison of embeddings (3D-Speaker CAM++/ERes2Net beside WeSpeaker) and thresholds.
+- **2026-11-14, the same day — the comparison** (`docs/research/rq4/b06/README.md`). On the hand-marked
+  excerpt WeSpeaker at threshold 0.4 separated host and guest (98 % and 100 % of each on one cluster),
+  and TitaNet small at 0.6 did the same (96 % and 100 %) in 45 s against 101 s; both left crumbs of a
+  second or two, and forcing two clusters gave one place to a crumb. On the whole call either threshold
+  split each person further, 21 voices. Each cluster's own embedding (20 s of its longest turns) puts
+  them back: with TitaNet every merge within a person came at a cosine distance of 0.37 or less and host
+  and guest at 0.75 (WeSpeaker: 0.27 and 0.40). **The owner chose TitaNet**; the pipeline now diarizes
+  with it at 0.6, folds the crumbs, merges the clusters by complete linkage at 0.5, and never passes the
+  participants' count. The whole call through it: six voices, the podcast in two (the host 1,664 s,
+  the guest 3,503 s, alternating through every ten minutes; the excerpt's host and guest each 100 % on
+  their own), the second video in four of its own; 31 minutes for two hours instead of 75. Open: whether 0.5
+  holds on another call; B-19's profile threshold of 0.6, measured on WeSpeaker, now applied to TitaNet.

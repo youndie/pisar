@@ -65,7 +65,7 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 
 | Service | Code |
 |---|---|
-| pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` — the echo rule, the split by voice, the numbering |
+| pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` — the echo rule, the split by voice, crumbs folded and clusters merged, the numbering |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` — pyannote segmentation and TitaNet small behind sherpa-onnx |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` — the call channel at the diarizer's 16 kHz |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` — the stages in order |
@@ -78,8 +78,9 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 * **Given:** a recording with speech on both channels, and two participants expected
 * **When:** it is transcribed
 * **Then:** the microphone's segments are `me`, and the call's are `voice-1` and `voice-2`
-* **And:** the diarizer was asked for two voices, and each voice has an embedding
-* **Automated:** `TranscriptionPipelineTest.the call's voices come from the diarizer, as many as the participants the sheet expected`
+* **And:** the diarizer was not told the participants' count (told two, it gave a place to a crumb and put
+  host and guest together, B-06), and each voice has an embedding
+* **Automated:** `TranscriptionPipelineTest.the call's voices come from the diarizer, which is not told the participants' count`
 
 ### Scenario: A piece with two voices in it is two segments
 * **Given:** a call piece whose words fall in two voices' turns
