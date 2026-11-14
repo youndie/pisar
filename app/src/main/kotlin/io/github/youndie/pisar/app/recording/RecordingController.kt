@@ -345,8 +345,11 @@ class RecordingController(
     ): RecordingState {
         val apps = listed.filter { it.id != SystemSource.id }
         if (apps.isEmpty()) return RecordingState.SetupNoSource(title, inputs = inputs)
-        val selected = apps.firstOrNull { it.id == last?.id } ?: apps.first()
         val all = if (listed.any { it.id == SystemSource.id }) listed else listOf(SystemSource) + listed
+        // All system sound unless the last recording chose otherwise: a tap on one app is silent when the
+        // app plays from a helper (a browser's call, research §1.1 consequence 3), and the first real call
+        // through Chrome's helper came back empty (2026-11-14). The global tap is what other tools default to.
+        val selected = all.firstOrNull { it.id == last?.id } ?: all.first { it.id == SystemSource.id }
         return RecordingState.Setup(all, selected, title, inputs = inputs)
     }
 

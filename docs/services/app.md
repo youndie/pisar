@@ -119,6 +119,11 @@ companion's floor (1e-5) in the whole recording — what a denied capture delive
 deleted when the recording ends, for any reason, and the outcome is `discarded_silent`. The microphone
 does not count: a meeting is the call.
 
+**Every recording leaves one line in the journal, logs/recordings.log** (`JOURNAL` in `Recorder.kt`), under the same data root, discarded or
+not: when it ended, its directory name, the reason, whether it was stored, the source and the
+microphone, the frames and the highest peak per channel, the gaps. A discarded call leaves nothing
+else, so this line is what tells a silent tap (a call peak of 0) from a quiet call.
+
 ## 3b. The bundle
 
 `make package` runs `./gradlew :app:packageDmg` and writes

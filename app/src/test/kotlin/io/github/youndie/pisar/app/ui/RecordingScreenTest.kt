@@ -182,7 +182,7 @@ class RecordingScreenTest {
             mainClock.advanceTimeByFrame()
             onNodeWithTag("setup-start").performClick()
             awaitTag("Recording_Recording")
-            assertEquals(listOf(zoom.id to "Созвон 12 ноя, 18:10"), starter.started)
+            assertEquals(listOf(SystemSource.id to "Созвон 12 ноя, 18:10"), starter.started)
             assertEquals(listOf(listOf("Аня", "Борис")), starter.participants)
             starter.events(ControlMessage.silent("call", 0))
             awaitTag("Recording_Silent")

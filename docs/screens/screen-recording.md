@@ -71,7 +71,7 @@ Each state's root carries a test tag that is its design name, `Recording_<State>
 state by that name.
 
 - [x] **Setup:** the sheet over the window, prefilled: the applications playing sound and all system
-  sound, one application preselected, the microphone, the title. Enter starts the recording, Esc closes it
+  sound, all system sound preselected (or the last source, if listed again), the microphone, the title. Enter starts the recording, Esc closes it
 - [x] **SetupNoSource:** no application is playing sound; the sheet says so and records all system sound
 - [x] **Starting:** the companion has been asked and has not answered; the same sheet, held, its button busy
 - [x] **StartFailed:** the same sheet with the reason in one line, a way to the system's privacy settings,
@@ -109,7 +109,7 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 
 | Call | Case | Screen state |
 | :--- | :--- | :--- |
-| `listSources` | at least one application | **Setup**, preselecting the last source if it is playing, else the first application |
+| `listSources` | at least one application | **Setup**, preselecting the last source if it is listed, else all system sound |
 | `listSources` | `system` only | **SetupNoSource** |
 | `listSources` | the companion cannot be started or does not answer | **StartFailed**, with its reason: the recording the sheet was for could not start either |
 

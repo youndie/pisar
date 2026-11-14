@@ -96,3 +96,12 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
 - **2026-11-13:** the companion itself captures now (B-13). The calls can be made through
   `pisar-companion` as well as through the harness; the harness keeps `score.py`'s timing log, which
   the companion does not write.
+
+- **2026-11-14, the first calls on the installed app (`make install`, signed `Apple Development`):** both
+  permission prompts were shown. Two recordings, one without a call and one of about a minute of Meet in
+  Chrome, were both discarded as silent. The sheet had preselected the only source playing,
+  `app:com.google.Chrome.helper` («Google Chrome Helper (Aperitif)»), so both tapped Chrome's helper by
+  bundle id. Not yet told apart: a per-app tap that does not hear Chrome's audio, or a grant that was not
+  in force. The app kept no record of a discarded call, so from here on every recording writes a line to
+  `logs/recordings.log` (source, frames, peak per channel), and all system sound is preselected — the
+  next call answers which of the two it was.

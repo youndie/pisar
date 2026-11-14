@@ -129,10 +129,13 @@ class RecordingControllerTest {
     }
 
     @Test
-    fun `the sheet opens as Recording_Setup with the application playing preselected`() {
+    fun `the sheet opens as Recording_Setup with all system sound preselected`() {
         val controller = controller(FakeStarter(FakeHandle(dir)), FakeSources(listOf(SystemSource, zoom, chrome)))
         controller.openSetup()
-        assertEquals(RecordingState.Setup(listOf(SystemSource, zoom, chrome), zoom, title), controller.state.value)
+        assertEquals(
+            RecordingState.Setup(listOf(SystemSource, zoom, chrome), SystemSource, title),
+            controller.state.value,
+        )
     }
 
     @Test
@@ -210,7 +213,7 @@ class RecordingControllerTest {
         val controller = controller(FakeStarter(FakeHandle(dir)))
         controller.openSetup()
         controller.choose("app:com.example.gone")
-        assertEquals(zoom, assertIs<RecordingState.Setup>(controller.state.value).selected)
+        assertEquals(SystemSource, assertIs<RecordingState.Setup>(controller.state.value).selected)
     }
 
     @Test
@@ -230,7 +233,7 @@ class RecordingControllerTest {
         controller.openSetup()
         val confirming = thread { controller.confirm() }
         awaitState(controller) { it is RecordingState.Starting }
-        assertEquals(RecordingState.Starting(zoom), controller.state.value)
+        assertEquals(RecordingState.Starting(SystemSource), controller.state.value)
         assertTrue(fired.isEmpty())
         gate.countDown()
         confirming.join(5_000)

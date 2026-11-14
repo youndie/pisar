@@ -134,7 +134,7 @@ class Recorder(
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(now())
         val directory = root.resolve("recordings/$stamp-${UUID.randomUUID().toString().take(8)}")
         directory.mkdirs()
-        val recording = ActiveRecording(directory, now, onEvent, onLevel)
+        val recording = ActiveRecording(directory, now, onEvent, onLevel, root.resolve(JOURNAL))
         val client =
             CompanionClient(
                 process.stdout,
@@ -163,6 +163,8 @@ class ActiveRecording internal constructor(
     private val now: () -> Instant,
     private val listener: (ControlMessage) -> Unit,
     private val onLevel: (Levels) -> Unit = {},
+    /** Where one line per ended recording goes, kept when the recording itself is discarded. */
+    private val journal: File? = null,
 ) : RecordingHandle {
     private var client: CompanionClient? = null
     private var process: CompanionProcess? = null
@@ -173,6 +175,7 @@ class ActiveRecording internal constructor(
     private val firstHost = mutableMapOf<AudioFrame.Channel, Long>()
     private var gaps = 0
     private var callHeard = false
+    private val peaks = mutableMapOf<AudioFrame.Channel, Float>()
     private val meters = mutableMapOf<AudioFrame.Channel, LevelMeter>()
     private var levels = Levels.None
 
@@ -281,7 +284,9 @@ class ActiveRecording internal constructor(
         }
         writer.write(frame.samples)
         expected[frame.channel] = maxOf(next, frame.firstSample) + frame.frameCount
-        meters.getOrPut(frame.channel) { LevelMeter() }.update(peak(frame.samples), frame.hostTimeNanos)?.let { level ->
+        val framePeak = peak(frame.samples)
+        peaks[frame.channel] = maxOf(peaks[frame.channel] ?: 0f, framePeak)
+        meters.getOrPut(frame.channel) { LevelMeter() }.update(framePeak, frame.hostTimeNanos)?.let { level ->
             levels =
                 if (frame.channel ==
                     AudioFrame.Channel.Call
@@ -323,6 +328,7 @@ class ActiveRecording internal constructor(
     internal fun finish(reason: String) {
         if (done.isDone) return
         writers.values.forEach { it.close() }
+        journal(reason)
         if (!callHeard) {
             // A call that never had a level is a capture that did not work — a denied permission
             // delivers exactly that (research §1.6, consequence 3). No empty meeting is stored (B-15).
@@ -363,7 +369,38 @@ class ActiveRecording internal constructor(
     ) {
         directory.resolve(name).appendText(line + "\n")
     }
+
+    /**
+     * One line for this recording in [journal]: what was asked for and what arrived. A discarded call
+     * leaves nothing else behind, so this line is the only way to tell a silent tap from a quiet call.
+     */
+    private fun journal(reason: String) {
+        val file = journal ?: return
+        val line =
+            buildJsonObject {
+                put("endedAt", now().toString())
+                put("recording", directory.name)
+                put("reason", reason)
+                put("stored", callHeard)
+                described?.get("source")?.let { put("source", it) }
+                described?.get("microphone")?.let { put("microphone", it) }
+                put("callFrames", writers[AudioFrame.Channel.Call]?.frames ?: 0)
+                put("microphoneFrames", writers[AudioFrame.Channel.Microphone]?.frames ?: 0)
+                put("callPeak", peaks[AudioFrame.Channel.Call] ?: 0f)
+                put("microphonePeak", peaks[AudioFrame.Channel.Microphone] ?: 0f)
+                put("gaps", gaps)
+            }
+        try {
+            file.parentFile?.mkdirs()
+            file.appendText(line.toString() + "\n")
+        } catch (e: IOException) {
+            System.err.println("pisar: the recording journal was not written: ${e.message}")
+        }
+    }
 }
+
+/** The journal of ended recordings, under the data directory. */
+const val JOURNAL = "logs/recordings.log"
 
 /** The level under which a buffer is flat: the companion's own floor (`SilenceWatcher.floor`). */
 private const val FLOOR = 1e-5f

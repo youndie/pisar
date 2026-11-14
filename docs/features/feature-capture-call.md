@@ -45,9 +45,10 @@ it costs nothing to get right at capture and cannot be recovered afterwards.
   the one chosen on the sheet, where its level shows before anything is recorded. Each frame carries its sample
   index and host time, so the channels line up by host time though the microphone runs on a clock of
   its own (companion-macos, section 3).
-* The source is one application that is playing sound now, or all system sound. An application found
-  playing is preselected — the last one recorded, if it plays again; when none plays, all system sound
-  is still offered.
+* The source is one application that is playing sound now, or all system sound. All system sound is
+  preselected, unless the last recording chose a source that is listed again. The first real call
+  (2026-11-14, Meet in Chrome) recorded through Chrome's helper by bundle id came back silent, so one
+  application is a choice the user makes, not the default ([B-03](../backlog/B-03-rq1-capture.md)).
 * The user keeps hearing the call: capture does not mute the source.
 * While a recording runs its panel shows both channels' levels, a few times a second.
 * A recording's title and its expected participants can be changed while it runs; what the panel says

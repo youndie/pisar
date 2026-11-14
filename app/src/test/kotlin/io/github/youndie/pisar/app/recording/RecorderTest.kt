@@ -188,6 +188,25 @@ class RecorderTest {
     }
 
     @Test
+    fun `a discarded call still leaves its line in the journal, with the source and a call peak of zero`() {
+        val companion =
+            FakeCompanion(
+                listOf(
+                    frame(AudioFrame.Channel.Call, 0, 160, level = 0f),
+                    frame(AudioFrame.Channel.Microphone, 0, 160),
+                ),
+            )
+        Recorder(root, { companion }).start("app:com.google.Chrome.helper", "Denied").also { Thread.sleep(200) }.stop()
+        val line = root.resolve(JOURNAL).readLines().single()
+        assertTrue(
+            line.contains("\"source\":\"app:com.google.Chrome.helper\"") && line.contains("\"stored\":false") &&
+                line.contains("\"callPeak\":0.0") && line.contains("\"callFrames\":160") &&
+                !line.contains("\"microphonePeak\":0.0"),
+            line,
+        )
+    }
+
+    @Test
     fun `one audible buffer keeps the meeting`() {
         val companion =
             FakeCompanion(
