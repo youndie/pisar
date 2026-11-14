@@ -15,11 +15,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,7 +65,6 @@ import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.copyToClipboard
-import io.github.youndie.pisar.app.ui.find
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
@@ -151,6 +157,15 @@ fun main() {
         var page by remember { mutableStateOf<MeetingPage?>(null) }
         // A meeting read while something records (Library_Recording); the pinned row goes back.
         var reading by remember { mutableStateOf(false) }
+        // The find in the open meeting (Meeting_Find): ⌘F opens it, Escape empties and closes it; a search
+        // in the sidebar opens the meeting with the same words found.
+        var findQuery by remember { mutableStateOf<String?>(null) }
+        var findAt by remember { mutableStateOf(0) }
+        val findFocus = remember { FocusRequester() }
+        LaunchedEffect(query) {
+            findQuery = query.ifBlank { null }
+            findAt = 0
+        }
         // The sidebar's search (Library_SearchResults, Library_NoResults): null while the field is empty.
         var results by remember { mutableStateOf<List<ToonSidebarGroup>?>(null) }
         LaunchedEffect(query, meetings) {
@@ -232,6 +247,15 @@ fun main() {
                     showTitle = false,
                     background = { ToonStage(Modifier.matchParentSize()) },
                     actions = { RecordButton(state, actions) },
+                    onPreviewKeyEvent = { e ->
+                        val cmdF =
+                            e.type == KeyEventType.KeyDown && e.key == Key.F && (e.isMetaPressed || e.isCtrlPressed)
+                        if (cmdF && page != null) {
+                            findQuery = findQuery ?: ""
+                            scope.launch { findFocus.requestFocus() }
+                        }
+                        cmdF
+                    },
                 ) {
                     LaunchedEffect(window) {
                         val min = WindowLayout.Minimum
@@ -309,10 +333,18 @@ fun main() {
                                 )
                             } else if (showMeeting(state, settingsOpen, page, reading)) {
                                 val shown = page!!
-                                val (total, first) = shown.find(query)
                                 MeetingView(
                                     shown,
-                                    find = if (results != null && total > 0) MeetingFind(query, total, first) else null,
+                                    find =
+                                        findQuery?.let { q ->
+                                            MeetingFind(
+                                                q,
+                                                findAt,
+                                                onQuery = { findQuery = it.ifEmpty { null }.also { findAt = 0 } },
+                                                onStep = { findAt += it },
+                                                focus = findFocus,
+                                            )
+                                        },
                                 )
                             } else {
                                 RecordingScreen(state, actions, levels = levels)

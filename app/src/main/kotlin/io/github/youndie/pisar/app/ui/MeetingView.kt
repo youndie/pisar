@@ -20,6 +20,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -88,25 +93,38 @@ class MeetingTurn(
 
 /**
  * A find in the open meeting (`Meeting_Find`): [query] marked in every turn, the match numbered [current]
- * of [total] in `primary`; the field in the header holds the query.
+ * (from 0, through the meeting in order) in `primary` with its turn on its plate; the field in the header
+ * holds the query, Enter and Shift+Enter report a step of 1 or -1 to [onStep].
  */
 class MeetingFind(
     val query: String,
-    val total: Int,
-    val currentTurn: Int,
+    val current: Int = 0,
     val onQuery: (String) -> Unit = {},
+    val onStep: (Int) -> Unit = {},
     val focus: FocusRequester? = null,
 )
 
-/**
- * [query] in this page as the design counts it: every occurrence in every paragraph, lower case, and the
- * first turn holding one; -1 when none does.
- */
-fun MeetingPage.find(query: String): Pair<Int, Int> {
+/** How many times [query] occurs in each turn, lower case, as the design counts it. */
+fun MeetingPage.matchCounts(query: String): List<Int> {
     val q = query.lowercase()
-    if (q.isBlank()) return 0 to -1
-    val total = turns.sumOf { t -> t.paragraphs.sumOf { p -> p.lowercase().windowed(q.length).count { it == q } } }
-    return total to turns.indexOfFirst { t -> t.paragraphs.any { q in it.lowercase() } }
+    if (q.isBlank()) return turns.map { 0 }
+    return turns.map { t -> t.paragraphs.sumOf { p -> p.lowercase().windowed(q.length).count { it == q } } }
+}
+
+/** Every occurrence of [query] in this page, and the first turn holding one; -1 when none does. */
+fun MeetingPage.find(query: String): Pair<Int, Int> {
+    val counts = matchCounts(query)
+    return counts.sum() to counts.indexOfFirst { it > 0 }
+}
+
+/** Match number [current] of the page as (its turn, its number in the turn); null past the end. */
+internal fun List<Int>.locate(current: Int): Pair<Int, Int>? {
+    var left = current
+    forEachIndexed { turn, n ->
+        if (left < n) return turn to left
+        left -= n
+    }
+    return null
 }
 
 /** What the meeting view shows. */
@@ -219,6 +237,9 @@ fun MeetingView(
     progress: MeetingProgress? = null,
 ) {
     val c = Toon.colors
+    val counts = remember(page, find?.query) { find?.let { page.matchCounts(it.query) } }
+    val total = counts?.sum() ?: 0
+    val at = counts?.let { it.locate(find!!.current.mod(maxOf(1, total))) }
     BoxWithConstraints(modifier.fillMaxSize().testTag("Meeting_Content")) {
         val w = maxWidth
         Column(
@@ -246,8 +267,9 @@ fun MeetingView(
                         find.onQuery,
                         placeholder = "Найти в созвоне",
                         modifier = find.focus?.let { Modifier.focusRequester(it) } ?: Modifier,
-                        count = if (find.total > 0) "1 из ${find.total}" else "",
+                        count = if (total > 0) "${find.current.mod(total) + 1} из $total" else "",
                         keyHint = "⌘F",
+                        onNext = find.onStep,
                         width = 300.dp,
                     )
                 }
@@ -293,6 +315,21 @@ fun MeetingView(
             return@BoxWithConstraints
         }
         val list = rememberLazyListState()
+        // A step brings the current match into view when it is not in it; opening the find leaves the
+        // transcript where it stands, as the design draws `Meeting_Find` and `Library_SearchResults`.
+        var stepped by remember(find?.query) { mutableStateOf<Int?>(null) }
+        LaunchedEffect(find?.current, find?.query) {
+            val now = find?.current
+            if (stepped != null && now != stepped) {
+                val turn = at?.first
+                if (turn != null &&
+                    list.layoutInfo.visibleItemsInfo.none { it.index == turn }
+                ) {
+                    list.animateScrollToItem(turn)
+                }
+            }
+            stepped = now
+        }
         LazyColumn(
             Modifier
                 .fillMaxSize()
@@ -316,7 +353,7 @@ fun MeetingView(
                     color = t.speaker.color,
                     time = timecode(t.seconds),
                     mark = find?.query.orEmpty(),
-                    currentMark = if (find != null && i == find.currentTurn) 0 else -1,
+                    currentMark = if (at != null && i == at.first) at.second else -1,
                     seed = i,
                 )
             }

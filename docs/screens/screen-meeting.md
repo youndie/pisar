@@ -35,8 +35,8 @@ with its scrollbar, and the player bar — opened from the sidebar, and on the n
 chosen. A recording being processed stands in its place — the header from its `meta.json`, the three
 stages with their bars — and a failed one shows the reason, a retry and its log
 ([B-42](../backlog/B-42-meeting-processing.md)). **What is target:** filtering by a person and adding one
-(B-45), playing (B-44), finding with ⌘F and stepping (B-43; the marks are drawn since B-41), naming
-voices (B-45). The drawing comes from the
+(B-45), playing (B-44), naming voices (B-45). ⌘F finds in the open meeting, Enter and Shift+Enter
+step through the matches, Escape closes it ([B-43](../backlog/B-43-meeting-find.md)). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 
 ## 0a. Code anchors
@@ -46,6 +46,7 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 | The view, and a stored meeting as its page | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/MeetingView.kt` |
 | The meeting chosen in the sidebar, read from the store | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
 | The stages, and a recording's header from its meta | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingProgressTest.kt` |
+| Matches counted and stepped through | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingFindTest.kt` |
 | Turns, people and facts from a stored meeting | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
 | The design's sample as fixtures draw it | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignSample.kt` |
 | `Meeting_Content` at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
@@ -67,7 +68,7 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 - [ ] **AddParticipant:** an expected participant added from the header
 - [ ] **ReassignTurn:** one turn moved to another speaker
 - [ ] **Playing:** the turn being played marked, the bar running
-- [ ] **Find:** matches in the meeting marked, the current one in `primary`
+- [x] **Find:** matches in the meeting marked, the current one in `primary`
 - [ ] **AudioDeleted:** the audio gone, the transcript kept
 
 ## 2. API integration
@@ -98,6 +99,12 @@ sidebar row ──▶ that meeting
 ```
 
 ## 6. Quirks
+
+- **A find counts as the design counts**: every occurrence of the typed text, in any case, inside words
+  too; it does not stem, as the library's search does, so «миграц» finds «миграция» and «миграции» but
+  «миграция» does not find «миграции».
+- **Opening a find leaves the transcript where it stands**, as the design draws it; a step brings the
+  current match into view.
 
 - **A turn's time is its first segment's start**, rounded to the second.
 - **The design's sample times turns by their words** (4 s in, half a second a word and 1.6 s a line); the

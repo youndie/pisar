@@ -282,9 +282,7 @@ private fun LibraryIn(
     val focus = remember { FocusRequester() }
     val meetingFind =
         if (find) {
-            val q = DesignSample.find(key)
-            val (total, first) = page.find(q)
-            MeetingFind(q, total, first, focus = focus)
+            MeetingFind(DesignSample.find(key), focus = focus)
         } else {
             null
         }
@@ -466,3 +464,29 @@ fun MeetingFailedNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", prog
 @ViddikScreenshot(group = "Meeting", name = "Failed_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingFailedCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", progress = failed)
+
+// B-43: the find in a meeting, the sample's own words — «миграц» in the Russian meeting, «reindex» in
+// the English one — at the first match.
+@ViddikScreenshot(group = "Meeting", name = "Find_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingFindLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", find = true)
+
+@ViddikScreenshot(group = "Meeting", name = "Find_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingFindNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", find = true)
+
+@ViddikScreenshot(group = "Meeting", name = "Find_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingFindCel() = LibraryIn(ToonThemes.BrightCel, "ru", find = true)
+
+@ViddikScreenshot(group = "Meeting", name = "Find_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFindLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", find = true)
+
+@ViddikScreenshot(group = "Meeting", name = "Find_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFindNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", find = true)
+
+@ViddikScreenshot(group = "Meeting", name = "Find_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingFindCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", find = true)
