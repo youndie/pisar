@@ -87,6 +87,13 @@ public final class CoreAudioCapture: CaptureBackend {
             description.bundleIDs = [bundleID]
             description.isProcessRestoreEnabled = true
         }
+        // A tap no longer asks by itself once the grant was reset: ask, and log the answer (B-03).
+        let before = Permission.preflight("kTCCServiceAudioCapture")
+        if before != 0 {
+            diagnose("audio capture preflight \(before) before the tap: asking")
+            let diagnose = self.diagnose
+            Permission.request("kTCCServiceAudioCapture") { diagnose("audio capture request answered: \($0)") }
+        }
         description.name = "pisar call"
         description.isPrivate = true
         description.muteBehavior = .unmuted
@@ -357,5 +364,14 @@ enum Permission {
               let symbol = dlsym(tcc, "TCCAccessPreflight") else { return -1 }
         typealias Preflight = @convention(c) (CFString, CFDictionary?) -> Int
         return unsafeBitCast(symbol, to: Preflight.self)(service as CFString, nil)
+    }
+
+    /// TCC's request for [service]: the system's prompt when it has not been decided; [answer] gets whether
+    /// it was granted. Private API, as AudioCap uses it.
+    static func request(_ service: String, answer: @escaping (Bool) -> Void) {
+        guard let tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC", RTLD_NOW),
+              let symbol = dlsym(tcc, "TCCAccessRequest") else { return answer(false) }
+        typealias Request = @convention(c) (CFString, CFDictionary?, @escaping (Bool) -> Void) -> Void
+        unsafeBitCast(symbol, to: Request.self)(service as CFString, nil, answer)
     }
 }

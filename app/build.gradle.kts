@@ -44,6 +44,7 @@ val buildCompanion =
         commandLine("swift", "build", "-c", "release", "--product", "pisar-companion")
         inputs.dir(companionPackage.dir("Sources"))
         inputs.file(companionPackage.file("Package.swift"))
+        inputs.file(companionPackage.file("Info.plist"))
         outputs.file(companionPackage.file(".build/release/pisar-companion"))
     }
 

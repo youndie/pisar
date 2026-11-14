@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.youndie.pisar.companion</string>
+	<key>CFBundleName</key>
+	<string>pisar</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>pisar records the audio of the call you start recording. Nothing leaves this Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>pisar records your microphone as your side of the call. Nothing leaves this Mac.</string>
+</dict>
+</plist>

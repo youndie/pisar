@@ -107,6 +107,10 @@ its executable bit ([app §8](app.md)).
   AudioCap makes it (`insidegui/AudioCap@6f609e8!/AudioCap/ProcessTap/ProcessTap.swift`), with and without
   the output device, a private one, one over the processes playing — then stops the microphone's
   engine and runs them again.
+  Every variant stayed dead, and a tap from a process with no grant behaves the same (B-03). The
+  binary now carries an Info.plist of its own (`companion-macos/Info.plist`, linked into
+  `__info_plist`, identifier `io.github.youndie.pisar.companion`) with both usage descriptions, and asks
+  TCC for audio capture itself when its preflight is not 0, logging the answer.
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.
