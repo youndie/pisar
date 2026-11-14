@@ -35,7 +35,10 @@ go by itself after a while.
   directory, audio and all.
 * A voice profile made of a deleted meeting's voices is made again from the voices people named in other
   meetings; one with none left is deleted, with the names it gave.
-* Deleting a meeting's audio removes the WAV files and their rows; the transcript, the speakers and search
+* A recording is written as WAV and kept, once it is a meeting, as Ogg Opus at 96 kbit/s, the WAV deleted
+  after the Opus file is checked whole (B-55): two hours of a call, 2 GB as WAV, are 170 MB. A recording
+  that failed to process keeps its WAV.
+* Deleting a meeting's audio removes its audio files and their rows; the transcript, the speakers and search
   stay. Its MCP `get_meeting` then lists no audio.
 * When the owner chooses a number of days — 30, 90, 365 — the audio of meetings that started earlier is
   deleted, at once and at every launch.
@@ -70,7 +73,7 @@ go by itself after a while.
 ### Scenario: Deleting the audio keeps the transcript
 * **Given:** a processed meeting
 * **When:** the owner deletes only its audio
-* **Then:** the WAV files are gone, and the transcript is read and searched as before
+* **Then:** the audio files are gone, and the transcript is read and searched as before
 * **Automated:** `RetentionTest.deleting only the audio keeps the transcript, the speakers and the search`
 
 ### Scenario: Old audio expires when the owner chooses so

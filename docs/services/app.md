@@ -107,6 +107,7 @@ A binary that is not there is the companion's refusal `no_companion`, which the 
 |---|---|
 | `meta.json` | title, source, microphone (`default` or the device's UID), the expected participants, start time, the companion's protocol version; rewritten whole when the title or the participants are edited while recording |
 | `call.wav`, `mic.wav` | 16-bit PCM at the channel's own rate and channel count, written as frames arrive |
+| `call.opus`, `mic.opus` | the same channels as Ogg Opus at 96 kbit/s once the recording is a meeting; the WAV is then deleted (B-55) |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
 | `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — the frames per channel, and each channel's first sample on the host clock, `firstHostTimeNanos`, by which the pipeline lines the channels up |

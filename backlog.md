@@ -66,7 +66,7 @@ measurement that caused it.
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (43)
+## Closed (44)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -100,6 +100,7 @@ measurement that caused it.
 - [B-20](docs/backlog/B-20-schema-and-store.md) `[x]` - The store: meetings, segments, speakers, voice profiles, audio files
 - [B-21](docs/backlog/B-21-full-text-search.md) `[x]` - A phrase from last week's call is found, inflected or not
 - [B-22](docs/backlog/B-22-retention.md) `[x]` - Audio is deletable per meeting, and old audio expires
+- [B-55](docs/backlog/B-55-recordings-as-ogg-opus.md) `[x]` - A processed recording keeps its audio as Ogg Opus at 96 kbit/s
 
 **The tools, auth, client setup**
 

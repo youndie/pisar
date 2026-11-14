@@ -18,8 +18,8 @@ spoke — the owner, the call's voices, their embeddings and later their profile
 when, and where the audio files are; and the full-text index that finds a phrase in any of its forms.
 It is what the MCP tools will read (B-23).
 
-It deliberately does **not**: hold audio — a recording's WAV files stay in its directory, and the store
-lists them; transcribe or diarize (`pipeline`); decide when a recording is imported or how long audio is
+It deliberately does **not**: hold audio — a recording's audio files (WAV, then Ogg Opus once processed,
+B-55) stay in its directory, and the store lists them; transcribe or diarize (`pipeline`); decide when a recording is imported or how long audio is
 kept (the app, B-36, B-22).
 
 **What exists:** the schema, the import of a processed recording, and the reads — meetings, segments in
@@ -70,7 +70,7 @@ directory once the app opens it (B-36); tests use a temporary one.
 | `speakers` | speaker of a meeting: name, seconds, embedding, profile, whether a profile named it | `meeting_id`, `id` |
 | `profiles` | voice carried across meetings (B-19): name, mean embedding, how many voices made it | `id` |
 | `segments` | segment, in order | `meeting_id`, `position` |
-| `audio_files` | channel's WAV: path and size | `meeting_id`, `channel` |
+| `audio_files` | channel's audio file, WAV or Ogg Opus: path and size | `meeting_id`, `channel` |
 | `segment_index` | segment, its words' stems — an FTS5 table, `unicode61` with diacritics removed | `meeting_id`, `position`, unindexed |
 
 Deleting a meeting deletes its rows (`ON DELETE CASCADE`, foreign keys on); deleting a profile leaves its

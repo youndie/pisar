@@ -37,6 +37,8 @@ third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by
 
 * **Reads:** a recording directory as the [app](app.md) writes it — `call.wav`, `mic.wav`, `end.json`
   (section 3a there).
+* **Writes too:** `call.opus`, `mic.opus` — a processed recording's channels as Ogg Opus at 96 kbit/s,
+  encoded and decoded in the JVM by Concentus, vendored under `org.concentus` (B-55).
 * **Reads too:** `meta.json`'s `participants`, whose number is the call's number of voices.
 * **Writes:** `transcript.json` beside them, the `Transcript` class: the models, the call's length, the
   speech cut out, the wall time per stage; the segments, each with its channel (`call` or `microphone`),
@@ -56,6 +58,9 @@ third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` | any rate to the diarizer's 16 kHz, block by block |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcript.kt` | what `transcript.json` holds |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/PcmWav.kt` | 16-bit WAV read in pieces, any chunk layout, a crashed header |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/OggOpus.kt` | Ogg Opus written from a WAV, and read from any second by its pages |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/RecordingCompression.kt` | a processed recording's WAV to Ogg Opus, checked whole before the WAV goes |
+| `pipeline/src/main/java/org/concentus/` | Concentus, the pure-Java port of libopus, at lostromb/concentus@3885c4e (BSD-3, its LICENSE in `META-INF/concentus/`) |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Models.kt` | the manifest, and the store that installs a package |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcribe.kt` | `transcribe <recording>`: one recording timed |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/PipelineStage.kt` | the three stages `Meeting_Processing` shows |
@@ -87,6 +92,7 @@ call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
 | Kind | Name | What for |
 |---|---|---|
 | Library | `sherpa-onnx-jvm-2.0.1.jar`, `sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar` | the runtime: recognition, later diarization (research §1.2, consequence 1) |
+| Library | Concentus, vendored source at lostromb/concentus@3885c4e, BSD-3 | Ogg Opus encoding and decoding of a processed recording (B-55): no native code, so it runs wherever the JVM does |
 | Model | Parakeet TDT 0.6B v3 int8, 487 MB, CC BY 4.0 | transcription, Russian and English (research §1.2, consequence 6) |
 | Model | pyannote segmentation 3.0 int8, a 7 MB package, MIT | where speech is and where it overlaps (diarization) |
 | Model | NVIDIA TitaNet small, 40 MB, Apache-2.0 (the NeMo toolkit's) | the voice embedding: clustering, and each voice's embedding (B-06; research §1.2, consequence 7) |
