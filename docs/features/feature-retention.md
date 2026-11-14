@@ -17,8 +17,10 @@ tags: [store]
 
 **What exists** ([B-22](../backlog/B-22-retention.md)): a meeting is deleted whole or its audio alone, and
 the owner may choose a number of days after which audio expires; by default it is kept, the owner's
-answer (research §3). **Target:** the buttons on the meeting screen — delete, delete the audio,
-`Meeting_AudioDeleted` — which are stage 5's; until then deletion is the store's call.
+answer (research §3). Since [B-44](../backlog/B-44-meeting-playback.md) the
+store remembers when a meeting's audio went and why — the owner, or the retention days — and the meeting
+says it (`Meeting_AudioDeleted`). **Target:** the buttons on the meeting screen to delete a meeting or its
+audio, which the design's states do not draw; until then deletion is the store's call.
 
 ## 1. Overview
 

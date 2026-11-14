@@ -191,8 +191,8 @@ class MeetingStoreTest {
 
     @Test
     fun `the schema is made once, and a store newer than the app is not opened`() {
-        MeetingStore.open(database, clock).use { assertEquals(3, it.schemaVersion) }
-        MeetingStore.open(database, clock).use { assertEquals(3, it.schemaVersion) }
+        MeetingStore.open(database, clock).use { assertEquals(4, it.schemaVersion) }
+        MeetingStore.open(database, clock).use { assertEquals(4, it.schemaVersion) }
         DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { c ->
             c.createStatement().use { it.execute("PRAGMA user_version = 99") }
         }

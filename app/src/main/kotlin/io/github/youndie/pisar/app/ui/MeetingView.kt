@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.youndie.pisar.pipeline.PipelineStage
+import io.github.youndie.pisar.store.AudioDeletion
+import io.github.youndie.pisar.store.AudioDeletionReason
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.Segment
 import io.github.youndie.pisar.store.Speaker
@@ -52,6 +54,8 @@ import io.github.youndie.toon.component.ToonSpeakerSticker
 import io.github.youndie.toon.component.ToonTitleCard
 import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.component.ToonTranscriptTurn
+import io.github.youndie.toon.component.ToonTurnAction
+import io.github.youndie.toon.icon.ToonIcon
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
@@ -125,6 +129,34 @@ internal fun List<Int>.locate(current: Int): Pair<Int, Int>? {
         left -= n
     }
     return null
+}
+
+/**
+ * The meeting's audio as the player bar shows it: [playing] or not, at [seconds]; [onPlay] plays from a
+ * second, [onPause] stops, [onSeek] moves without playing. Null [deleted] means the audio is there;
+ * otherwise it is the line `Meeting_AudioDeleted` writes in the bar's place.
+ */
+class MeetingAudio(
+    val playing: Boolean = false,
+    val seconds: Double = 0.0,
+    val onPlay: (Double) -> Unit = {},
+    val onPause: () -> Unit = {},
+    val onSeek: (Double) -> Unit = {},
+    val deleted: String? = null,
+)
+
+/** The turn being heard at [seconds]: the last one that starts at or before it; -1 before the first. */
+fun MeetingPage.turnAt(seconds: Double): Int = turns.indexOfLast { it.seconds <= seconds }
+
+private val deletedDay by lazy { DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru")) }
+
+/** «Аудио удалено 20 ноября по сроку хранения. Текст и имена остаются.», or by the owner's hand. */
+fun audioDeletedLine(
+    deletion: AudioDeletion,
+    zone: ZoneId,
+): String {
+    val how = if (deletion.reason == AudioDeletionReason.Retention) " по сроку хранения" else ""
+    return "Аудио удалено ${deletion.at.atZone(zone).format(deletedDay)}$how. Текст и имена остаются."
 }
 
 /** What the meeting view shows. */
@@ -235,6 +267,7 @@ fun MeetingView(
     modifier: Modifier = Modifier,
     find: MeetingFind? = null,
     progress: MeetingProgress? = null,
+    audio: MeetingAudio = MeetingAudio(),
 ) {
     val c = Toon.colors
     val counts = remember(page, find?.query) { find?.let { page.matchCounts(it.query) } }
@@ -342,6 +375,7 @@ fun MeetingView(
             state = list,
             contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp),
         ) {
+            val playingTurn = page.turnAt(audio.seconds)
             itemsIndexed(page.turns) { i, t ->
                 ToonTranscriptTurn(
                     speaker = t.speaker.name,
@@ -354,6 +388,9 @@ fun MeetingView(
                     time = timecode(t.seconds),
                     mark = find?.query.orEmpty(),
                     currentMark = if (at != null && i == at.first) at.second else -1,
+                    playing = audio.playing && i == playingTurn,
+                    audio = audio.deleted == null,
+                    onAction = { if (it == ToonTurnAction.Play) audio.onPlay(t.seconds) },
                     seed = i,
                 )
             }
@@ -365,21 +402,38 @@ fun MeetingView(
             weight = io.github.youndie.toon.component.ToonDividerWeight.S,
             seed = 1,
         )
+        if (audio.deleted != null) {
+            Row(
+                Modifier.align(Alignment.BottomStart).padding(start = 28.dp, end = 28.dp, bottom = 12.dp).height(48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ToonIcon(ToonIcons.Delete, contentDescription = null, size = 22.dp, color = c.textMuted)
+                ToonText(audio.deleted, FACT, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            return@BoxWithConstraints
+        }
         Row(
             Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 28.dp, bottom = 12.dp).height(48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ToonIconButton(
-                ToonIcons.Play,
-                contentDescription = "Слушать",
+                if (audio.playing) ToonIcons.Pause else ToonIcons.Play,
+                contentDescription = if (audio.playing) "Пауза" else "Слушать",
+                onClick = { if (audio.playing) audio.onPause() else audio.onPlay(audio.seconds) },
                 variant = ToonIconButtonVariant.Filled,
                 toggle = false,
             )
             Box(Modifier.width(112.dp)) {
-                ToonText("${timecode(0.0)} / ${timecode(page.durationSeconds)}", NAME, maxLines = 1)
+                ToonText("${timecode(audio.seconds)} / ${timecode(page.durationSeconds)}", NAME, maxLines = 1)
             }
-            ToonSlider(0f, onValueChange = {}, width = w - 16.dp - 28.dp - 48.dp - 112.dp - 24.dp)
+            val length = page.durationSeconds.coerceAtLeast(1.0)
+            ToonSlider(
+                (audio.seconds / length).toFloat().coerceIn(0f, 1f),
+                onValueChange = { audio.onSeek(it * length) },
+                width = w - 16.dp - 28.dp - 48.dp - 112.dp - 24.dp,
+            )
         }
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.pisar.app.mcp.McpAccess
+import io.github.youndie.pisar.app.playback.MeetingPlayer
 import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.app.processing.Processor
 import io.github.youndie.pisar.app.recording.CompanionMicrophones
@@ -50,6 +51,7 @@ import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.LibrarySidebar
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
+import io.github.youndie.pisar.app.ui.MeetingAudio
 import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingProgress
@@ -64,6 +66,7 @@ import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
+import io.github.youndie.pisar.app.ui.audioDeletedLine
 import io.github.youndie.pisar.app.ui.copyToClipboard
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
@@ -121,6 +124,8 @@ fun main() {
             lastSource = FileLastSource(paths.lastSource),
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
+    // A meeting's audio, played from the meeting's view (B-44).
+    val player = MeetingPlayer()
     // Off until the owner turns it on in Settings; then on at every launch (B-24).
     val mcp = McpAccess(paths.data, store).also { it.restore() }
     val mcpActions =
@@ -176,14 +181,24 @@ fun main() {
                     ) { librarySearch(store.search(q, limit = 500), meetings, q, today(), zone) }
                 }
         }
+        // The open meeting's recordings, or the line that says when and why they went (B-44).
+        var audioFiles by remember { mutableStateOf(emptyList<File>()) }
+        var audioGone by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(open, meetings) {
-            page =
-                open?.let { id ->
-                    withContext(Dispatchers.IO) {
+            withContext(Dispatchers.IO) {
+                page =
+                    open?.let { id ->
                         store.meeting(id)?.let { meetingPage(it, store.speakers(id), store.segments(id), zone) }
                     }
-                }
+                audioFiles = open?.let { id -> store.audio(id).map { it.file }.filter { it.isFile } }.orEmpty()
+                audioGone =
+                    open?.takeIf { audioFiles.isEmpty() }?.let { id ->
+                        store.audioDeletion(id)?.let { audioDeletedLine(it, zone) }
+                            ?: "Аудио этого созвона нет. Текст и имена остаются."
+                    }
+            }
         }
+        val heard by player.state.collectAsState()
         val running = state is RecordingState.Recording || state is RecordingState.Silent
         LaunchedEffect(running) { if (!running) reading = false }
         // A recording being processed, or whose processing failed, stands in the meeting's place
@@ -210,6 +225,7 @@ fun main() {
         fun quit() {
             scope.launch(Dispatchers.IO) {
                 controller.stop()
+                player.close()
                 mcp.close()
                 processor.close()
                 store.close()
@@ -333,8 +349,19 @@ fun main() {
                                 )
                             } else if (showMeeting(state, settingsOpen, page, reading)) {
                                 val shown = page!!
+                                val id = open!!
+                                val mine = heard.meetingId == id
                                 MeetingView(
                                     shown,
+                                    audio =
+                                        MeetingAudio(
+                                            playing = mine && heard.playing,
+                                            seconds = if (mine) heard.seconds else 0.0,
+                                            onPlay = { from -> player.play(id, audioFiles, from) },
+                                            onPause = player::pause,
+                                            onSeek = { player.seek(id, it) },
+                                            deleted = audioGone,
+                                        ),
                                     find =
                                         findQuery?.let { q ->
                                             MeetingFind(

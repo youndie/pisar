@@ -18,6 +18,8 @@ import io.github.youndie.pisar.app.recording.chrome
 import io.github.youndie.pisar.app.recording.jabra
 import io.github.youndie.pisar.app.recording.zoom
 import io.github.youndie.pisar.pipeline.PipelineStage
+import io.github.youndie.pisar.store.AudioDeletion
+import io.github.youndie.pisar.store.AudioDeletionReason
 import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonTitleBar
@@ -277,6 +279,7 @@ private fun LibraryIn(
     recording: ToonSidebarRecording? = null,
     find: Boolean = false,
     progress: MeetingProgress? = null,
+    audio: (MeetingPage) -> MeetingAudio = { MeetingAudio() },
 ) = ToonTheme(theme, reduceMotion = true) {
     val page = DesignSample.meeting(key)
     val focus = remember { FocusRequester() }
@@ -305,7 +308,7 @@ private fun LibraryIn(
                     )
                 },
                 panelSeed = MEETING_PANEL,
-            ) { MeetingView(page, find = meetingFind, progress = progress) }
+            ) { MeetingView(page, find = meetingFind, progress = progress, audio = audio(page)) }
         }
     }
 }
@@ -490,3 +493,66 @@ fun MeetingFindNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", find =
 @ViddikScreenshot(group = "Meeting", name = "Find_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingFindCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", find = true)
+
+// B-44: the third turn playing, as the design's Meeting_Playing has it, and the audio gone by retention
+// on 20 November, as Meeting_AudioDeleted says it.
+private val playingThird: (
+    MeetingPage,
+) -> MeetingAudio = { MeetingAudio(playing = true, seconds = it.turns[2].seconds) }
+private val goneByRetention: (MeetingPage) -> MeetingAudio = {
+    MeetingAudio(
+        deleted =
+            audioDeletedLine(
+                AudioDeletion("fixture", Instant.parse("2026-11-20T09:00:00Z"), AudioDeletionReason.Retention),
+                moscow,
+            ),
+    )
+}
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingPlayingLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingPlayingNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingPlayingCel() = LibraryIn(ToonThemes.BrightCel, "ru", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingPlayingLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingPlayingNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "Playing_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingPlayingCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", audio = playingThird)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingAudioDeletedLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", audio = goneByRetention)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingAudioDeletedNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", audio = goneByRetention)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingAudioDeletedCel() = LibraryIn(ToonThemes.BrightCel, "ru", audio = goneByRetention)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAudioDeletedLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", audio = goneByRetention)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAudioDeletedNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", audio = goneByRetention)
+
+@ViddikScreenshot(group = "Meeting", name = "AudioDeleted_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAudioDeletedCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", audio = goneByRetention)

@@ -78,6 +78,14 @@ internal object Schema {
             ALTER TABLE profiles ADD COLUMN samples INTEGER NOT NULL DEFAULT 1;
             ALTER TABLE speakers ADD COLUMN auto_named INTEGER NOT NULL DEFAULT 0;
             """,
+            // 4 — B-44: when a meeting's audio went and why, which `Meeting_AudioDeleted` says.
+            """
+            CREATE TABLE audio_deletions (
+                meeting_id TEXT PRIMARY KEY REFERENCES meetings(id) ON DELETE CASCADE,
+                deleted_at TEXT NOT NULL,
+                reason TEXT NOT NULL
+            );
+            """,
         )
 
     /** Applies what [connection]'s database has not seen yet; each migration in its own transaction. */

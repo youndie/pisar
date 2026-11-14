@@ -82,4 +82,37 @@ class MeetingViewTest {
         )
         assertEquals("1:02:05", timecode(3725.0))
     }
+
+    @Test
+    fun `the turn heard is the last that starts at or before the second`() {
+        assertEquals(listOf(-1, 0, 0, 1, 2), listOf(1.0, 4.0, 14.9, 15.0, 600.0).map(page::turnAt))
+    }
+
+    @Test
+    fun `deleted audio says when, and why when the retention days took it`() {
+        val at = java.time.Instant.parse("2026-11-20T09:00:00Z")
+        val moscow = ZoneId.of("Europe/Moscow")
+        assertEquals(
+            "Аудио удалено 20 ноября по сроку хранения. Текст и имена остаются.",
+            audioDeletedLine(
+                io.github.youndie.pisar.store.AudioDeletion(
+                    id,
+                    at,
+                    io.github.youndie.pisar.store.AudioDeletionReason.Retention,
+                ),
+                moscow,
+            ),
+        )
+        assertEquals(
+            "Аудио удалено 20 ноября. Текст и имена остаются.",
+            audioDeletedLine(
+                io.github.youndie.pisar.store.AudioDeletion(
+                    id,
+                    at,
+                    io.github.youndie.pisar.store.AudioDeletionReason.Owner,
+                ),
+                moscow,
+            ),
+        )
+    }
 }

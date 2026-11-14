@@ -80,6 +80,16 @@ public data class AudioFile(
     val bytes: Long,
 )
 
+/** Why a meeting's audio went: the owner deleted it, or the retention days ran out (B-22). */
+public enum class AudioDeletionReason { Owner, Retention }
+
+/** When a meeting's audio was deleted and why (`Meeting_AudioDeleted`, B-44). */
+public data class AudioDeletion(
+    val meetingId: String,
+    val at: Instant,
+    val reason: AudioDeletionReason,
+)
+
 /** A segment a search found, with the meeting it is in; [rank] is FTS5's bm25, lower is better. */
 public data class SearchHit(
     val segment: Segment,
@@ -267,11 +277,27 @@ public class MeetingStore private constructor(
         }
     }
 
-    /** `Meeting_AudioDeleted`: the meeting's WAV files go; its transcript, speakers and index stay. */
+    /**
+     * `Meeting_AudioDeleted`: the meeting's WAV files go; its transcript, speakers and index stay, and the
+     * store remembers [at] and [reason] (B-44). A meeting with no audio left is not touched.
+     */
     @Synchronized
-    public fun deleteAudio(meetingId: String) {
+    public fun deleteAudio(
+        meetingId: String,
+        reason: AudioDeletionReason = AudioDeletionReason.Owner,
+        at: Instant = now(),
+    ) {
         val files = audio(meetingId)
-        update("DELETE FROM audio_files WHERE meeting_id = ?", meetingId)
+        if (files.isEmpty()) return
+        transaction {
+            update("DELETE FROM audio_files WHERE meeting_id = ?", meetingId)
+            update(
+                "INSERT OR REPLACE INTO audio_deletions (meeting_id, deleted_at, reason) VALUES (?, ?, ?)",
+                meetingId,
+                at.toString(),
+                reason.name,
+            )
+        }
         val left = files.map { it.file }.filter { it.exists() && !it.delete() }
         if (left.isNotEmpty()) throw StoreException("could not delete $left")
     }
@@ -305,7 +331,7 @@ public class MeetingStore private constructor(
         meetings()
             .filter { it.startedAt.isBefore(before) && audio(it.id).isNotEmpty() }
             .map { m ->
-                deleteAudio(m.id)
+                deleteAudio(m.id, AudioDeletionReason.Retention)
                 m.id
             }
 
@@ -380,6 +406,12 @@ public class MeetingStore private constructor(
                 it.getInt(6) == 1,
             )
         }
+
+    @Synchronized
+    public fun audioDeletion(meetingId: String): AudioDeletion? =
+        query("SELECT deleted_at, reason FROM audio_deletions WHERE meeting_id = ?", meetingId) {
+            AudioDeletion(meetingId, Instant.parse(it.getString(1)), AudioDeletionReason.valueOf(it.getString(2)))
+        }.singleOrNull()
 
     @Synchronized
     public fun audio(meetingId: String): List<AudioFile> =

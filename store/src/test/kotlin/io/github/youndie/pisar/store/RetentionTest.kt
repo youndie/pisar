@@ -113,6 +113,10 @@ class RetentionTest {
         assertEquals(1, store.segments(id).size)
         assertEquals(1, store.search("перенос релиза").size)
         assertTrue(dir.resolve("transcript.json").isFile)
+        assertEquals(
+            AudioDeletion(id, Instant.parse("2026-11-13T12:00:00Z"), AudioDeletionReason.Owner),
+            store.audioDeletion(id),
+        )
     }
 
     @Test
@@ -121,6 +125,8 @@ class RetentionTest {
         val recent = meeting("20261112-100000-aaaa0009", startedAt = "2026-11-12T10:00:00Z")
         assertEquals(listOf(old), store.expireAudio(Instant.parse("2026-11-01T00:00:00Z")))
         assertTrue(store.audio(old).isEmpty())
+        assertEquals(AudioDeletionReason.Retention, store.audioDeletion(old)?.reason)
+        assertEquals(null, store.audioDeletion(recent))
         assertEquals(2, store.audio(recent).size)
         assertEquals(1, store.segments(old).size)
         assertEquals(emptyList(), store.expireAudio(Instant.parse("2026-11-01T00:00:00Z")))
