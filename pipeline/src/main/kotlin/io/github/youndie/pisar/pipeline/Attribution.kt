@@ -27,15 +27,19 @@ internal object Attribution {
     /**
      * The microphone's pieces that are not the call heard through the loudspeakers (research §1.6,
      * consequence 7; risk 4): a piece is an echo when the call, within [ECHO_WINDOW_SECONDS] of it, said
-     * at least [ECHO_SHARE] of its words. The owner talking over someone keeps their own words, which
-     * the call does not hold.
+     * at least [ECHO_SHARE] of its words, or, given [level], when the microphone's level follows the
+     * call's ([LevelEcho.ECHO_CORRELATION]). The owner talking over someone keeps their own words, which
+     * the call does not hold, in a voice whose level does not follow the call's.
      */
     fun withoutEcho(
         microphone: List<Piece>,
         call: List<Piece>,
+        /** The microphone's level against the call's over a piece ([LevelEcho]); none, the words alone. */
+        level: ((Piece) -> Double)? = null,
     ): Pair<List<Piece>, Int> {
         val kept =
             microphone.filterNot { m ->
+                if (level != null && level(m) >= LevelEcho.ECHO_CORRELATION) return@filterNot true
                 val words = m.words.map { normal(it.text) }.filter { it.isNotEmpty() }
                 if (words.isEmpty()) return@filterNot false
                 val heard =

@@ -785,6 +785,15 @@ match them by voice. *Amended 2026-11-13: B-18 built Daisy's text rule (§1.6, c
 microphone piece is dropped when the call said 60 % of its words within 2 s of it. It dropped every
 echo of the AMI recordings, whose microphone carries the call's own audio; a real room's echo, quieter
 and recognized differently, is not observed (B-03, B-06), and the signal-level candidates stay open.*
+*Amended 2026-11-14 by the first real recording (B-03): a real room's echo is recognized differently.*
+A two-hour podcast played through the MacBook's speakers, the owner silent: the text rule dropped 750
+microphone pieces and kept 82 as the owner's words — garbled echo («uh history как пользоваться»,
+«njuans ili slažni is»), the microphone at a median −52 dBFS against the call's −25. Every one of the 82
+has a microphone level that follows the call's 10 ms level within 300 ms, at a Pearson correlation of
+0.83 or more (median 0.96). So a signal-level rule now runs beside the text rule: a piece whose level
+follows the call's at 0.5 or more is echo (`LevelEcho.kt`). *Hypothesis:* the owner's own voice, alone
+or over the call, stays below 0.5 — not yet measured, since the owner did not speak in this recording;
+the first call they speak in checks it (B-03).
 
 **Risk 5. The two channels drift, or lose buffers, and nothing shows it.** Diarization and "me
 versus them" both depend on the channels lining up. Mitigation: every audio frame on the companion

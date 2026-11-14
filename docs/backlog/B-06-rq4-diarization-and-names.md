@@ -43,3 +43,14 @@ gives three sources of names; diarization on the call channel is what they are a
 **Build to the end (research D17):** B-18 and B-19 are built now on the runtime's diarization and
 speaker embedding; this measurement needs the owner's meetings and is made in use. A pre-run on a
 public meeting corpus is B-34.
+
+- **2026-11-14 — the first real two-hour recording (a YouTube podcast, host and guest, played on this
+  Mac).** Diarization split it by time, not by voice: voice-1 holds 5094 s of the first 80 minutes, host
+  and guest together, voice-3 the last 35 minutes; 190 turns in 116 minutes; a profile named on an earlier
+  recording then put «Ведущий» on voice-3. On a six-minute excerpt (the first 360 s, both voices in it from
+  70 s on), WeSpeaker ResNet34-LM with fast clustering gave one voice at threshold 0.9 and 0.7 (343 s
+  against 2 s), one voice still with the count forced to 2, and three voices at 0.5 (110 / 216 / 18 s)
+  with some changes where the text has them (81 s, 114–122 s). So the embedding hardly tells the two
+  apart on this audio, and the threshold the pre-run tuned on one AMI meeting does not carry over (as
+  research §1.2 consequence 7 warned). Next, the owner's to choose: a hand-marked reference for the
+  excerpt and a comparison of embeddings (3D-Speaker CAM++/ERes2Net beside WeSpeaker) and thresholds.

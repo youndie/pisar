@@ -60,9 +60,20 @@ public class TranscriptionPipeline(
             val (pieces, speech) = recognize(channels, offsets, progress)
             val recognized = nanos()
             val call = pieces.filter { it.channel == Channel.Call }
-            val (microphone, echoes) =
-                Attribution.withoutEcho(pieces.filter { it.channel == Channel.Microphone }, call)
             val callWav = channels.firstOrNull { it.first == Channel.Call }?.second
+            val micWav = channels.firstOrNull { it.first == Channel.Microphone }?.second
+            val levels =
+                if (callWav != null && micWav != null) {
+                    LevelEcho(callWav, micWav, offsets[Channel.Microphone] ?: 0.0)
+                } else {
+                    null
+                }
+            val (microphone, echoes) =
+                Attribution.withoutEcho(
+                    pieces.filter { it.channel == Channel.Microphone },
+                    call,
+                    levels?.let { l -> { p: Piece -> l.correlation(p.start, p.end) } },
+                )
             val turns: List<VoiceTurn>
             val voices: List<Voice>
             if (diarizer != null && callWav != null && call.isNotEmpty()) {
