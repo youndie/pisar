@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (12)
+## Open (11)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -65,9 +65,8 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-53](docs/backlog/B-53-setup-sheet.md) `[ ]` | Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed | P2 | L | B-47 |
 
-## Closed (42)
+## Closed (43)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -127,6 +126,7 @@ measurement that caused it.
 - [B-47](docs/backlog/B-47-recording-drawn.md) `[x]` - Recording drawn to the design: the panel
 - [B-48](docs/backlog/B-48-settings-drawn.md) `[x]` - Settings drawn to the design: Default, ModelDownloading, McpOff, McpOn, PermissionMissing
 - [B-52](docs/backlog/B-52-naming-sheet.md) `[x]` - Speakers_Naming: the sheet that names a voice
+- [B-53](docs/backlog/B-53-setup-sheet.md) `[x]` - Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed
 
 **jpackage, signing, notarization, updates**
 

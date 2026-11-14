@@ -1,6 +1,5 @@
 package io.github.youndie.pisar.app.ui
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,13 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -25,27 +20,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.recording.Capture
-import io.github.youndie.pisar.app.recording.DEFAULT_MICROPHONE
 import io.github.youndie.pisar.app.recording.Levels
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingEnd
@@ -56,14 +41,9 @@ import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonLevelMeter
 import io.github.youndie.toon.component.ToonLevelState
-import io.github.youndie.toon.component.ToonProgress
-import io.github.youndie.toon.component.ToonRadioGroup
 import io.github.youndie.toon.component.ToonRecordButton
 import io.github.youndie.toon.component.ToonRecordState
 import io.github.youndie.toon.component.ToonSidebarRecording
-import io.github.youndie.toon.component.ToonTextField
-import io.github.youndie.toon.component.ToonTitleCard
-import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.icon.ToonIcon
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
@@ -145,9 +125,10 @@ class ControllerActions(
 /**
  * The `Recording` screen with plain controls (B-16): every state of screen-recording, each under a
  * test tag that is its design name, `Recording_<State>`, with the [levels] the sheet and the panel show
- * (B-35). The drawing is stage 5's; what is here is the states, their words and their ways out.
- * [RecordingState.Idle] stands in for `Library_Empty` and [RecordingState.Ended] for
- * `Meeting_Processing`, neither of which is built.
+ * (B-35). [RecordingState.Idle] is `Library_Empty`; [RecordingState.Ended] still stands in for
+ * `Meeting_Processing`. The sheet's states ([isSheet]) draw `Library_Empty` with [SetupSheet] over it, or,
+ * without [sheet], `Library_Empty` alone for the window to lay the sheet over everything (B-53);
+ * [setupFrom] is what a start or a refusal shows that the sheet never had on screen.
  */
 @Composable
 fun RecordingScreen(
@@ -156,6 +137,8 @@ fun RecordingScreen(
     modifier: Modifier = Modifier,
     levels: Levels = Levels.None,
     stoppingCapture: Capture? = null,
+    sheet: Boolean = true,
+    setupFrom: RecordingState? = null,
 ) {
     // The panel is drawn to the design (B-47) and fills the pane; the rest stand in its 24 dp, centred.
     var last by remember { mutableStateOf(stoppingCapture) }
@@ -183,6 +166,15 @@ fun RecordingScreen(
             )
         }
 
+        isSheet(state) -> {
+            Box(modifier.fillMaxSize()) {
+                PlainStates(RecordingState.Idle, actions, Modifier, levels)
+                if (sheet) {
+                    NamingOver({ w -> SetupSheet(state, actions, w, levels = levels, from = setupFrom) }, top = 0.dp)
+                }
+            }
+        }
+
         else -> {
             PlainStates(state, actions, modifier, levels)
         }
@@ -202,37 +194,10 @@ private fun PlainStates(
                 EmptyLibrary(actions)
             }
 
-            is RecordingState.Setup -> {
-                SetupSheet(
-                    state.title,
-                    actions,
-                    sources = state.sources,
-                    selected = state.selected,
-                    microphone = Microphone(state.inputs, state.microphone, levels.microphone),
-                )
-            }
-
-            is RecordingState.SetupNoSource -> {
-                SetupSheet(
-                    state.title,
-                    actions,
-                    sources = null,
-                    selected = SystemSource,
-                    microphone = Microphone(state.inputs, state.microphone, levels.microphone),
-                )
-            }
-
-            is RecordingState.Starting -> {
-                Busy(
-                    "Recording_Starting",
-                    "Запускаю запись: ${state.source.label()}",
-                    "Начать",
-                )
-            }
-
-            is RecordingState.StartFailed -> {
-                StartFailed(state, actions)
-            }
+            // Drawn over the window, which the screen chose before this.
+            is RecordingState.Setup, is RecordingState.SetupNoSource, is RecordingState.Starting,
+            is RecordingState.StartFailed,
+            -> {}
 
             // Drawn by the panel, which the screen chose before this.
             is RecordingState.Recording, is RecordingState.Silent -> {}
@@ -343,128 +308,6 @@ private fun EmptyLibrary(actions: RecordingActions) {
     )
 }
 
-/** The sheet's microphone: the inputs to choose from, the chosen one, its level. */
-private class Microphone(
-    val inputs: List<ControlMessage.Input>,
-    val chosen: String,
-    val level: Float?,
-)
-
-@Composable
-private fun SetupSheet(
-    title: String,
-    actions: RecordingActions,
-    sources: List<ControlMessage.Source>?,
-    selected: ControlMessage.Source,
-    microphone: Microphone,
-) {
-    val focus = remember { FocusRequester() }
-    // The fields are driven from here, so typing never waits for the state to come back round.
-    var typed by remember { mutableStateOf(title) }
-    var names by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    Column(
-        Modifier
-            .testTag(if (sources == null) "Recording_SetupNoSource" else "Recording_Setup")
-            // Taller than a small window once the microphones are listed (B-35).
-            .verticalScroll(rememberScrollState())
-            .focusRequester(focus)
-            .focusable()
-            .onPreviewKeyEvent { e ->
-                if (e.key == Key.Enter && e.type == KeyEventType.KeyDown) {
-                    actions.confirm()
-                    true
-                } else {
-                    false
-                }
-            },
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Line("Новая запись", ToonTypeScale.Title)
-        Line("Источник", ToonTypeScale.Label)
-        if (sources == null) {
-            Line("Ни одно приложение сейчас не звучит. Можно записать весь звук системы.", ToonTypeScale.Body)
-            Line(selected.label(), ToonTypeScale.Body)
-        } else {
-            ToonRadioGroup(
-                options = sources.map { it.label() },
-                selected = sources.indexOfFirst { it.id == selected.id },
-                onSelectedChange = { actions.choose(sources[it].id) },
-                modifier = Modifier.testTag("setup-source"),
-            )
-        }
-        MicrophoneChoice(microphone, actions)
-        ToonTextField(
-            value = typed,
-            onValueChange = {
-                typed = it
-                actions.retitle(it)
-            },
-            label = "Название",
-            modifier = Modifier.testTag("setup-title"),
-        )
-        Line("Участники: я, и кого ещё ждать", ToonTypeScale.Label)
-        ToonTextField(
-            value = names,
-            onValueChange = {
-                names = it
-                actions.expect(it)
-            },
-            label = "Через запятую",
-            modifier = Modifier.testTag("setup-participants"),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ToonButton("Начать", onClick = actions::confirm, modifier = Modifier.testTag("setup-start"))
-            ToonButton(
-                "Отмена",
-                onClick = actions::cancel,
-                modifier = Modifier.testTag("setup-cancel"),
-                variant = ToonButtonVariant.Text,
-            )
-        }
-    }
-}
-
-/**
- * «По умолчанию» and every input by name, the default one named in brackets, and the chosen one's level.
- * With no inputs listed — an older companion, or none to be had — the default alone, as before B-35.
- */
-@Composable
-private fun MicrophoneChoice(
-    microphone: Microphone,
-    actions: RecordingActions,
-) {
-    Line("Микрофон", ToonTypeScale.Label)
-    if (microphone.inputs.isEmpty()) {
-        Line("По умолчанию", ToonTypeScale.Body)
-    } else {
-        val default = microphone.inputs.firstOrNull { it.isDefault }?.name
-        val options = listOf(DEFAULT_MICROPHONE) + microphone.inputs.map { it.id }
-        ToonRadioGroup(
-            options =
-                listOf(if (default == null) "По умолчанию" else "По умолчанию ($default)") +
-                    microphone.inputs.map { it.name },
-            selected = options.indexOf(microphone.chosen).coerceAtLeast(0),
-            onSelectedChange = { actions.chooseMicrophone(options[it]) },
-            modifier = Modifier.testTag("setup-microphone"),
-        )
-    }
-    Meter("Уровень", microphone.level, "setup-level-microphone")
-}
-
-/** A channel's level as a plain bar, in decibels; the design's meter is stage 5's. */
-@Composable
-private fun Meter(
-    label: String,
-    peak: Float?,
-    tag: String,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Line(label, ToonTypeScale.Label)
-        ToonProgress(value = meterFraction(peak), modifier = Modifier.testTag(tag).width(200.dp))
-    }
-}
-
 @Composable
 private fun Busy(
     tag: String,
@@ -474,28 +317,6 @@ private fun Busy(
     Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Line(line, ToonTypeScale.Title)
         ToonButton(button, onClick = {}, loading = true)
-    }
-}
-
-@Composable
-private fun StartFailed(
-    state: RecordingState.StartFailed,
-    actions: RecordingActions,
-) {
-    Column(Modifier.testTag("Recording_StartFailed"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Line("Запись не началась", ToonTypeScale.Title)
-        Line(state.message, ToonTypeScale.Body)
-        // Settings_PermissionMissing is not built; until it is, the way there is the system's own pane.
-        Line("Проверьте разрешения на захват звука и микрофон в Системных настройках.", ToonTypeScale.Body)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ToonButton("Ещё раз", onClick = actions::openSetup, modifier = Modifier.testTag("failed-retry"))
-            ToonButton(
-                "Закрыть",
-                onClick = actions::dismiss,
-                modifier = Modifier.testTag("failed-close"),
-                variant = ToonButtonVariant.Text,
-            )
-        }
     }
 }
 

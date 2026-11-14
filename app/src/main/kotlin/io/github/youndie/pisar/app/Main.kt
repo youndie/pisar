@@ -78,6 +78,7 @@ import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SETTINGS_PANEL
 import io.github.youndie.pisar.app.ui.SPEAKERS_PANEL
 import io.github.youndie.pisar.app.ui.SettingsScreen
+import io.github.youndie.pisar.app.ui.SetupSheet
 import io.github.youndie.pisar.app.ui.SpeakersView
 import io.github.youndie.pisar.app.ui.StorageInfo
 import io.github.youndie.pisar.app.ui.WindowBody
@@ -86,6 +87,7 @@ import io.github.youndie.pisar.app.ui.audioDeletedLine
 import io.github.youndie.pisar.app.ui.copyToClipboard
 import io.github.youndie.pisar.app.ui.downloadLine
 import io.github.youndie.pisar.app.ui.homeRelative
+import io.github.youndie.pisar.app.ui.isSheet
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
@@ -285,7 +287,7 @@ fun main() {
         }
         val showProgress =
             inProgress != null && inProgress != setAside && progressPage != null && !settingsOpen && !speakersOpen &&
-                state == RecordingState.Idle
+                (state == RecordingState.Idle || isSheet(state))
         val onMeeting = showProgress || showMeeting(state, settingsOpen || speakersOpen, page, reading)
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -553,7 +555,7 @@ fun main() {
                                             },
                                     )
                                 } else {
-                                    RecordingScreen(state, actions, levels = levels)
+                                    RecordingScreen(state, actions, levels = levels, sheet = false)
                                 }
                             }
                         }
@@ -580,6 +582,12 @@ fun main() {
                                 top = 0.dp,
                             )
                         }
+                        if (isSheet(state)) {
+                            NamingOver(
+                                { w -> SetupSheet(state, actions, w, levels = levels, onSettings = ::openPrivacy) },
+                                top = 0.dp,
+                            )
+                        }
                     }
                 }
             }
@@ -590,6 +598,13 @@ fun main() {
 /** The kit's themes in the order Settings offers them. */
 private val LOOK_TOKENS = listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)
 
+/** The system's privacy pane where screen and system audio recording is allowed, which a refused start needs. */
+private fun openPrivacy() {
+    runCatching {
+        ProcessBuilder("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture").start()
+    }.onFailure { System.err.println("pisar: cannot open the privacy settings: ${it.message}") }
+}
+
 /** The recording's own log, `events.jsonl`, in the system's viewer; its directory when there is none. */
 private fun openLog(recording: File) {
     val log = recording.resolve("events.jsonl").takeIf { it.isFile } ?: recording
@@ -598,15 +613,15 @@ private fun openLog(recording: File) {
 }
 
 /**
- * The meeting stands in the content while the settings are closed and nothing records — or something
- * does and the owner went to read a meeting.
+ * The meeting stands in the content while the settings are closed and nothing records — under the
+ * setup sheet too (B-53) — or something does and the owner went to read a meeting.
  */
 private fun showMeeting(
     state: RecordingState,
     settingsOpen: Boolean,
     page: MeetingPage?,
     reading: Boolean,
-): Boolean = page != null && !settingsOpen && (state == RecordingState.Idle || reading)
+): Boolean = page != null && !settingsOpen && (state == RecordingState.Idle || isSheet(state) || reading)
 
 private fun isBusy(state: RecordingState): Boolean =
     state is RecordingState.Starting || state is RecordingState.Stopping ||

@@ -9,14 +9,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.mcp.McpState
 import io.github.youndie.pisar.app.recording.Capture
 import io.github.youndie.pisar.app.recording.Levels
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.recording.SystemSource
-import io.github.youndie.pisar.app.recording.builtIn
 import io.github.youndie.pisar.app.recording.chrome
-import io.github.youndie.pisar.app.recording.jabra
 import io.github.youndie.pisar.app.recording.zoom
 import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.store.AudioDeletion
@@ -41,12 +40,6 @@ import java.time.ZonedDateTime
 // here. Motion is reduced, as in the references (reference/design/README.md).
 
 private const val TITLE = "Созвон 12 ноя, 18:10"
-
-@Composable
-private fun Light(content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }) {
-        ToonTheme(ToonThemes.InkGouacheLight, reduceMotion = true, content = content)
-    }
 
 /** The fixtures' clock, stopped: a capture started at 0 reads 12:07, the design's timer. */
 private const val CAPTURE_NOW = 727_500_000_000L
@@ -92,49 +85,6 @@ private fun capture() =
         0L,
         listOf("Марина", "Тимур", "Оля"),
     )
-
-private val levels = Levels(call = 0.25f, microphone = 0.1f)
-
-@Composable
-private fun RecordingIn(
-    state: RecordingState,
-    levels: Levels = Levels.None,
-) = Light { RecordingScreen(state, Recording, levels = levels) }
-
-@ViddikScreenshot(group = "Recording", name = "Setup_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun RecordingSetup() =
-    RecordingIn(
-        RecordingState.Setup(
-            listOf(zoom, chrome, SystemSource),
-            zoom,
-            TITLE,
-            listOf("Марина", "Тимур"),
-            listOf(builtIn, jabra),
-        ),
-        levels,
-    )
-
-@ViddikScreenshot(group = "Recording", name = "SetupNoSource_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun RecordingSetupNoSource() = RecordingIn(RecordingState.SetupNoSource(TITLE, inputs = listOf(builtIn, jabra)), levels)
-
-// The busy button's spinner runs on every frame while it is busy, reduced motion or not, so the screen
-// never settles: it is captured at a fixed moment of the clock instead of on idle.
-@ViddikScreenshot(
-    group = "Recording",
-    name = "Starting_InkGouacheLight",
-    width = 1280,
-    height = 800,
-    captureAtMillis = 500,
-)
-@Composable
-fun RecordingStarting() = RecordingIn(RecordingState.Starting(zoom))
-
-@ViddikScreenshot(group = "Recording", name = "StartFailed_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun RecordingStartFailed() =
-    RecordingIn(RecordingState.StartFailed("capture_failed", "the system refused the audio tap: no permission"))
 
 private val moscow = ZoneId.of("Europe/Moscow")
 
@@ -950,3 +900,251 @@ fun SpeakersNamingNight() = NamingIn(ToonThemes.InkGouacheNight)
 @ViddikScreenshot(group = "Speakers", name = "Naming_BrightCel", width = 1280, height = 800)
 @Composable
 fun SpeakersNamingCel() = NamingIn(ToonThemes.BrightCel)
+
+// B-53: the setup sheet over the Russian meeting, as the design's Recording page lays it, at both sizes
+// in the three themes. The microphone is the design's.
+private val macBook = ControlMessage.Input("BuiltInMicrophoneDevice", "MacBook Pro", isDefault = true)
+
+private val setup =
+    RecordingState.Setup(listOf(zoom, chrome, SystemSource), zoom, TITLE, listOf("Марина", "Тимур"), listOf(macBook))
+
+@Composable
+private fun SetupIn(
+    theme: ToonTokens,
+    state: RecordingState,
+    key: String,
+) = ToonTheme(theme, reduceMotion = true) {
+    CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }) {
+        Box(Modifier.fillMaxSize()) {
+            LibraryIn(theme, key)
+            NamingOver({ w ->
+                SetupSheet(state, Recording, w, levels = designLevels, from = setup, onSettings = {})
+            })
+        }
+    }
+}
+
+private val noSource = RecordingState.SetupNoSource(TITLE, listOf("Марина", "Тимур"), listOf(macBook))
+private val refused = RecordingState.StartFailed("capture_failed", "the system refused the audio tap: no permission")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_InkGouacheLight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupLight() = SetupIn(ToonThemes.InkGouacheLight, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_InkGouacheLight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupLightSmall() = SetupIn(ToonThemes.InkGouacheLight, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_InkGouacheNight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupNight() = SetupIn(ToonThemes.InkGouacheNight, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_InkGouacheNight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupNightSmall() = SetupIn(ToonThemes.InkGouacheNight, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_BrightCel",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupCel() = SetupIn(ToonThemes.BrightCel, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Setup_BrightCel_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupCelSmall() = SetupIn(ToonThemes.BrightCel, setup, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_InkGouacheLight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupNoSourceLight() = SetupIn(ToonThemes.InkGouacheLight, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_InkGouacheLight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupNoSourceLightSmall() = SetupIn(ToonThemes.InkGouacheLight, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_InkGouacheNight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupNoSourceNight() = SetupIn(ToonThemes.InkGouacheNight, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_InkGouacheNight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupNoSourceNightSmall() = SetupIn(ToonThemes.InkGouacheNight, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_BrightCel",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingSetupNoSourceCel() = SetupIn(ToonThemes.BrightCel, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "SetupNoSource_BrightCel_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingSetupNoSourceCelSmall() = SetupIn(ToonThemes.BrightCel, noSource, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_InkGouacheLight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingLight() = SetupIn(ToonThemes.InkGouacheLight, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_InkGouacheLight_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingLightSmall() = SetupIn(ToonThemes.InkGouacheLight, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_InkGouacheNight",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingNight() = SetupIn(ToonThemes.InkGouacheNight, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_InkGouacheNight_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingNightSmall() = SetupIn(ToonThemes.InkGouacheNight, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_BrightCel",
+    width = 1280,
+    height = 800,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingCel() = SetupIn(ToonThemes.BrightCel, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "Starting_BrightCel_960x600",
+    width = 960,
+    height = 600,
+    captureAtMillis = 500,
+)
+@Composable
+fun RecordingStartingCelSmall() = SetupIn(ToonThemes.BrightCel, RecordingState.Starting(zoom), "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_InkGouacheLight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingStartFailedLight() = SetupIn(ToonThemes.InkGouacheLight, refused, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_InkGouacheLight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingStartFailedLightSmall() = SetupIn(ToonThemes.InkGouacheLight, refused, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_InkGouacheNight",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingStartFailedNight() = SetupIn(ToonThemes.InkGouacheNight, refused, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_InkGouacheNight_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingStartFailedNightSmall() = SetupIn(ToonThemes.InkGouacheNight, refused, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_BrightCel",
+    width = 1280,
+    height = 800,
+)
+@Composable
+fun RecordingStartFailedCel() = SetupIn(ToonThemes.BrightCel, refused, "ru")
+
+@ViddikScreenshot(
+    group = "Recording",
+    name = "StartFailed_BrightCel_960x600",
+    width = 960,
+    height = 600,
+)
+@Composable
+fun RecordingStartFailedCelSmall() = SetupIn(ToonThemes.BrightCel, refused, "ru")

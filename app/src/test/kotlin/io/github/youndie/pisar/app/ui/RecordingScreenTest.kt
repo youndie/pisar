@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -15,7 +16,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextClearance
@@ -252,16 +252,22 @@ class RecordingScreenTest {
         runComposeUiTest {
             show(controller)
             onNodeWithTag("library-record").performClick()
-            awaitTag("setup-microphone")
-            onNodeWithText("По умолчанию (MacBook Pro Microphone)").assertExists()
+            awaitTag("setup-level-microphone")
             awaitTrue("the default microphone was never monitored") { microphones.opened.isNotEmpty() }
             microphones.level(1f)
             awaitMeter("setup-level-microphone", 1f)
-            onNodeWithText(jabra.name).performClick()
+            // The meter is the design's; a click on it lists the inputs in the kit's menu (B-53).
+            onNodeWithTag("setup-level-microphone").performClick()
+            awaitTag("setup-microphone")
+            val menu = onNodeWithTag("setup-microphone").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            assertEquals(
+                listOf("По умолчанию (MacBook Pro Microphone)", "MacBook Pro Microphone", jabra.name),
+                menu.map { it.label },
+            )
+            runOnUiThread { menu.single { it.label == jabra.name }.action() }
             awaitTrue("the chosen microphone was never monitored") { microphones.opened.lastOrNull() == jabra.id }
             microphones.level(0.001f)
             awaitMeter("setup-level-microphone", 0f)
-            // The sheet scrolls in a small window; Enter starts it wherever the button is.
             onNodeWithTag("Recording_Setup").performKeyInput { pressKey(Key.Enter) }
             awaitTag("Recording_Recording")
             assertEquals(listOf(jabra.id), starter.microphones)

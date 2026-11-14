@@ -70,12 +70,12 @@ permissions (B-03, research D17).
 Each state's root carries a test tag that is its design name, `Recording_<State>`; the tests find a
 state by that name.
 
-- [x] **Setup:** the sheet, prefilled: the applications playing sound and all system sound, one
-  application preselected, the title. Enter starts the recording
+- [x] **Setup:** the sheet over the window, prefilled: the applications playing sound and all system
+  sound, one application preselected, the microphone, the title. Enter starts the recording, Esc closes it
 - [x] **SetupNoSource:** no application is playing sound; the sheet says so and records all system sound
-- [x] **Starting:** the companion has been asked and has not answered; the button is busy
-- [x] **StartFailed:** the reason in one line, a line pointing at the system's permission settings, a
-  retry and a close
+- [x] **Starting:** the companion has been asked and has not answered; the same sheet, held, its button busy
+- [x] **StartFailed:** the same sheet with the reason in one line, a way to the system's privacy settings,
+  a retry and a cancel
 - [x] **Recording:** the panel: the timer, the title, the source, both levels, the participants, stop
 - [x] **Silent:** the panel, and a line saying the call has been flat for 10 s and what that usually means
 - [x] **Stopping:** the companion has been told to stop and the files are being closed; the button is busy
@@ -115,28 +115,41 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 
 ## 4. UI elements, top to bottom
 
-### 4.1. The setup sheet (Setup, SetupNoSource)
+### 4.1. The setup sheet (Setup, SetupNoSource, Starting, StartFailed)
 
-- **Source:** a radio group of the sources by name, all system sound as «Весь звук системы»; in
-  `SetupNoSource`, a line saying nothing plays instead.
-- **Microphone:** a radio group — «По умолчанию (<the default input's name>)» first, then every input
-  by name — and «Уровень», the chosen one's level as a bar. Choosing one moves the level to it and is the
-  microphone the recording takes (`meta.json`'s `microphone`, its UID). With no inputs listed, the line
-  «По умолчанию» alone.
+`PisarRecordSetup` (B-53): a paper sheet over the window under the design's scrim, 760 dp wide at most
+and 120 narrower than the window, over whatever the window shows — the open meeting or the empty
+library. «Новая запись» and «Enter — начать · Esc — закрыть» head it; the source and the microphone are
+its left column, the title and the participants its right.
+
+- **Source** («Источник звонка»): the kit's radio group — Zoom as «Zoom · идёт звонок», Chrome as
+  «Chrome · вкладка Google Meet», all system sound as «Весь звук системы», anything else by its name. In
+  `SetupNoSource`, «Ни одно приложение сейчас не звучит.» above all system sound alone, and a line that
+  an application appears in the list once Zoom or Google Meet sounds.
+- **Microphone** («Микрофон»): the kit's level meter, named for the chosen input — the default one
+  while «По умолчанию» is chosen — with «встроенный» for the Mac's own, «по умолчанию» for another default.
+  A click on it lists «По умолчанию (<the default input's name>)» and every input by name in the kit's
+  menu. Choosing one moves the level to it and is the microphone the recording takes (`meta.json`'s
+  `microphone`, its UID). With no inputs listed, the meter alone.
 - **Title:** prefilled «Созвон 12 ноя, 18:10» — the design's words, the day, the month's short name,
   the time; editable.
 - **Participants:** optional; names separated by commas, blanks and repeats dropped. The owner is not
   typed: they are the microphone channel (research D9). The names go into `meta.json` as the expected
   others, a hint for matching voices (B-18), not a list of voices.
-- The sheet scrolls when the window is shorter than it.
-- **Start** («Начать») and **Enter**, anywhere on the sheet:
+- **Start** («Начать запись») and **Enter**, anywhere on the sheet:
 
 | Case | Screen state |
 | :--- | :--- |
 | the companion answered `start` with `started` | **Starting**, then **Recording**; event `recordStart`; the source becomes the last source |
 | the companion answered `error`, did not answer, or could not be started | **StartFailed** |
 
-- **Cancel** («Отмена»): the sheet closes, nothing is recorded.
+- **Cancel** («Отмена») and **Esc**: the sheet closes, nothing is recorded.
+- **Starting:** the source, the title and «Отмена» are inert and the meter is still; «Начать запись»
+  turns. The participants stay editable, as the design leaves them.
+- **StartFailed:** the reason under the fields in the danger colour — «Нет доступа к звуку системы: macOS
+  не дала разрешение на запись.» when the companion's message names a permission, else «Запись не
+  началась: <the message>» — and «Открыть настройки», the system's Screen & System Audio Recording
+  pane. «Попробовать снова» (and Enter) opens the sheet again, «Отмена» (and Esc) closes it.
 
 ### 4.2. The recording panel (Recording, Silent, Stopping)
 
@@ -158,9 +171,10 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
 ## 5. Navigation (summary)
 
 - the sheet confirmed ──▶ the recording panel
-- **StartFailed** ──▶ the sheet again («Ещё раз»), or the empty screen («Закрыть»)
+- **StartFailed** ──▶ the sheet again («Попробовать снова»), the window («Отмена»), or the system's
+  privacy pane («Открыть настройки»)
 - stop, or the companion gone ──▶ the finished recording ──▶ the empty screen («Закрыть»)
-- target: **StartFailed**, **Silent** ──▶ `Settings_PermissionMissing`; stop ──▶ `Meeting_Processing`;
+- target: **Silent** ──▶ `Settings_PermissionMissing`; stop ──▶ `Meeting_Processing`;
   another meeting in the library ──▶ that meeting, with `Library_Recording` pinned on top
 
 ## 6. Quirks
@@ -176,5 +190,10 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
 - **The sheet's level opens the microphone.** Its monitor is a companion that holds the microphone while
   the sheet is open, so the system's microphone prompt is expected on the first sheet, not at the first
   start (not observed, B-03). The monitor is closed before the recording's companion starts.
-- **The levels are numbers, not the design's meter.** A bar with no ballistics: it shows the last 100 ms
-  and nothing held; the meter's look and decay are stage 5's.
+- **The meters hold no ballistics.** The kit's meter at the last 100 ms's peak, nothing held and no
+  motion of its own: the design's live strip moves around a level, the app's shows the level it has.
+- **The source names are the app's guess.** The companion knows an application by its bundle id, not
+  what it plays: Zoom sounding is taken for a call and Chrome for a Google Meet tab, as the library names
+  it «Google Meet».
+- **«Открыть настройки» opens the system's pane by its URL** (`x-apple.systempreferences:`…
+  `Privacy_ScreenCapture`); that the pane opens there was not observed (B-04).
