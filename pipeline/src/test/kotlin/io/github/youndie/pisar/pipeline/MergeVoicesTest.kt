@@ -7,7 +7,8 @@ import kotlin.test.assertEquals
 class MergeVoicesTest {
     /**
      * The host split into 0 and 2, the guest into 1 and 3, as on the two-hour call: each pair 0.1 apart
-     * within a person, the two people 0.4 apart. Cluster 4 is too short to embed.
+     * within a person; the two people 0.4 apart at their nearest clusters, 0.8 at their farthest. Cluster 4
+     * is too short to embed.
      */
     private val turns =
         listOf(
@@ -22,7 +23,7 @@ class MergeVoicesTest {
     private fun unit(degrees: Double) =
         Math.toRadians(degrees).let { floatArrayOf(kotlin.math.cos(it).toFloat(), kotlin.math.sin(it).toFloat()) }
 
-    // 1 - cos(26°) ≈ 0.10, 1 - cos(53°) ≈ 0.40: within a person and across.
+    // 1 - cos(26°) ≈ 0.10, 1 - cos(53°) ≈ 0.40, 1 - cos(79°) ≈ 0.81: within a person, and across.
     private val voice = mapOf(0 to unit(0.0), 2 to unit(26.0), 1 to unit(79.0), 3 to unit(53.0))
 
     private fun embedding(own: List<Turn>): FloatArray? = voice[own.first().speaker]

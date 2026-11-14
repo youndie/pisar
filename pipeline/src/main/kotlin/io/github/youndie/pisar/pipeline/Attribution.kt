@@ -139,10 +139,10 @@ internal object Attribution {
      * groups is nearer than [distance]. The clusterer's threshold that keeps a host apart from a guest
      * splits each of them further on a long call — 21 voices on two hours of two people and a third in a
      * second video, the host's and the guest's own clusters alternating mid-sentence — and its chunks'
-     * embeddings are too noisy to put them back; embeddings of 20 s of each cluster are not. On that call
-     * every merge within one person came at 0.27 or nearer, the host's group and the guest's merged at
-     * 0.40, the podcast and the second video's speaker at 0.44 (B-06, 2026-11-14). A cluster too short to
-     * embed is left as it is. Merged turns take the speaker of the group's largest cluster.
+     * embeddings are too noisy to put them back; embeddings of 20 s of each cluster are not. On that call,
+     * with TitaNet small, every merge within one person came at 0.37 or nearer, the host's group and the
+     * guest's merged at 0.75; with WeSpeaker the same two numbers were 0.27 and 0.40 (B-06, 2026-11-14).
+     * A cluster too short to embed is left as it is. Merged turns take the speaker of the group's largest cluster.
      */
     fun mergeVoices(
         turns: List<Turn>,
@@ -183,10 +183,11 @@ internal object Attribution {
     }
 
     /**
-     * [mergeVoices]'s cosine distance: between the 0.27 of the last merge within one person and the 0.40 of
-     * the first across two, on the one long call measured (B-06, 2026-11-14) — a margin of 0.05 a side.
+     * [mergeVoices]'s cosine distance for TitaNet small: between the 0.37 of the last merge within one
+     * person and the next merge, 0.63, on the one long call measured (B-06, 2026-11-14) — the podcast in
+     * two voices, its second video in its own, not one second of either in the other's.
      */
-    const val MERGE_DISTANCE = 0.35
+    const val MERGE_DISTANCE = 0.5
 
     private fun nearestInTime(
         own: List<Turn>,
