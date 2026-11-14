@@ -63,8 +63,8 @@ measurement that caused it.
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
-| [B-50](docs/backlog/B-50-menu-bar.md) `[ ]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
-| [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[ ]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
+| [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 | [B-52](docs/backlog/B-52-naming-sheet.md) `[ ]` | Speakers_Naming: the sheet that names a voice | P2 | L | B-45 |
 | [B-53](docs/backlog/B-53-setup-sheet.md) `[ ]` | Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed | P2 | L | B-47 |
 

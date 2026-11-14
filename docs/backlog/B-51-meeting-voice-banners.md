@@ -1,7 +1,7 @@
 ---
 id: B-51
 title: "Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript"
-status: open
+status: question
 priority: P2
 size: M
 stage: stage-5-ui
@@ -27,3 +27,11 @@ Split from [B-45](B-45-meeting-speakers.md) on 2026-11-14.
 - Read first: `docs/features/feature-speakers.md`; `PisarMeetingView` and `PisarNamingSheet` in
   `reference/design/project/`.
 - Anchors: `app/`.
+
+## The question, 2026-11-14
+
+The banner is a `sheet` filled with `chipSelected` with a 3 dp shadow; toon-core's `ToonPanel` is paper
+with its own shadow, and nothing in the kit fills it otherwise. The same gap holds `Recording_Silent`'s
+banner (B-47, filled with `warn`) and the snippet card in `Settings_McpOn` (B-48, `surface2`). The fix is
+the kit's — a fill and a shadow on `ToonPanel` — and a toon-ui session for it has been proposed to the
+owner, not started. The item waits on that build; the owner decides whether to start it.
