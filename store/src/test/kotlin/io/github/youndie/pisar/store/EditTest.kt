@@ -55,4 +55,32 @@ class EditTest {
         assertEquals("named-1", lena.id)
         assertEquals(null, lena.embedding)
     }
+
+    @Test
+    fun `merging a voice into another gives it the segments, and the voice goes`() {
+        val id = meeting()
+        store.mergeVoices(id, "voice-2", "voice-1")
+        assertEquals(listOf("voice-1", "voice-1", "voice-1"), store.segments(id).map { it.speakerId })
+        assertEquals(false, store.speakers(id).any { it.id == "voice-2" })
+    }
+
+    @Test
+    fun `the known people come nearest the voice first`() {
+        val id = meeting()
+        store.nameSpeaker(id, "voice-1", "Анна")
+        val other = meeting2()
+        store.nameSpeaker(other, "voice-2", "Олег")
+        assertEquals(listOf("Олег", "Анна"), store.candidates(id, "voice-2").map { it.first.name })
+    }
+
+    private fun meeting2(): String {
+        val dir = root.resolve("recordings/n").apply { mkdirs() }
+        dir.resolve("meta.json").writeText("""{"title":"n","source":"system","startedAt":"2026-11-13T11:00:00Z"}""")
+        dir.resolve("transcript.json").writeText(
+            """{"model":"m","audioSeconds":60.0,"segments":[""" +
+                """{"channel":"call","start":1.0,"end":3.0,"text":"раз","speaker":"voice-2"}],""" +
+                """"voices":[{"id":"voice-2","seconds":5.0,"embedding":[0.1,1]}]}""",
+        )
+        return store.import(dir)
+    }
 }

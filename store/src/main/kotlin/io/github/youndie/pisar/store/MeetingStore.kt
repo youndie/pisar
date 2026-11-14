@@ -427,6 +427,45 @@ public class MeetingStore private constructor(
     }
 
     /**
+     * `Speakers_Naming`'s known people for [speakerId] of a meeting (B-52): every profile, nearest the
+     * voice first, each with its cosine; a voice with no embedding gets them in name order, at 0.
+     */
+    @Synchronized
+    public fun candidates(
+        meetingId: String,
+        speakerId: String,
+    ): List<Pair<Profile, Double>> {
+        val voice = speakers(meetingId).firstOrNull { it.id == speakerId }?.embedding
+        val all = profiles()
+        if (voice == null) return all.sortedBy { it.name }.map { it to 0.0 }
+        return all.map { it to VoiceMatching.cosine(voice, it.embedding) }.sortedByDescending { it.second }
+    }
+
+    /** How near a voice must be to a profile for `Speakers_Naming` to call it «похожий голос». */
+    public val nearVoice: Double get() = VoiceMatching.NEAR
+
+    /**
+     * «Тот же голос, что и…» (B-52): voice [from] of a meeting was [into] all along. Its segments become
+     * [into]'s and it goes; [into]'s profile, if it has one, is made again.
+     */
+    @Synchronized
+    public fun mergeVoices(
+        meetingId: String,
+        from: String,
+        into: String,
+    ) {
+        if (from == into) return
+        val target =
+            speakers(meetingId).firstOrNull { it.id == into }
+                ?: throw StoreException("meeting $meetingId has no speaker $into")
+        transaction {
+            update("UPDATE segments SET speaker_id = ? WHERE meeting_id = ? AND speaker_id = ?", into, meetingId, from)
+            update("DELETE FROM speakers WHERE meeting_id = ? AND id = ?", meetingId, from)
+            target.profileId?.takeIf { !target.autoNamed }?.let(::remake)
+        }
+    }
+
+    /**
      * `Speakers_Merge` (B-46): the person of profile [from] and the person of profile [into] are one. Every
      * voice named after [from] takes [into]'s name and profile, [from] goes, and [into] is made again from
      * all the voices now named after it.

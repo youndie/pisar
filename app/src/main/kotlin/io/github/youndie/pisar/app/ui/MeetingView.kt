@@ -179,6 +179,7 @@ class MeetingEdit(
     val reassigning: Int? = null,
     val onReassigning: (Int?) -> Unit = {},
     val onReassign: (Int, String) -> Unit = { _, _ -> },
+    val onNameVoice: (String) -> Unit = {},
 )
 
 /** The names a turn can be given to: everyone of the header but the owner. */
@@ -426,6 +427,7 @@ fun MeetingView(
                             when (it) {
                                 ToonTurnAction.Play -> audio.onPlay(t.seconds)
                                 ToonTurnAction.Reassign -> edit.onReassigning(i)
+                                ToonTurnAction.Name, ToonTurnAction.Rename -> edit.onNameVoice(t.speaker.id)
                                 else -> Unit
                             }
                         },

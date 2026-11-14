@@ -27,7 +27,8 @@ The people the app knows: who was in the meetings, who has a voice profile it re
 **What exists** ([B-46](../backlog/B-46-speakers-screen.md)): the list — the owner, then everyone a voice
 or a turn is named after, newest first, with their voice profile, their meetings and the last one — the
 placeholder when nobody is known, and a row's menu that merges two people or deletes a profile, each
-behind the kit's dialog. **What is target:** the naming sheet (B-52), finding a person in the list.
+behind the kit's dialog. The naming sheet opens from a turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). **What
+is target:** finding a person in the list; in the sheet, playing the fragment and «Тот же голос, что и…».
 
 ## 0a. Code anchors
 
@@ -49,7 +50,7 @@ behind the kit's dialog. **What is target:** the naming sheet (B-52), finding a 
 
 - [x] **Empty:** nobody yet: «Пока никого» and what naming a voice does
 - [x] **Content:** the list
-- [ ] **Naming:** the sheet that names a voice (B-52)
+- [x] **Naming:** «Кто это?» over the meeting: the voice, a fragment, three lines; the expected who never spoke, the known people nearest first, a new name
 - [x] **Merge:** «Объединить голоса?» — two people become one
 - [x] **DeleteProfile:** «Удалить профиль?» — the person is no longer recognised; old names stay
 

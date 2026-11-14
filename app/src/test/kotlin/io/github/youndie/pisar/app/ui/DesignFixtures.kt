@@ -23,6 +23,7 @@ import io.github.youndie.pisar.store.AudioDeletion
 import io.github.youndie.pisar.store.AudioDeletionReason
 import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.component.ToonSidebarRecording
+import io.github.youndie.toon.component.ToonSpeakerKind
 import io.github.youndie.toon.component.ToonTitleBar
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
@@ -909,3 +910,43 @@ fun SettingsModelDownloadingInkGouacheNight() =
 @Composable
 fun SettingsModelDownloadingBrightCel() =
     SettingsIn(2, models = voicesComing, downloading = downloadLine(210_000_000, 480_000_000))
+
+// B-52: «Кто это?» over the Russian meeting, the design's own voice and candidates.
+private val namingSample =
+    NamingPage(
+        MeetingPerson("ol", "Голос 3", "3", ToonSpeakerKind.Unnamed),
+        "23 реплики · 3 мин 10 с",
+        listOf(
+            "04:12" to "Давайте. Регресс по вебу мы прошли на семьдесят процентов.",
+            "04:31" to "По e2e беда. Флаки-тесты, четыре штуки, падают через раз.",
+            "05:02" to "Новые, наверное, да. Старые два — нет, там реально гонка в тесте.",
+        ),
+        listOf(NamingCandidate("Лена Гарсия", "Л", 5, 2, "в списке созвона")),
+        listOf(
+            NamingCandidate("Оля Смирнова", "О", 4, 2, "похожий голос"),
+            NamingCandidate("Анна Ким", "А", 7, 0, ""),
+            NamingCandidate("Олег Пак", "О", 1, 1, ""),
+        ),
+        "0:04 / 0:12",
+    )
+
+@Composable
+private fun NamingIn(theme: ToonTokens) =
+    ToonTheme(theme, reduceMotion = true) {
+        Box(Modifier.fillMaxSize()) {
+            LibraryIn(theme, "ru")
+            NamingOver({ w -> NamingSheet(namingSample, w) })
+        }
+    }
+
+@ViddikScreenshot(group = "Speakers", name = "Naming_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SpeakersNamingLight() = NamingIn(ToonThemes.InkGouacheLight)
+
+@ViddikScreenshot(group = "Speakers", name = "Naming_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SpeakersNamingNight() = NamingIn(ToonThemes.InkGouacheNight)
+
+@ViddikScreenshot(group = "Speakers", name = "Naming_BrightCel", width = 1280, height = 800)
+@Composable
+fun SpeakersNamingCel() = NamingIn(ToonThemes.BrightCel)

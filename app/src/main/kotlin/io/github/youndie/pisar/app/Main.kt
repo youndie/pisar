@@ -62,6 +62,9 @@ import io.github.youndie.pisar.app.ui.MeetingView
 import io.github.youndie.pisar.app.ui.ModelRow
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
 import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
+import io.github.youndie.pisar.app.ui.NamingOver
+import io.github.youndie.pisar.app.ui.NamingPage
+import io.github.youndie.pisar.app.ui.NamingSheet
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
 import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
 import io.github.youndie.pisar.app.ui.PeopleDialog
@@ -87,6 +90,7 @@ import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.app.ui.modelRows
+import io.github.youndie.pisar.app.ui.namingPage
 import io.github.youndie.pisar.app.ui.personRows
 import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.app.ui.recordingPage
@@ -219,6 +223,8 @@ fun main() {
         var edits by remember { mutableStateOf(0) }
         var adding by remember { mutableStateOf<String?>(null) }
         var reassigning by remember { mutableStateOf<Int?>(null) }
+        // The voice being named (Speakers_Naming, B-52), and its sheet's page.
+        var naming by remember { mutableStateOf<NamingPage?>(null) }
         var known by remember { mutableStateOf(emptyList<String>()) }
         LaunchedEffect(open, meetings, edits) {
             adding = null
@@ -514,6 +520,17 @@ fun main() {
                                                 },
                                                 reassigning = reassigning,
                                                 onReassigning = { reassigning = it },
+                                                onNameVoice = { voice ->
+                                                    scope.launch(Dispatchers.IO) {
+                                                        naming =
+                                                            namingPage(
+                                                                shown,
+                                                                voice,
+                                                                store.candidates(id, voice),
+                                                                store.nearVoice,
+                                                            )
+                                                    }
+                                                },
                                                 onReassign = { turn, name ->
                                                     val from = shown.turns[turn].seconds
                                                     val until =
@@ -541,6 +558,28 @@ fun main() {
                             }
                         }
                         peopleDialog?.let { PeopleDialogView(it, onCancel = { peopleDialog = null }) }
+                        naming?.let { sheet ->
+                            val id = open
+                            NamingOver(
+                                { w ->
+                                    NamingSheet(
+                                        sheet,
+                                        w,
+                                        onName = { name ->
+                                            naming = null
+                                            if (id != null) {
+                                                scope.launch(Dispatchers.IO) {
+                                                    store.nameSpeaker(id, sheet.voice.id, name)
+                                                    edits++
+                                                }
+                                            }
+                                        },
+                                        onSkip = { naming = null },
+                                    )
+                                },
+                                top = 0.dp,
+                            )
+                        }
                     }
                 }
             }
