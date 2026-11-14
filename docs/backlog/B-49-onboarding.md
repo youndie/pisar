@@ -1,7 +1,7 @@
 ---
 id: B-49
 title: "Onboarding: Welcome to TestCapture, and Denied"
-status: open
+status: question
 priority: P2
 size: L
 stage: stage-5-ui
@@ -24,3 +24,27 @@ The first run, the one window without the sidebar (`PisarOnboardingView`): welco
   `MATCH` at viddik's defaults for each, or the residual is named in the item.
 - Read first: a new `docs/screens/screen-onboarding.md`; `docs/services/companion-macos.md`.
 - Anchors: `app/`.
+
+## The question, 2026-11-14
+
+Onboarding is the one screen whose states are about what the system allowed, and the app cannot know that
+yet.
+
+- **The microphone** the companion can ask about (`AVCaptureDevice.authorizationStatus`, and a request
+  that shows the system's prompt); it reports only `permissionDenied` today
+  (`docs/api/endpoint-companion-protocol.md`).
+- **The system's audio** has no status to ask: a denied tap delivers zeros and no error. The one check the
+  research found is Daisy's — play an 18 kHz tone at −50 dBFS and tap the app's own output; heard is
+  granted, zeros are denied (research §1.4, consequence 3) — and it is a hypothesis for pisar until RQ1
+  runs it on a real call ([B-03](B-03-rq1-capture.md), a question waiting on a recorded call). Which
+  process the prompt names is RQ2's ([B-04](B-04-rq2-packaging-and-permissions.md)).
+- Neither can be verified from here: every state turns on a system prompt answered by a person, on the
+  signed, installed app.
+
+What the owner decides:
+
+1. **Wait for B-03 and B-04**, then build onboarding on what they measured. Recommended: the probe and the
+   prompt's owner are exactly what they measure, and a screen built on a guess would have to be redone.
+2. **Build it now on the probe as a hypothesis**: the companion gains `permissions` (microphone status and
+   request) and `probeCapture` (the tone), the screen its six states with fixtures, and B-03 confirms or
+   refutes the probe later. Settings' `PermissionMissing` (B-48) comes with it.
