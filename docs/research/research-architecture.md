@@ -159,6 +159,8 @@ and English meetings, not the owner's calls — but the first numbers from this 
 | Diarization with the WeSpeaker ResNet34-LM embedding: DER 16–25 % on three AMI meetings with the number of speakers given, 24–32 % with it found by a threshold; with the 3D-Speaker CAM++ embedding, 54 % | `docs/research/rq4/pre-run/README.md` |
 | A clustering threshold tuned on one meeting splits another into 15 speakers and merges a third into 2 | the same |
 | WeSpeaker diarization runs at RTF 0.30–0.43 — 18–26 minutes for an hour | the same |
+| *Podlodka, 2026-11-14 ([B-54](../backlog/B-54-pre-run-on-podlodka.md)):* on 33 minutes of podcast conversation in Russian with English terms, GigaAM 7.9 %, Parakeet 13.0 %, Whisper turbo 21.4 % WER — 7.5 % against 11.9 % for the first two with Latin and digit words taken out; GigaAM writes every English term in Cyrillic | `docs/research/rq3/pre-run/podlodka/README.md` |
+| Whisper turbo through this runtime decodes one 30-second window: on longer clips it returns about half the words | the same |
 
 **Measured 2026-11-13 by B-17** (`docs/research/rq3/b17/README.md`), the pipeline as built on two AMI
 meetings shaped as the recorder writes them, 48 kHz, the microphone carrying the whole call:
@@ -173,6 +175,12 @@ meetings shaped as the recorder writes them, 48 kHz, the microphone carrying the
 inside the speed bar with room; GigaAM stays RQ3's Russian alternative, Whisper turbo is out on speed
 unless a faster path is found. Before RQ3 is scored, the owner fixes how the reference writes numbers
 and English terms, or the comparison measures spelling.
+
+*Amended 2026-11-14 by [B-54](../backlog/B-54-pre-run-on-podlodka.md):* on conversation rather than
+reading, GigaAM's Russian is about five points of WER better than Parakeet's, and the gap is not spelling.
+Parakeet stays the pipeline's model until RQ3 is scored on the owner's calls; if their Russian behaves as
+the podcast's, a language router that sends Russian to GigaAM is worth its cost — which then includes
+English terms written in Cyrillic.
 
 **Consequence 7 — B-18 diarizes with WeSpeaker ResNet34-LM, and with the expected participants' count
 as the number of clusters when it is known.** A threshold alone is the worst arm measured. The cost is

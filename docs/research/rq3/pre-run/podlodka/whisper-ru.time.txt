@@ -1,0 +1,75 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.k2fsa.sherpa.onnx.LibraryUtils in an unnamed module (file:/Users/youndie/Documents/GitHub/pisar/spikes/pre-run/build/install/pisar-pre-run/lib/sherpa-onnx-jvm-2.0.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/jni/offline-recognizer.cc:Java_com_k2fsa_sherpa_onnx_OfflineRecognizer_newFromFile:540 OfflineRecognizerConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OfflineModelConfig(transducer=OfflineTransducerModelConfig(encoder_filename="", decoder_filename="", joiner_filename=""), paraformer=OfflineParaformerModelConfig(model=""), nemo_ctc=OfflineNemoEncDecCtcModelConfig(model=""), whisper=OfflineWhisperModelConfig(encoder="/Users/youndie/.cache/pisar-research/models/sherpa-onnx-whisper-turbo/turbo-encoder.int8.onnx", decoder="/Users/youndie/.cache/pisar-research/models/sherpa-onnx-whisper-turbo/turbo-decoder.int8.onnx", language="ru", task="transcribe", tail_paddings=1000, enable_token_timestamps=False, enable_segment_timestamps=False, ), fire_red_asr=OfflineFireRedAsrModelConfig(encoder="", decoder=""), tdnn=OfflineTdnnModelConfig(model=""), zipformer_ctc=OfflineZipformerCtcModelConfig(model=""), wenet_ctc=OfflineWenetCtcModelConfig(model=""), sense_voice=OfflineSenseVoiceModelConfig(model="", language="", use_itn=True), moonshine=OfflineMoonshineModelConfig(preprocessor="", encoder="", uncached_decoder="", cached_decoder="", merged_decoder="", decoder="", ), dolphin=OfflineDolphinModelConfig(model=""), canary=OfflineCanaryModelConfig(encoder="", decoder="", src_lang="en", tgt_lang="en", use_pnc=True), cohere_transcribe=OfflineCohereTranscribeModelConfig(encoder="", decoder="", language="", use_punct=True, use_itn=True), omnilingual=OfflineOmnilingualAsrCtcModelConfig(model=""), funasr_nano=OfflineFunASRNanoModelConfig(encoder_adaptor="", llm="", embedding="", tokenizer="", system_prompt="You are a helpful assistant.", user_prompt="语音转写：", max_new_tokens=512, temperature=1e-06, top_p=0.8, seed=42, language="", itn=True, hotwords=""), medasr=OfflineMedAsrCtcModelConfig(model=""), fire_red_asr_ctc=OfflineFireRedAsrCtcModelConfig(model=""), qwen3_asr=OfflineQwen3ASRModelConfig(conv_frontend="", encoder="", decoder="", tokenizer="", hotwords="", max_total_len=512, max_new_tokens=128, temperature=1e-06, top_p=0.8, seed=42), telespeech_ctc="", tokens="/Users/youndie/.cache/pisar-research/models/sherpa-onnx-whisper-turbo/turbo-tokens.txt", num_threads=4, debug=True, provider="cpu", model_type="", modeling_unit="cjkchar", bpe_vocab=""), lm_config=OfflineLMConfig(model="", scale=0.5, lodr_scale=0.01, lodr_fst="", lodr_backoff_id=-1), ctc_fst_decoder_config=OfflineCtcFstDecoderConfig(graph="", max_active=3000), decoding_method="greedy_search", max_active_paths=4, hotwords_file="", hotwords_score=1.5, blank_penalty=0, rule_fsts="", rule_fars="", hr=HomophoneReplacerConfig(lexicon="", rule_fsts=""))
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-whisper-model.cc:InitEncoder:350 ---encoder---
+no_timestamps=50364
+sot_lm=50361
+sot_prev=50362
+transcribe=50360
+blank_id=220
+eot=50257
+n_text_state=1280
+sot_index=0
+sot=50258
+sot_sequence=50258,50259,50360
+n_text_head=20
+n_text_layer=4
+all_language_tokens=50308,50268,50332,50266,50291,50327,50306,50301,50338,50345,50349,50260,50354,50288,50310,50284,50276,50287,50320,50336,50272,50330,50347,50304,50342,50273,50334,50337,50312,50298,50322,50293,50323,50261,50270,50331,50285,50314,50346,50341,50309,50313,50265,50335,50286,50305,50355,50344,50329,50278,50279,50262,50340,50297,50259,50350,50315,50316,50358,50326,50303,50289,50353,50333,50357,50277,50263,50328,50343,50283,50348,50290,50319,50311,50292,50324,50267,50325,50300,50352,50275,50295,50307,50351,50274,50317,50339,50321,50296,50282,50294,50281,50264,50318,50280,50299,50302,50356,50271,50269
+onnx.infer=onnxruntime.quant
+n_text_ctx=448
+n_audio_head=20
+n_audio_ctx=1500
+is_multilingual=1
+non_speech_tokens=1,2,7,8,9,10,14,25,26,27,28,29,31,58,59,60,61,62,63,90,91,92,93,359,503,522,542,873,893,902,918,922,931,1350,1853,1982,2460,2627,3246,3253,3268,3536,3846,3961,4183,4667,6585,6647,7273,9061,9383,10428,10929,11938,12033,12331,12562,13793,14157,14635,15265,15618,16553,16604,18362,18956,20075,21675,22520,26130,26161,26435,28279,29464,31650,32302,32470,36865,42863,47425,49870,50254
+all_language_codes=mk,tr,sd,ja,hr,af,kn,lv,fo,lb,mg,zh,ha,no,eu,ro,hi,ta,mr,lo,ar,be,bo,az,nn,sv,am,uz,hy,sk,si,lt,km,de,ca,tg,da,mn,my,tk,br,ne,fr,yi,hu,sl,ba,sa,ka,vi,he,es,ps,cy,en,as,bs,kk,yue,so,sr,th,ln,gu,su,fi,ru,oc,mt,cs,tl,ur,gl,is,bg,sn,pt,yo,fa,haw,id,mi,et,tt,it,sq,ht,pa,ml,ms,la,el,ko,sw,uk,te,bn,jw,nl,pl
+n_vocab=51866
+version=1
+n_audio_state=1280
+n_mels=128
+no_speech=50363
+model_type=whisper-turbo
+maintainer=k2-fsa
+n_audio_layer=32
+translate=50359
+
+
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+/Users/runner/work/sherpa-onnx/sherpa-onnx/sherpa-onnx/csrc/offline-recognizer-whisper-impl.h:DecodeStream:99 Only waves less than 30 seconds are supported. We process only the first 30 seconds and discard the remaining data
+     1124.16 real      3583.30 user        81.82 sys
+          2292563968  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5720753  page reclaims
+                 727  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                3006  voluntary context switches
+             5629361  involuntary context switches
+      23435003190911  instructions retired
+       6705236187531  cycles elapsed
+          2601733528  peak memory footprint

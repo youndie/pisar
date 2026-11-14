@@ -69,7 +69,7 @@ measurement that caused it.
 | [B-52](docs/backlog/B-52-naming-sheet.md) `[ ]` | Speakers_Naming: the sheet that names a voice | P2 | L | B-45 |
 | [B-53](docs/backlog/B-53-setup-sheet.md) `[ ]` | Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed | P2 | L | B-47 |
 
-## Closed (39)
+## Closed (40)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -80,6 +80,7 @@ measurement that caused it.
 - [B-10](docs/backlog/B-10-rq8-toon-ui-and-appframe.md) `[x]` - RQ8: toon-ui and appframe on the desktop — no Material look, and 1,500 turns that scroll
 - [B-32](docs/backlog/B-32-adopt-or-build.md) `[x]` - The owner decides: adopt Daisy, fork it, or build pisar
 - [B-34](docs/backlog/B-34-pre-run-on-public-corpora.md) `[x]` - Pre-run RQ3 and RQ4 on public corpora: an early warning, not a verdict
+- [B-54](docs/backlog/B-54-pre-run-on-podlodka.md) `[x]` - Pre-run RQ3 on Podlodka: spontaneous Russian with English terms
 
 **The companion, its protocol, recording to a file**
 
