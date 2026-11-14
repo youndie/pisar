@@ -93,6 +93,11 @@ its executable bit ([app §8](app.md)).
   aggregate's input buffers, the first callback's layout, the counters after 3 s and at the end
   (`TapStats` in `CoreAudioCapture.swift`). An output device with an input of its own puts its buffers
   before the tap's; they are skipped.
+  The second run showed the IO proc never called at all (0 callbacks), with a well-formed tap
+  (48 kHz, 2 ch) and aggregate. A plain aggregate of the speakers alone runs its IO proc with the main
+  thread blocked in the stdin read, so the companion's missing run loop is not it. The log now also
+  carries TCC's own preflight for audio capture and the microphone (private API, read for the log only)
+  and, when the tap has not called back in 3 s, a one-second probe of an aggregate holding the tap alone.
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.

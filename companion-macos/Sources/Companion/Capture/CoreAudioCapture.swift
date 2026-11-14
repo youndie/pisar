@@ -129,10 +129,51 @@ public final class CoreAudioCapture: CaptureBackend {
         }
         try HAL.check(status, "AudioDeviceCreateIOProcIDWithBlock")
         try HAL.check(AudioDeviceStart(aggregate, procID), "AudioDeviceStart")
+        diagnose("permission preflight: audio capture \(Permission.preflight("kTCCServiceAudioCapture")), "
+            + "microphone \(Permission.preflight("kTCCServiceMicrophone")); aggregate alive "
+            + "\((try? HAL.scalar(aggregate, kAudioDevicePropertyDeviceIsAlive, initial: UInt32(0))) ?? 99), running "
+            + "\((try? HAL.scalar(aggregate, kAudioDevicePropertyDeviceIsRunning, initial: UInt32(0))) ?? 99)")
+        let tapUID = description.uuid.uuidString
         ioQueue.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self, let stats = self.tapStats else { return }
             self.diagnose("tap after 3 s: \(stats)")
+            if stats.callbacks == 0 {
+                // Which half is dead: a tap-only aggregate tells the tap from the output sub-device.
+                self.diagnose("tap-only aggregate: \(Self.probeTapOnly(tapUID: tapUID))")
+            }
         }
+    }
+
+    /// A second aggregate holding the tap alone, run for one second off the IO queue: its callback count
+    /// and peak. Diagnostics only (B-03).
+    static func probeTapOnly(tapUID: String) -> String {
+        var device = AudioObjectID(kAudioObjectUnknown)
+        let composition: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "pisar probe",
+            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.probe.\(UUID().uuidString)",
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: tapUID]],
+        ]
+        let created = AudioHardwareCreateAggregateDevice(composition as CFDictionary, &device)
+        guard created == noErr else { return "not created: \(created)" }
+        defer { AudioHardwareDestroyAggregateDevice(device) }
+        let queue = DispatchQueue(label: "pisar.companion.probe")
+        let counts = ProbeCounts()
+        var proc: AudioDeviceIOProcID?
+        let made = AudioDeviceCreateIOProcIDWithBlock(&proc, device, queue) { _, input, _, _, _ in
+            counts.callbacks += 1
+            for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)) {
+                guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+                for i in 0..<(Int(buffer.mDataByteSize) / MemoryLayout<Float>.size) { counts.peak = max(counts.peak, abs(data[i])) }
+            }
+        }
+        guard made == noErr, let proc else { return "no IO proc: \(made)" }
+        let started = AudioDeviceStart(device, proc)
+        Thread.sleep(forTimeInterval: 1)
+        AudioDeviceStop(device, proc)
+        AudioDeviceDestroyIOProcID(device, proc)
+        return queue.sync { "start \(started), callbacks in 1 s \(counts.callbacks), peak \(counts.peak)" }
     }
 
     private func startMicrophone(_ microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
@@ -216,5 +257,22 @@ struct TapStats: CustomStringConvertible {
 
     var description: String {
         "callbacks \(callbacks), frames delivered \(delivered), callbacks with no buffers \(noBuffers), buffers with no data \(nilData), empty buffers \(emptyData)"
+    }
+}
+
+
+private final class ProbeCounts: @unchecked Sendable {
+    var callbacks = 0
+    var peak: Float = 0
+}
+
+/// The system's own answer on a permission, through TCC's preflight: 0 granted, 1 denied, 2 not decided,
+/// -1 when it cannot be asked. Private API, read for the log only, never to decide anything.
+enum Permission {
+    static func preflight(_ service: String) -> Int {
+        guard let tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC", RTLD_NOW),
+              let symbol = dlsym(tcc, "TCCAccessPreflight") else { return -1 }
+        typealias Preflight = @convention(c) (CFString, CFDictionary?) -> Int
+        return unsafeBitCast(symbol, to: Preflight.self)(service as CFString, nil)
     }
 }
