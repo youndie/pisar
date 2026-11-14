@@ -184,4 +184,19 @@ class ProfilesTest {
         assertEquals(2, left.samples)
         assertEquals("Анна", speaker(second, "voice-1").name)
     }
+
+    @Test
+    fun `a profile of the old embedding model neither names nor breaks a voice of the new one`() {
+        val old = meeting("20261110-100000-aaaa0201", "voice-1" to anna)
+        store.nameSpeaker(old, "voice-1", "Анна")
+        val shorter = floatArrayOf(1f, 0.1f, 0f)
+        val new = meeting("20261111-100000-aaaa0202", "voice-1" to shorter)
+        assertNull(speaker(new, "voice-1").name)
+
+        store.nameSpeaker(new, "voice-1", "Анна")
+        val profile = store.profiles().single()
+        assertEquals(3, profile.embedding.size)
+        val next = meeting("20261112-100000-aaaa0203", "voice-1" to near(shorter))
+        assertEquals("Анна", speaker(next, "voice-1").name)
+    }
 }

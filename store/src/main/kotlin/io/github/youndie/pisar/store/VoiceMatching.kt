@@ -20,19 +20,34 @@ internal object VoiceMatching {
         return if (n == 0.0) v.copyOf() else FloatArray(v.size) { (v[it] / n).toFloat() }
     }
 
+    /**
+     * 0 for two embeddings of different sizes: they come from different models — the embedding changed
+     * from WeSpeaker's 256 values to TitaNet's 192 (B-06, 2026-11-14) — and say nothing about each other.
+     */
     fun cosine(
         a: FloatArray,
         b: FloatArray,
     ): Double {
+        if (a.size != b.size) return 0.0
         val x = normalized(a)
         val y = normalized(b)
         return x.indices.sumOf { x[it].toDouble() * y[it] }
     }
 
-    /** A profile's embedding: the voices normalized, summed and normalized again. */
+    /**
+     * A profile's embedding: the voices normalized, summed and normalized again. Voices of two models under
+     * one profile are not averaged together: the model most of them come from is kept, and on a tie the
+     * last voice's — the one named most recently.
+     */
     fun mean(voices: List<FloatArray>): FloatArray {
-        val sum = FloatArray(voices.first().size)
-        voices.map(::normalized).forEach { v -> v.indices.forEach { sum[it] += v[it] } }
+        val bySize = voices.groupBy { it.size }
+        val size =
+            bySize.maxOf { it.value.size }.let { most ->
+                voices.last { bySize.getValue(it.size).size == most }.size
+            }
+        val same = voices.filter { it.size == size }
+        val sum = FloatArray(size)
+        same.map(::normalized).forEach { v -> v.indices.forEach { sum[it] += v[it] } }
         return normalized(sum)
     }
 

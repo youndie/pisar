@@ -63,7 +63,10 @@ private class Words : Recognizer {
     override fun close() = Unit
 }
 
-/** Speaker 0 until 2.5 s, speaker 1 after; an embedding of three numbers. */
+/**
+ * Speaker 0 until 2.5 s, speaker 1 after; an embedding of four numbers, the length of the audio on an axis
+ * of its own for each speaker, so that the pipeline does not merge the two as one person.
+ */
 private class TwoVoices : Diarizer {
     override val model = "test-diarizer"
 
@@ -73,7 +76,16 @@ private class TwoVoices : Diarizer {
         progress: (Double) -> Unit,
     ) = listOf(Turn(0.0, 2.5, 0), Turn(2.5, 6.0, 1))
 
-    override fun embed(samples: FloatArray) = floatArrayOf(1f, 2f, samples.size.toFloat())
+    override fun embed(samples: FloatArray) =
+        samples.size.toFloat().let {
+            if (samples.size <=
+                40_000
+            ) {
+                floatArrayOf(1f, 2f, it, 0f)
+            } else {
+                floatArrayOf(1f, 2f, 0f, it)
+            }
+        }
 
     override fun close() = Unit
 }
