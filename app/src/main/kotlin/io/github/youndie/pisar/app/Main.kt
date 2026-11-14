@@ -39,14 +39,20 @@ import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.ControllerActions
+import io.github.youndie.pisar.app.ui.LibrarySidebar
 import io.github.youndie.pisar.app.ui.McpActions
+import io.github.youndie.pisar.app.ui.NAV_SETTINGS
 import io.github.youndie.pisar.app.ui.ProcessingActions
 import io.github.youndie.pisar.app.ui.ProcessingPanel
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SettingsScreen
+import io.github.youndie.pisar.app.ui.WindowBody
+import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.copyToClipboard
+import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.pipeline.ModelStore
+import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
@@ -58,6 +64,9 @@ import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Dimension
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * The window, on the shell research D6 settled, at the design's reference size, and the menu bar
@@ -111,6 +120,14 @@ fun main() {
         val mcpState by mcp.state.collectAsState()
         val processing by processor.state.collectAsState()
         var retentionDays by remember { mutableStateOf(retention.days()) }
+        var query by remember { mutableStateOf("") }
+        val zone = remember { ZoneId.systemDefault() }
+        // The library's «Сегодня» and «Вчера» are this Mac's days.
+        val clock: () -> Instant = Instant::now
+        val today = { clock().atZone(zone).toLocalDate() }
+        // The library is read again whenever processing moves, so a meeting appears once it is imported.
+        var meetings by remember { mutableStateOf(emptyList<Meeting>()) }
+        LaunchedEffect(processing) { meetings = withContext(Dispatchers.IO) { store.meetings() } }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -149,23 +166,35 @@ fun main() {
                 AppFrame(
                     // Closing the window while recording keeps the recording: it stays in the menu bar.
                     onCloseRequest = { if (running) windowVisible = false else quit() },
-                    state = rememberWindowState(size = DpSize(1280.dp, 800.dp)),
+                    state = rememberWindowState(size = WindowLayout.Reference),
                     visible = windowVisible,
                     title = "pisar",
                     // macOS's own 28 dp clips the kit's 48 dp buttons; the design's bar is 52 dp (RQ8).
                     style = TitleBarStyle.forHost().copy(height = 52.dp),
-                    actions = {
-                        RecordButton(state, actions)
-                        ToonButton(
-                            if (settingsOpen) "Назад" else "Настройки",
-                            onClick = { settingsOpen = !settingsOpen },
-                            variant = ToonButtonVariant.Text,
-                        )
-                    },
+                    // The design lays the bar on the window's stage and writes no title in it (B-26); the
+                    // window keeps "pisar" for the system.
+                    showTitle = false,
+                    background = { ToonStage(Modifier.matchParentSize()) },
+                    actions = { RecordButton(state, actions) },
                 ) {
-                    ToonStage(Modifier.fillMaxSize()) {
-                        // Content keeps 8 dp from the edges, where appframe's resize strip lies.
-                        Column(Modifier.padding(8.dp)) {
+                    LaunchedEffect(window) {
+                        val min = WindowLayout.Minimum
+                        window.minimumSize = Dimension(min.width.value.toInt(), min.height.value.toInt())
+                    }
+                    WindowBody(
+                        modifier = Modifier.weight(1f),
+                        sidebar = { width ->
+                            LibrarySidebar(
+                                groups = libraryGroups(meetings, today(), zone),
+                                width = width,
+                                query = query,
+                                onQuery = { query = it },
+                                settingsOpen = settingsOpen,
+                                onNav = { id -> if (id == NAV_SETTINGS) settingsOpen = !settingsOpen },
+                            )
+                        },
+                    ) {
+                        Column {
                             ProcessingPanel(processing, processingActions)
                             if (settingsOpen) {
                                 SettingsScreen(
@@ -218,7 +247,8 @@ internal fun ToonTitleBarColors(content: @Composable () -> Unit) {
     val c = Toon.colors
     val scheme =
         lightColorScheme(
-            surfaceVariant = c.surface,
+            // The bar draws no colour of its own over the frame's background; its glyphs take onSurfaceVariant.
+            surfaceVariant = c.stage,
             onSurfaceVariant = c.text,
             surface = c.surface,
             onSurface = c.text,

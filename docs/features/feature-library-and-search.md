@@ -6,7 +6,7 @@ status: active
 owner: unassigned
 involved_services:
   - store
-client_entries: []
+client_entries: [screen-library]
 api: []
 tags: [store]
 ---

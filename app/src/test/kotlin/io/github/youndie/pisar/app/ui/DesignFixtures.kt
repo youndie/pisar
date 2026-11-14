@@ -1,7 +1,10 @@
 package io.github.youndie.pisar.app.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import io.github.youndie.pisar.app.mcp.McpState
 import io.github.youndie.pisar.app.recording.Capture
 import io.github.youndie.pisar.app.recording.Levels
@@ -11,8 +14,11 @@ import io.github.youndie.pisar.app.recording.builtIn
 import io.github.youndie.pisar.app.recording.chrome
 import io.github.youndie.pisar.app.recording.jabra
 import io.github.youndie.pisar.app.recording.zoom
+import io.github.youndie.toon.component.ToonTitleBar
+import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
 import io.github.youndie.toon.theme.ToonThemes
+import io.github.youndie.toon.tokens.ToonTokens
 import io.github.youndie.viddik.annotations.ViddikScreenshot
 import java.io.File
 import java.time.Instant
@@ -158,3 +164,45 @@ fun SettingsMcpOn() =
             zone = moscow,
         )
     }
+
+// B-26: the window — stage, title bar, sidebar, split handle — with nothing recorded yet, at both sizes
+// in the three themes. A fixture has no window controls, so the title bar draws their places, as the
+// design does; in the app appframe draws the controls there.
+@Composable
+private fun LibraryEmptyIn(theme: ToonTokens) =
+    ToonTheme(theme, reduceMotion = true) {
+        ToonStage(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                ToonTitleBar("", trafficSlots = true) { RecordButton(RecordingState.Idle, Recording) }
+                WindowBody(sidebar = { width ->
+                    LibrarySidebar(emptyList(), width, "", {}, settingsOpen = false, onNav = {})
+                }) {
+                    RecordingScreen(RecordingState.Idle, Recording)
+                }
+            }
+        }
+    }
+
+@ViddikScreenshot(group = "Library", name = "Empty_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun LibraryEmptyLight() = LibraryEmptyIn(ToonThemes.InkGouacheLight)
+
+@ViddikScreenshot(group = "Library", name = "Empty_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun LibraryEmptyNight() = LibraryEmptyIn(ToonThemes.InkGouacheNight)
+
+@ViddikScreenshot(group = "Library", name = "Empty_BrightCel", width = 1280, height = 800)
+@Composable
+fun LibraryEmptyCel() = LibraryEmptyIn(ToonThemes.BrightCel)
+
+@ViddikScreenshot(group = "Library", name = "Empty_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryEmptyLightSmall() = LibraryEmptyIn(ToonThemes.InkGouacheLight)
+
+@ViddikScreenshot(group = "Library", name = "Empty_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryEmptyNightSmall() = LibraryEmptyIn(ToonThemes.InkGouacheNight)
+
+@ViddikScreenshot(group = "Library", name = "Empty_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun LibraryEmptyCelSmall() = LibraryEmptyIn(ToonThemes.BrightCel)

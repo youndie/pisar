@@ -3,11 +3,13 @@ package io.github.youndie.pisar.app.ui
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -28,7 +30,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.recording.Capture
 import io.github.youndie.pisar.app.recording.DEFAULT_MICROPHONE
@@ -42,7 +47,11 @@ import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonRadioGroup
+import io.github.youndie.toon.component.ToonRecordButton
+import io.github.youndie.toon.component.ToonRecordState
 import io.github.youndie.toon.component.ToonTextField
+import io.github.youndie.toon.component.ToonTitleCard
+import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
 import io.github.youndie.toon.tokens.ToonTypeScale
@@ -186,8 +195,9 @@ fun RecordingScreen(
 }
 
 /**
- * The title bar's record button: it opens the sheet while nothing is recorded and shows the timer
- * while something is (screen-recording, section 0).
+ * The title bar's record button, the kit's (B-26): «Записать» opens the sheet while nothing is recorded,
+ * «Стоп» with the time stops what is (screen-recording, section 0). While the sheet is open it does
+ * nothing; while the companion starts or stops it is grey and inert, its spinner turning.
  */
 @Composable
 fun RecordButton(
@@ -196,54 +206,80 @@ fun RecordButton(
     modifier: Modifier = Modifier,
 ) {
     val tagged = modifier.testTag("titlebar-record")
-    when (state) {
-        RecordingState.Idle, is RecordingState.StartFailed, is RecordingState.Ended -> {
-            ToonButton(
-                "Записать",
-                onClick = actions::openSetup,
-                modifier = tagged,
-                variant = ToonButtonVariant.Outlined,
-            )
-        }
+    val look =
+        when (state) {
+            RecordingState.Idle, is RecordingState.StartFailed, is RecordingState.Ended -> {
+                ToonRecordState.Idle to
+                    actions::openSetup
+            }
 
-        is RecordingState.Recording -> {
-            ToonButton("● ${rememberElapsed(state.capture.startedAtNanos)}", onClick = {}, modifier = tagged)
-        }
+            is RecordingState.Setup, is RecordingState.SetupNoSource -> {
+                ToonRecordState.Idle to {}
+            }
 
-        is RecordingState.Silent -> {
-            ToonButton("● ${rememberElapsed(state.capture.startedAtNanos)}", onClick = {}, modifier = tagged)
-        }
+            is RecordingState.Recording, is RecordingState.Silent -> {
+                ToonRecordState.Recording to {}
+            }
 
-        is RecordingState.Setup, is RecordingState.SetupNoSource -> {
-            ToonButton(
-                "Записать",
-                onClick = {},
-                modifier = tagged,
-                variant = ToonButtonVariant.Outlined,
-                enabled = false,
-            )
+            is RecordingState.Starting, RecordingState.Stopping -> {
+                ToonRecordState.Stopping to {}
+            }
         }
-
-        is RecordingState.Starting, RecordingState.Stopping -> {
-            ToonButton(
-                "Записать",
-                onClick = {},
-                modifier = tagged,
-                variant = ToonButtonVariant.Outlined,
-                loading = true,
-            )
+    val since =
+        when (state) {
+            is RecordingState.Recording -> state.capture.startedAtNanos
+            is RecordingState.Silent -> state.capture.startedAtNanos
+            else -> null
         }
-    }
+    ToonRecordButton(
+        state = look.first,
+        onStart = look.second,
+        onStop = actions::stop,
+        modifier = tagged,
+        elapsed = since?.let { rememberClock(it) } ?: "00:00:00",
+        recordLabel = "Записать",
+        stopLabel = "Стоп",
+        savingLabel = if (state is RecordingState.Starting) "Запускаю" else "Сохраняю",
+    )
 }
 
 /** How the screen names a source: all system sound in the app's words, an application by its name. */
 fun ControlMessage.Source.label(): String = if (id == SystemSource.id) "Весь звук системы" else name
 
+/**
+ * `Library_Empty`'s content, as the design's placeholder draws it (`PisarPlaceholderView`, B-26): the
+ * empty title card, a line on what the app does, and the third way into a recording. The paper panel
+ * the design lays it on is not in the kit yet, so it stands on the window's stage.
+ */
 @Composable
 private fun EmptyLibrary(actions: RecordingActions) {
-    Column(Modifier.testTag("Library_Empty"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Line("Записей пока нет", ToonTypeScale.Title)
-        ToonButton("Записать", onClick = actions::openSetup, modifier = Modifier.testTag("library-record"))
+    BoxWithConstraints(Modifier.testTag("Library_Empty"), contentAlignment = Alignment.Center) {
+        // The design's sizes are taken from the whole pane; this box is inside the screen's 24 dp.
+        val card = minOf(420.dp, maxWidth + 48.dp - 80.dp)
+        val tall = maxHeight + 48.dp >= 560.dp
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ToonTitleCard(
+                variant = ToonTitleCardVariant.Empty,
+                title = "Пока тихо",
+                sub = "Здесь появятся созвоны",
+                width = card,
+                height = if (tall) 250.dp else 200.dp,
+            )
+            // The design's note is 15 px at weight 500; the kit's scale has 15 px at 400 only (Body), and a
+            // consumer cannot make a step of its own. Its Cyrillic is in the kit's backing face.
+            ToonText(
+                "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся на этом Mac.",
+                ToonTypeScale.Body,
+                Modifier.widthIn(max = 420.dp),
+                textAlign = TextAlign.Center,
+            )
+            ToonButton(
+                "Записать созвон",
+                onClick = actions::openSetup,
+                modifier = Modifier.padding(top = 6.dp).testTag("library-record"),
+                width = 220.dp,
+            )
+        }
     }
 }
 
@@ -498,6 +534,24 @@ private fun Line(
  * fixture rendered, and the golden flipped between 12:07 and 12:08 (B-39).
  */
 val LocalNanoClock = staticCompositionLocalOf<() -> Long> { System::nanoTime }
+
+/** The time since [since] as the kit's record button shows it, «00:12:07», on [LocalNanoClock], each second. */
+@Composable
+private fun rememberClock(since: Long): String {
+    val now = LocalNanoClock.current
+    val text by produceState(clock(now() - since), since, now) {
+        while (true) {
+            delay(1_000)
+            value = clock(now() - since)
+        }
+    }
+    return text
+}
+
+private fun clock(nanos: Long): String {
+    val seconds = (nanos / 1_000_000_000).coerceAtLeast(0)
+    return listOf(seconds / 3600, seconds / 60 % 60, seconds % 60).joinToString(":") { it.toString().padStart(2, '0') }
+}
 
 /** `mm:ss` since [since], on [LocalNanoClock], once a second. */
 @Composable

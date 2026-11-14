@@ -56,9 +56,11 @@ permissions (B-03, research D17).
 
 ## 0. Entry point and visibility
 
-- **Entry point:** the record button in the title bar (appframe's `actions` slot); «Записать» in the
-  menu bar item's menu; the button of the empty library, which `Library_Empty` will draw.
-- **Shown when:** always. While a recording runs the title bar's button shows its timer and the menu
+- **Entry point:** the record button in the title bar (appframe's `actions` slot), the kit's
+  `ToonRecordButton` since [B-26](../backlog/B-26-window-shell.md); «Записать» in the menu bar item's
+  menu; «Записать созвон» of the empty library ([screen-library.md](screen-library.md), `Empty`).
+- **Shown when:** always. While a recording runs the title bar's button reads «Стоп» with its timer and
+  stops it, and the menu
   bar's mark is a red dot. Closing the window while recording only hides it: the recording keeps
   running and the menu bar reopens it.
 
@@ -77,8 +79,8 @@ state by that name.
 - [x] **Silent:** the panel, and a line saying the call has been flat for 10 s and what that usually means
 - [x] **Stopping:** the companion has been told to stop and the files are being closed; the button is busy
 
-Two states outside the screen's list stand in for screens not built: the app's empty state is tagged
-`Library_Empty`, and a finished recording is tagged `RecordingEnded` — where `Meeting_Processing` will
+Two states outside the screen's list belong to other screens: the app's empty state is the library's
+`Empty` ([screen-library.md](screen-library.md)), and a finished recording is tagged `RecordingEnded` — where `Meeting_Processing` will
 take over — saying whether the meeting was stored, and why it ended if it was not stopped.
 
 ## 2. API integration

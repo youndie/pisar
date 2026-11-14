@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (9)
+## Open (8)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -61,10 +61,9 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-26](docs/backlog/B-26-window-shell.md) `[ ]` | The window: title bar, sidebar, split handle, two sizes | P2 | M | B-10, B-33 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 
-## Closed (30)
+## Closed (31)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -106,6 +105,7 @@ measurement that caused it.
 
 **The screens per the design, with parity against the references**
 
+- [B-26](docs/backlog/B-26-window-shell.md) `[x]` - The window: title bar, sidebar, split handle, two sizes
 - [B-27](docs/backlog/B-27-design-parity-gate.md) `[x]` - A screenshot test per designed state, checked in CI
 - [B-28](docs/backlog/B-28-freeze-design-and-references.md) `[x]` - Freeze the design in the repository and export one reference PNG per artboard
 - [B-29](docs/backlog/B-29-desktop-components-home.md) `[x]` - Decide where the nine desktop components and the hover rule are built

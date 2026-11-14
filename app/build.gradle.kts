@@ -24,8 +24,8 @@ dependencies {
     // StateFlow for the screens' state holders.
     implementation(wip.kotlinx.coroutines.core)
     // The kit and the shell (research D6). toon-core has no release; the build is pinned.
-    implementation("io.github.youndie:toon-core-desktop:0.1.0.37")
-    implementation("io.github.youndie:appframe-desktop:0.3.0")
+    implementation("io.github.youndie:toon-core-desktop:0.1.0.38")
+    implementation("io.github.youndie:appframe-desktop:0.3.1.47")
     testImplementation(kotlin("test"))
     // The Recording screen's states, clicked through on the real content (B-16).
     testImplementation(wip.compose.ui.test)

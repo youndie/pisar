@@ -333,6 +333,12 @@ orders of magnitude of headroom at 60 Hz. D6's "candidate" becomes the decision 
 on the classpath, unseen. A colour parameter on `AppFrame` would remove the bridge; that is appframe's
 change to make, not a blocker.
 
+*Amended 2026-11-14 by [B-26](../backlog/B-26-window-shell.md).* The design lays the bar on the window's
+textured stage with no title, which a bar coloured through the bridge could not draw: appframe's bar was
+a `Surface` the content could not lie under. appframe 0.3.1.47 (`youndie/appframe#74`, in reposilite
+`/releases`, not on Central) takes a `background` drawn under the whole frame — the bar then draws no
+colour — and `showTitle`. The bridge shrinks to one colour, the controls' glyphs (`onSurfaceVariant`).
+
 **Consequence 7 — JVM 25 reaches packaging.** RQ2 packages a JDK 25 runtime. *Hypothesis:* some JDK
 25 builds ship without `jmods`, and jpackage then links from the run-time image instead; RQ2 finds out
 on the JDK it uses.
