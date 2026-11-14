@@ -173,19 +173,25 @@ class VoiceSeparationStudyTest {
                     if (audio.size < rate) null else d.embed(audio.toFloatArray())
                 }
             val secs = folded.groupBy { it.speaker }.mapValues { (_, t) -> t.sumOf { it.end - it.start }.toInt() }
-            println(
+            report(
                 "STUDY whole: found ${found.map {
                     it.speaker
                 }.distinct().size} clusters, folded to $secs, turns ${folded.size}, wall ${(System.nanoTime() - t0) / 1_000_000_000}s",
             )
-            println("STUDY whole reference: ${score(folded.filter { it.start < 360 })}")
+            report("STUDY whole reference: ${score(folded.filter { it.start < 360 })}")
             folded.groupBy { (it.start / 600).toInt() }.toSortedMap().forEach { (k, t) ->
-                println(
+                report(
                     "STUDY whole ${k * 10} min: " +
                         t.groupBy { it.speaker }.mapValues { (_, v) -> v.sumOf { it.end - it.start }.toInt() },
                 )
             }
         }
+    }
+
+    /** A study line: printed, and appended to STUDY_OUT when set, which outlives the test's own report. */
+    private fun report(line: String) {
+        println(line)
+        System.getenv("STUDY_OUT")?.let { File(it).appendText(line + "\n") }
     }
 
     private fun norm(v: FloatArray): FloatArray {
