@@ -99,8 +99,6 @@ internal object Attribution {
         return if (gap <= NEAREST_SECONDS) nearest.voice else null
     }
 
-    /** Raw diarizer numbers to `voice-1`, `voice-2`, … in the order the voices are first heard. */
-
     /**
      * The diarizer's crumbs folded into its voices: a cluster with less than [MIN_VOICE_SECONDS] of speech
      * goes to the voice whose [embedding] is nearest, or, too short to embed, to the voice of the nearest
@@ -135,6 +133,61 @@ internal object Attribution {
         return turns.map { t -> into[t.speaker]?.let { t.copy(speaker = it) } ?: t }
     }
 
+    /**
+     * The clusterer's voices merged where they are one person: each cluster's [embedding], taken from its
+     * own longest speech, against every other's, merged by complete linkage while the farthest pair of two
+     * groups is nearer than [distance]. The clusterer's threshold that keeps a host apart from a guest
+     * splits each of them further on a long call — 21 voices on two hours of two people and a third in a
+     * second video, the host's and the guest's own clusters alternating mid-sentence — and its chunks'
+     * embeddings are too noisy to put them back; embeddings of 20 s of each cluster are not. On that call
+     * every merge within one person came at 0.27 or nearer, the host's group and the guest's merged at
+     * 0.40, the podcast and the second video's speaker at 0.44 (B-06, 2026-11-14). A cluster too short to
+     * embed is left as it is. Merged turns take the speaker of the group's largest cluster.
+     */
+    fun mergeVoices(
+        turns: List<Turn>,
+        distance: Double = MERGE_DISTANCE,
+        embedding: (List<Turn>) -> FloatArray?,
+    ): List<Turn> {
+        val bySpeaker = turns.groupBy { it.speaker }
+        val embedded = bySpeaker.mapNotNull { (s, own) -> embedding(own)?.let { s to it } }.toMap()
+        val groups = embedded.keys.map { mutableListOf(it) }.toMutableList()
+
+        fun farthest(
+            a: List<Int>,
+            b: List<Int>,
+        ) = a.maxOf { x -> b.maxOf { y -> 1 - cosine(embedded.getValue(x), embedded.getValue(y)) } }
+        while (groups.size > 1) {
+            var best = Double.MAX_VALUE
+            var pair = 0 to 0
+            for (i in groups.indices) {
+                for (j in i + 1 until groups.size) {
+                    val d = farthest(groups[i], groups[j])
+                    if (d < best) {
+                        best = d
+                        pair = i to j
+                    }
+                }
+            }
+            if (best >= distance) break
+            groups[pair.first] += groups.removeAt(pair.second)
+        }
+        val seconds = bySpeaker.mapValues { (_, own) -> own.sumOf { it.end - it.start } }
+        val into =
+            groups
+                .flatMap { g ->
+                    val main = g.maxBy { seconds.getValue(it) }
+                    g.map { it to main }
+                }.toMap()
+        return turns.map { t -> into[t.speaker]?.let { t.copy(speaker = it) } ?: t }
+    }
+
+    /**
+     * [mergeVoices]'s cosine distance: between the 0.27 of the last merge within one person and the 0.40 of
+     * the first across two, on the one long call measured (B-06, 2026-11-14) — a margin of 0.05 a side.
+     */
+    const val MERGE_DISTANCE = 0.35
+
     private fun nearestInTime(
         own: List<Turn>,
         voices: List<Turn>,
@@ -161,6 +214,7 @@ internal object Attribution {
     /** A cluster with less speech than this is a crumb, not a voice. */
     const val MIN_VOICE_SECONDS = 10.0
 
+    /** Raw diarizer numbers to `voice-1`, `voice-2`, … in the order the voices are first heard. */
     fun name(turns: List<Turn>): List<VoiceTurn> {
         val ids = mutableMapOf<Int, String>()
         return turns.sortedBy { it.start }.map { t ->

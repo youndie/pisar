@@ -36,7 +36,10 @@ private class FakeRecognizer(
     override fun close() = Unit
 }
 
-/** Speaker 7 until 2.5 s, speaker 2 after; an embedding that is the number of samples it was given. */
+/**
+ * Speaker 7 until 2.5 s, speaker 2 after; an embedding that is the number of samples it was given, on an
+ * axis of its own for each speaker's length, so that the two do not sound alike and stay apart.
+ */
 private class FakeDiarizer : Diarizer {
     override val model = "fake-diarizer"
     var samples = 0
@@ -53,7 +56,8 @@ private class FakeDiarizer : Diarizer {
         return listOf(Turn(2.5, 6.0, 2), Turn(0.0, 2.5, 7))
     }
 
-    override fun embed(samples: FloatArray) = floatArrayOf(samples.size.toFloat())
+    override fun embed(samples: FloatArray) =
+        samples.size.toFloat().let { if (samples.size <= 40_000) floatArrayOf(it, 0f) else floatArrayOf(0f, it) }
 
     override fun close() = Unit
 }
@@ -123,7 +127,7 @@ class TranscriptionPipelineTest {
         assertEquals(6 * 16_000, diarizer.samples) // the 48 kHz call, at the diarizer's 16 kHz
         assertEquals(listOf("voice-1", TranscriptSegment.ME, "voice-2"), transcript.segments.map { it.speaker })
         assertEquals(listOf("voice-1" to 2.5, "voice-2" to 3.5), transcript.voices.map { it.id to it.seconds })
-        assertEquals(listOf(listOf(40_000f), listOf(56_000f)), transcript.voices.map { it.embedding })
+        assertEquals(listOf(listOf(40_000f, 0f), listOf(0f, 56_000f)), transcript.voices.map { it.embedding })
         assertEquals("fake-diarizer", transcript.diarizer)
         assertEquals(
             listOf(Progress.UNMEASURED, 0.5, 1.0),

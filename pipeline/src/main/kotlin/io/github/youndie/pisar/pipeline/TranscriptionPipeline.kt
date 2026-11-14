@@ -81,14 +81,12 @@ public class TranscriptionPipeline(
                 progress.report(PipelineStage.Diarization, Progress.UNMEASURED)
                 // The expected participants' count is not given to the clusterer: told two, it gave one of
                 // the two places to a two-second crumb and put host and guest together (B-06, 2026-11-14).
-                // The threshold separates them, and the crumbs are folded in after.
+                // The threshold separates them; the crumbs are folded in after, and the clusters one person
+                // was split into are merged back by their own embeddings.
                 val found = diarizer.diarize(samples, null) { progress.report(PipelineStage.Diarization, it) }
+                val embed = { own: List<Turn> -> embedding(own.map { VoiceTurn("", it.start, it.end) }, samples) }
                 turns =
-                    Attribution.name(
-                        Attribution.foldCrumbs(
-                            found,
-                        ) { own -> embedding(own.map { VoiceTurn("", it.start, it.end) }, samples) },
-                    )
+                    Attribution.name(Attribution.mergeVoices(Attribution.foldCrumbs(found, embed), embedding = embed))
                 voices = voices(turns, samples)
                 progress.report(PipelineStage.Diarization, 1.0)
             } else {
