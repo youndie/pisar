@@ -73,6 +73,20 @@ internal class PcmWav(
         return out
     }
 
+    /** [count] frames from [from] as they are stored: interleaved 16-bit samples, short at the end. */
+    fun samples(
+        from: Long,
+        count: Int,
+    ): ShortArray {
+        val n = minOf(count.toLong(), (frames - from).coerceAtLeast(0)).toInt()
+        val raw =
+            ByteBuffer
+                .wrap(
+                    bytes(dataOffset + from * 2 * channels, n * 2 * channels),
+                ).order(ByteOrder.LITTLE_ENDIAN)
+        return ShortArray(n * channels) { raw.getShort(it * 2) }
+    }
+
     private fun bytes(
         at: Long,
         n: Int,

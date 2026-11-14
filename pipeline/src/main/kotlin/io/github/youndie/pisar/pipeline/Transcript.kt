@@ -3,16 +3,22 @@ package io.github.youndie.pisar.pipeline
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** The two channels of a recording (B-14): the call's audio, and the owner's microphone. */
+/**
+ * The two channels of a recording (B-14): the call's audio, and the owner's microphone. [file] is the WAV
+ * the recorder writes, [compressed] the Ogg Opus file a processed recording keeps instead (B-55), [key]
+ * the name the store and the transcript give the channel.
+ */
 @Serializable
 public enum class Channel(
     internal val file: String,
+    internal val compressed: String,
+    public val key: String,
 ) {
     @SerialName("call")
-    Call("call.wav"),
+    Call("call.wav", "call.opus", "call"),
 
     @SerialName("microphone")
-    Microphone("mic.wav"),
+    Microphone("mic.wav", "mic.opus", "microphone"),
 }
 
 /**

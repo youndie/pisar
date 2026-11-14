@@ -113,6 +113,25 @@ class MeetingPlayerTest {
     }
 
     @Test
+    fun `an Ogg Opus recording opens at the second asked and is not skipped into again`() {
+        val sink = Sink()
+        val asked = mutableListOf<Double>()
+        val player =
+            MeetingPlayer(
+                open = { wav(2f, 1, 1, 2, 3, 4, 5) },
+                openOpus = { _, from ->
+                    asked += from
+                    wav(2f, 1, 30, 40, 50)
+                },
+                line = { sink.line },
+            )
+        player.play("m", listOf(File("call.wav"), File("mic.opus")), from = 1.0)
+        assertTrue(sink.closed.await(5, TimeUnit.SECONDS))
+        assertEquals(listOf(1.0), asked)
+        assertEquals(listOf(33, 44, 55), samples(sink.written.toByteArray()))
+    }
+
+    @Test
     fun `a recording at another rate is not summed in, and seeking moves without playing`() {
         val sink = Sink()
         val player =

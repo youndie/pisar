@@ -258,4 +258,51 @@ class ProcessorTest {
         processor.retry()
         assertIs<ProcessingState.NeedsModels>(processor.await { it is ProcessingState.NeedsModels })
     }
+
+    @Test
+    fun `a processed recording keeps its audio as Ogg Opus, and the store lists that file`() {
+        installAll()
+        val dir = recording("20261113-100000-aaaa0021")
+        processor().process(dir)
+        val id = dir.name
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (System.nanoTime() < deadline && store.audio(id).none { it.file.name == "call.opus" }) Thread.sleep(5)
+        val audio = store.audio(id).single()
+        assertEquals(dir.resolve("call.opus").absolutePath, audio.file.absolutePath)
+        assertEquals(dir.resolve("call.opus").length(), audio.bytes)
+        assertTrue(!dir.resolve("call.wav").exists())
+    }
+
+    @Test
+    fun `a meeting made before compression is compressed at start`() {
+        installAll()
+        val dir = recording("20261113-100000-aaaa0022")
+        store.import(
+            dir.also { it.resolve("transcript.json").writeText("""{"model":"m","audioSeconds":4.0,"segments":[]}""") },
+        )
+        assertEquals(
+            "call.wav",
+            store
+                .audio(dir.name)
+                .single()
+                .file.name,
+        )
+        processor().compressStored()
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (System.nanoTime() < deadline && store
+                .audio(dir.name)
+                .single()
+                .file.name != "call.opus"
+        ) {
+            Thread.sleep(5)
+        }
+        assertEquals(
+            "call.opus",
+            store
+                .audio(dir.name)
+                .single()
+                .file.name,
+        )
+        assertTrue(!dir.resolve("call.wav").exists())
+    }
 }

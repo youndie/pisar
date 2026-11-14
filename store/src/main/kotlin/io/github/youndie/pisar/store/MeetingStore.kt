@@ -389,6 +389,25 @@ public class MeetingStore private constructor(
                 m.id
             }
 
+    /**
+     * A channel's audio now in [file] (B-55): the recording compressed from WAV to Ogg Opus, its path and
+     * size as the library and `Settings` count it.
+     */
+    @Synchronized
+    public fun replaceAudio(
+        meetingId: String,
+        channel: String,
+        file: File,
+    ) {
+        update(
+            "UPDATE audio_files SET path = ?, bytes = ? WHERE meeting_id = ? AND channel = ?",
+            file.absolutePath,
+            file.length(),
+            meetingId,
+            channel,
+        )
+    }
+
     /** `Meeting_AutoNamed`, undone for one voice: the name a profile gave it is taken back. */
     @Synchronized
     public fun undoAutoName(

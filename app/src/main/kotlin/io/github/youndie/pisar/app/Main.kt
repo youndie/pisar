@@ -140,7 +140,10 @@ fun main() {
     val retention = AudioRetention(paths.data.resolve("audio-retention-days")).also { it.apply(store) }
     // A stored recording becomes a meeting by itself: transcribed, diarized, imported (B-36).
     val processor =
-        Processor(ModelStore(paths.models), store).also { it.resume(paths.data.resolve("recordings")) }
+        Processor(ModelStore(paths.models), store).also {
+            it.resume(paths.data.resolve("recordings"))
+            it.compressStored()
+        }
     val processingActions =
         object : ProcessingActions {
             override fun installModels() = processor.installModels()
@@ -523,7 +526,14 @@ fun main() {
                                             MeetingAudio(
                                                 playing = mine && heard.playing,
                                                 seconds = if (mine) heard.seconds else 0.0,
-                                                onPlay = { from -> player.play(id, audioFiles, from) },
+                                                // Read again at play: the recording may have moved to Ogg Opus since the meeting opened (B-55).
+                                                onPlay = { from ->
+                                                    player.play(
+                                                        id,
+                                                        store.audio(id).map { it.file }.filter { it.isFile },
+                                                        from,
+                                                    )
+                                                },
                                                 onPause = player::pause,
                                                 onSeek = { player.seek(id, it) },
                                                 deleted = audioGone,

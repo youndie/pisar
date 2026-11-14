@@ -8,6 +8,7 @@ import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.pipeline.ParakeetRecognizer
 import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.pipeline.Recognizer
+import io.github.youndie.pisar.pipeline.RecordingCompression
 import io.github.youndie.pisar.pipeline.SherpaDiarizer
 import io.github.youndie.pisar.pipeline.TranscriptionPipeline
 import io.github.youndie.pisar.store.MeetingStore
@@ -153,6 +154,38 @@ class Processor(
         return left
     }
 
+    /**
+     * Queues, behind whatever is being processed, the compression of every meeting whose recording still
+     * holds WAV (B-55): the meetings made before compression existed, or one an app quit left half done.
+     */
+    fun compressStored() {
+        executor.execute {
+            store
+                .meetings()
+                .filter { RecordingCompression.pending(it.directory) }
+                .forEach { compress(it.directory, it.id) }
+        }
+    }
+
+    /**
+     * [recording]'s channels to Ogg Opus, the store following each before its WAV goes. A failure keeps the
+     * WAV, which plays as before: compression saves space and nothing else depends on it.
+     */
+    private fun compress(
+        recording: File,
+        meetingId: String,
+    ) {
+        try {
+            RecordingCompression.compress(
+                recording,
+            ) { channel, file -> store.replaceAudio(meetingId, channel.key, file) }
+        } catch (e: IOException) {
+            System.err.println("pisar: $recording stays WAV: ${e.message}")
+        } catch (e: RuntimeException) {
+            System.err.println("pisar: $recording stays WAV: ${e.message}")
+        }
+    }
+
     /** The owner agreed to the download: install what is missing, then go on with the queue. */
     fun installModels() {
         executor.execute(::installThenDrain)
@@ -202,6 +235,7 @@ class Processor(
                 }
             val id = store.import(recording)
             mutable.value = ProcessingState.Done(recording, id, transcript.segments.size, transcript.voices.size)
+            compress(recording, id)
         } catch (e: IOException) {
             mutable.value = ProcessingState.Failed(recording, e.message ?: e.javaClass.simpleName)
         } catch (e: RuntimeException) {

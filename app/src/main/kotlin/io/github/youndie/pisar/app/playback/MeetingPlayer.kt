@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app.playback
 
+import io.github.youndie.pisar.pipeline.OggOpusReader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,11 +21,13 @@ data class PlayerState(
 
 /**
  * Plays a meeting's audio (B-44): its recordings — the call and the microphone, each its own 16-bit
- * WAV — mixed into one line from any second on. Recordings of different rates cannot be summed sample by
+ * WAV, or Ogg Opus once processed (B-55) — mixed into one line from any second on. Recordings of different rates cannot be summed sample by
  * sample, so then the first plays alone. One thread plays; [state] says where it is.
  */
 class MeetingPlayer(
     private val open: (File) -> AudioInputStream = AudioSystem::getAudioInputStream,
+    /** An Ogg Opus recording (B-55), opened already at the second asked: it seeks by page, not by decoding. */
+    private val openOpus: (File, Double) -> AudioInputStream = { file, from -> OggOpusReader(file).stream(from) },
     private val line: (AudioFormat) -> SourceDataLine = AudioSystem::getSourceDataLine,
 ) : AutoCloseable {
     private val mutable = MutableStateFlow(PlayerState())
@@ -103,7 +106,12 @@ class MeetingPlayer(
         fun report(value: PlayerState) {
             if (!playback.stopped && run === playback) mutable.value = value
         }
-        val streams = files.mapNotNull { runCatching { open(it) }.getOrNull() }
+        // Each stream, and whether it opened at [from] already: an Opus file seeks itself, a WAV is skipped into.
+        val opened =
+            files.mapNotNull { f ->
+                runCatching { if (f.extension == "opus") openOpus(f, from) to true else open(f) to false }.getOrNull()
+            }
+        val streams = opened.map { it.first }
         try {
             val first = streams.firstOrNull() ?: return report(mutable.value.copy(playing = false))
             val rate = first.format.sampleRate
@@ -111,7 +119,9 @@ class MeetingPlayer(
             val channels = mixed.maxOf { it.format.channels }
             val out = AudioFormat(rate, 16, channels, true, false)
             val skip = (from * rate).roundToLong().coerceAtLeast(0)
-            mixed.forEach { it.skipFully(skip * it.format.frameSize) }
+            opened.filter { (s, positioned) -> !positioned && s in mixed }.forEach { (s, _) ->
+                s.skipFully(skip * s.format.frameSize)
+            }
             if (playback.stopped) return
             val sink = line(out)
             playback.sink = sink

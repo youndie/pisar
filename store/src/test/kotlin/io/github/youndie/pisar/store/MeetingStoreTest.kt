@@ -165,6 +165,27 @@ class MeetingStoreTest {
     }
 
     @Test
+    fun `a channel moved to Ogg Opus is listed at its new path and size`() {
+        processed()
+        MeetingStore.open(database, clock).use { store ->
+            val id = store.import(recording)
+            val opus = recording.resolve("call.opus").apply { writeBytes(ByteArray(123)) }
+            store.replaceAudio(id, "call", opus)
+            val call = store.audio(id).single { it.channel == "call" }
+            assertEquals(opus.absolutePath, call.file.absolutePath)
+            assertEquals(123, call.bytes)
+            assertEquals(
+                recording.resolve("mic.wav").absolutePath,
+                store
+                    .audio(id)
+                    .single {
+                        it.channel == "microphone"
+                    }.file.absolutePath,
+            )
+        }
+    }
+
+    @Test
     fun `a meeting stored once is left as it is unless it is replaced`() {
         processed()
         MeetingStore.open(database, clock).use { store ->
