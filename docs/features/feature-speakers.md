@@ -66,7 +66,7 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 | Service | Code |
 |---|---|
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` — the echo rule, the split by voice, the numbering |
-| pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` — pyannote segmentation and WeSpeaker behind sherpa-onnx |
+| pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` — pyannote segmentation and TitaNet small behind sherpa-onnx |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` — the call channel at the diarizer's 16 kHz |
 | pipeline | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` — the stages in order |
 | store | `store/src/main/kotlin/io/github/youndie/pisar/store/VoiceMatching.kt` — the cosine, the profile's mean, the match and its thresholds |

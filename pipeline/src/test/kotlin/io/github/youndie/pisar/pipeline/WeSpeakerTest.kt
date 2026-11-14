@@ -20,7 +20,7 @@ class WeSpeakerTest {
             meeting.isFile && reference.isFile
 
     private fun diarizer() =
-        WeSpeakerDiarizer(
+        SherpaDiarizer(
             models.file(ModelManifest.pyannoteSegmentation, "model.int8.onnx"),
             models.file(
                 ModelManifest.wespeaker,
@@ -28,6 +28,8 @@ class WeSpeakerTest {
                     .single()
                     .name,
             ),
+            ModelManifest.wespeaker,
+            threshold = WESPEAKER_THRESHOLD,
         )
 
     /** The reference's turns of one speaker, longest first. */

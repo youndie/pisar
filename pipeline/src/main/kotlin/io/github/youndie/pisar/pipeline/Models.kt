@@ -84,7 +84,10 @@ public object ModelManifest {
                 ),
         )
 
-    /** WeSpeaker ResNet34-LM on VoxCeleb: the voice embedding (research §1.2, consequence 7). */
+    /**
+     * WeSpeaker ResNet34-LM on VoxCeleb: the voice embedding until 2026-11-14 (research §1.2, consequence
+     * 7), kept for the studies that compare it; the app no longer downloads it.
+     */
     public val wespeaker: ModelPackage =
         ModelPackage(
             id = "wespeaker-resnet34-lm",
@@ -105,7 +108,35 @@ public object ModelManifest {
                 ),
         )
 
-    public val all: List<ModelPackage> = listOf(parakeetV3, pyannoteSegmentation, wespeaker)
+    /**
+     * NVIDIA TitaNet small: the voice embedding since 2026-11-14 (B-06). On the hand-marked podcast
+     * excerpt it separated host and guest as WeSpeaker did, in 45 s against 101 s. Size read from the
+     * release through GitHub's API on 2026-11-14; the digest is of the file the B-34 pre-run downloaded
+     * from this URL. Its licence is the NeMo toolkit's (the model's NGC page; NVIDIA/NeMo's LICENSE).
+     */
+    public val titanetSmall: ModelPackage =
+        ModelPackage(
+            id = "nemo-titanet-small",
+            name = "NVIDIA TitaNet small",
+            license = "Apache-2.0",
+            url = "$RELEASES/speaker-recongition-models/nemo_en_titanet_small.onnx",
+            size = 40_257_283,
+            sha256 = null,
+            archive = false,
+            directory = "nemo-titanet-small",
+            files =
+                listOf(
+                    ModelFile(
+                        "nemo_en_titanet_small.onnx",
+                        "ad4a1802485d8b34c722d2a9d04249662f2ece5d28a7a039063ca22f515a789e",
+                    ),
+                ),
+        )
+
+    /** The voice embedding the app diarizes with. */
+    public val speakerEmbedding: ModelPackage = titanetSmall
+
+    public val all: List<ModelPackage> = listOf(parakeetV3, pyannoteSegmentation, speakerEmbedding)
 }
 
 public class ModelException(

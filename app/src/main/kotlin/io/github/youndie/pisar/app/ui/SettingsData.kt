@@ -23,12 +23,12 @@ internal fun size(bytes: Long): String =
 /** The models as `Settings` lists them: recognition, then the two that tell voices apart, as one row. */
 fun modelRows(installed: (ModelPackage) -> Boolean): List<ModelRow> {
     val speech = ModelManifest.parakeetV3
-    val voices = listOf(ModelManifest.pyannoteSegmentation, ModelManifest.wespeaker)
+    val voices = listOf(ModelManifest.pyannoteSegmentation, ModelManifest.speakerEmbedding)
     return listOf(
         ModelRow("Распознавание речи", "Parakeet TDT 0.6B v3 · ${size(speech.size)}", installed(speech)),
         ModelRow(
             "Разделение по голосам",
-            "pyannote 3.0 + WeSpeaker · ${size(voices.sumOf { it.size })}",
+            "pyannote 3.0 + TitaNet · ${size(voices.sumOf { it.size })}",
             voices.all(installed),
         ),
     )

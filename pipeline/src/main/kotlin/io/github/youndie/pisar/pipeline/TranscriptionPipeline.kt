@@ -44,6 +44,7 @@ public class TranscriptionPipeline(
     private val recognizer: Recognizer,
     private val diarizer: Diarizer? = null,
     private val nanos: () -> Long = System::nanoTime,
+    private val mergeDistance: Double = Attribution.MERGE_DISTANCE,
 ) {
     public fun transcribe(
         recording: File,
@@ -86,7 +87,9 @@ public class TranscriptionPipeline(
                 val found = diarizer.diarize(samples, null) { progress.report(PipelineStage.Diarization, it) }
                 val embed = { own: List<Turn> -> embedding(own.map { VoiceTurn("", it.start, it.end) }, samples) }
                 turns =
-                    Attribution.name(Attribution.mergeVoices(Attribution.foldCrumbs(found, embed), embedding = embed))
+                    Attribution.name(
+                        Attribution.mergeVoices(Attribution.foldCrumbs(found, embed), mergeDistance, embed),
+                    )
                 voices = voices(turns, samples)
                 progress.report(PipelineStage.Diarization, 1.0)
             } else {

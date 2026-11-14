@@ -65,7 +65,7 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
-// `./gradlew :pipeline:transcribe -Precording=<dir> [-Pmodels=<dir>]`: one recording of B-14 through
+// `./gradlew :pipeline:transcribe -Precording=<dir> [-Pmodels=<dir>] [-Pmerge=<distance>]`: one recording of B-14 through
 // the pipeline, with its speed (B-17's measurement).
 tasks.register<JavaExec>("transcribe") {
     group = "application"
@@ -74,9 +74,11 @@ tasks.register<JavaExec>("transcribe") {
     mainClass.set("io.github.youndie.pisar.pipeline.TranscribeKt")
     val recording = providers.gradleProperty("recording")
     val models = providers.gradleProperty("models")
+    val merge = providers.gradleProperty("merge")
     argumentProviders.add(
         CommandLineArgumentProvider {
-            listOfNotNull(recording.orNull) + (models.orNull?.let { listOf("--models", it) } ?: emptyList())
+            listOfNotNull(recording.orNull) + (models.orNull?.let { listOf("--models", it) } ?: emptyList()) +
+                (merge.orNull?.let { listOf("--merge", it) } ?: emptyList())
         },
     )
     jvmArgs("--enable-native-access=ALL-UNNAMED")

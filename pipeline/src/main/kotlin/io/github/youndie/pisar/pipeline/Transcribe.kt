@@ -4,9 +4,10 @@ import java.io.File
 import java.util.Locale
 
 /**
- * `transcribe <recording directory> [--models <directory>]`: one recording through the pipeline, and one
- * line of timing — what B-17's acceptance is measured with. The models default to the app's data
- * directory; nothing is downloaded here.
+ * `transcribe <recording directory> [--models <directory>] [--merge <distance>]`: one recording through the
+ * pipeline, and one line of timing — what B-17's acceptance is measured with. The models default to the
+ * app's data directory; nothing is downloaded here. `--merge 0` leaves the clusterer's voices unmerged, so
+ * their own embeddings can be compared afterwards (B-06).
  */
 public fun main(args: Array<String>) {
     val recording = File(args.firstOrNull() ?: error("usage: transcribe <recording directory> [--models <directory>]"))
@@ -18,11 +19,13 @@ public fun main(args: Array<String>) {
     check(store.isInstalled(model)) { "${model.name} is not in $models" }
     val loading = System.nanoTime()
     val segmentation = ModelManifest.pyannoteSegmentation
-    val embedding = ModelManifest.wespeaker
+    val embedding = ModelManifest.speakerEmbedding
+    val merge =
+        args.indexOf("--merge").takeIf { it >= 0 }?.let { args[it + 1].toDouble() } ?: Attribution.MERGE_DISTANCE
     // Diarization runs when its two models are there too; without them the call's segments carry no voice.
     val diarizer =
         if (store.isInstalled(segmentation) && store.isInstalled(embedding)) {
-            WeSpeakerDiarizer(
+            SherpaDiarizer(
                 store.file(segmentation, "model.int8.onnx"),
                 store.file(embedding, embedding.files.single().name),
             )
@@ -31,7 +34,7 @@ public fun main(args: Array<String>) {
         }
     ParakeetRecognizer(store.directory(model)).use { recognizer ->
         val loadSeconds = (System.nanoTime() - loading) / 1e9
-        val t = diarizer.use { TranscriptionPipeline(recognizer, it).transcribe(recording) }
+        val t = diarizer.use { TranscriptionPipeline(recognizer, it, mergeDistance = merge).transcribe(recording) }
         val fields =
             listOf(
                 "recording" to "\"${recording.name}\"",

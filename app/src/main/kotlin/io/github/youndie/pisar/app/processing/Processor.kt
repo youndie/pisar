@@ -8,8 +8,8 @@ import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.pipeline.ParakeetRecognizer
 import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.pipeline.Recognizer
+import io.github.youndie.pisar.pipeline.SherpaDiarizer
 import io.github.youndie.pisar.pipeline.TranscriptionPipeline
-import io.github.youndie.pisar.pipeline.WeSpeakerDiarizer
 import io.github.youndie.pisar.store.MeetingStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,7 +72,7 @@ interface Engines {
     fun diarizer(models: ModelStore): Diarizer
 }
 
-/** Parakeet v3, pyannote segmentation and WeSpeaker (research §1.2, consequences 6 and 7). */
+/** Parakeet v3, pyannote segmentation and TitaNet small (research §1.2, consequences 6 and 7; B-06). */
 object SherpaEngines : Engines {
     override val required: List<ModelPackage> = ModelManifest.all
 
@@ -80,11 +80,11 @@ object SherpaEngines : Engines {
         ParakeetRecognizer(models.directory(ModelManifest.parakeetV3))
 
     override fun diarizer(models: ModelStore): Diarizer =
-        WeSpeakerDiarizer(
+        SherpaDiarizer(
             models.file(ModelManifest.pyannoteSegmentation, "model.int8.onnx"),
             models.file(
-                ModelManifest.wespeaker,
-                ModelManifest.wespeaker.files
+                ModelManifest.speakerEmbedding,
+                ModelManifest.speakerEmbedding.files
                     .single()
                     .name,
             ),

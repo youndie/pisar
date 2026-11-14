@@ -81,7 +81,7 @@ machine only guards the membership.
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
 - [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
-- [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and WeSpeaker; the models' manifest and store
+- [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and TitaNet small; the models' manifest and store
 - [x] [store](services/store.md) — one SQLite file: meetings, participants, speakers and their embeddings, segments, audio files, the search index
 - [x] [mcp](services/mcp.md) — the MCP server on loopback and its five read-only tools
 

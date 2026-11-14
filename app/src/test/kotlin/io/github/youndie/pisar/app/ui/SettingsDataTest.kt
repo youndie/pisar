@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class SettingsDataTest {
     @Test
     fun `the voices' row is here only when both of its models are`() {
-        val rows = modelRows { it != ModelManifest.wespeaker }
+        val rows = modelRows { it != ModelManifest.speakerEmbedding }
         assertEquals(listOf("Распознавание речи", "Разделение по голосам"), rows.map { it.title })
         assertEquals(listOf(true, false), rows.map { it.installed })
         assertEquals("Parakeet TDT 0.6B v3 · 487 МБ", rows[0].sub)

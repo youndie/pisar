@@ -28,7 +28,8 @@ download anything unasked — `ModelStore.install` is called by whoever asks the
 **What exists:** transcription with Parakeet TDT 0.6B v3, the level cut, `transcript.json`, the
 manifest and the store, and a command that times one recording
 ([B-17](../backlog/B-17-transcription-pipeline.md)); diarization of the call with pyannote and
-WeSpeaker, the echo rule, speakers on segments and an embedding per voice
+TitaNet small (WeSpeaker until B-06), the clusters one person was split into merged back by their own
+embeddings, the echo rule, speakers on segments and an embedding per voice
 ([B-18](../backlog/B-18-diarization-and-voice-matching.md)). **What is target:** voice matching, the
 third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by the app on a real call (B-03).
 
@@ -50,7 +51,7 @@ third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` | a recording to a transcript: channels, offsets, pieces, progress |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt` | the level cut: threshold, joins, pads, the split of a long piece |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt` | the recognizer's interface, its words, and Parakeet behind sherpa-onnx's Java API |
-| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` | the diarizer's interface, and pyannote segmentation with the WeSpeaker embedding |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` | the diarizer's interface, and pyannote segmentation with a speaker embedding, TitaNet small by default |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` | the echo rule, a piece split by voice, the voices' numbering |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Resampler.kt` | any rate to the diarizer's 16 kHz, block by block |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Transcript.kt` | what `transcript.json` holds |
@@ -88,7 +89,7 @@ call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
 | Library | `sherpa-onnx-jvm-2.0.1.jar`, `sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar` | the runtime: recognition, later diarization (research §1.2, consequence 1) |
 | Model | Parakeet TDT 0.6B v3 int8, 487 MB, CC BY 4.0 | transcription, Russian and English (research §1.2, consequence 6) |
 | Model | pyannote segmentation 3.0 int8, a 7 MB package, MIT | where speech is and where it overlaps (diarization) |
-| Model | WeSpeaker ResNet34-LM on VoxCeleb, 27 MB, CC BY 4.0 | the voice embedding: clustering, and each voice's embedding (research §1.2, consequence 7) |
+| Model | NVIDIA TitaNet small, 40 MB, Apache-2.0 (the NeMo toolkit's) | the voice embedding: clustering, and each voice's embedding (B-06; research §1.2, consequence 7) |
 | System | `/usr/bin/tar` | unpacking a `.tar.bz2` package |
 
 ## 8. Quirks

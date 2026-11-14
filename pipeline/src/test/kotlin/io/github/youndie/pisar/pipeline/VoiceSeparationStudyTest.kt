@@ -55,7 +55,7 @@ class VoiceSeparationStudyTest {
         println("STUDY windows host=${h.size} guest=${g.size} of ${WINDOW}s")
         for (embedding in embeddings) {
             val d =
-                WeSpeakerDiarizer(
+                SherpaDiarizer(
                     models.resolve("sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx"),
                     models.resolve(embedding),
                 )
@@ -103,7 +103,7 @@ class VoiceSeparationStudyTest {
         for ((embedding, threshold) in runs) {
             val t0 = System.nanoTime()
             val turns =
-                WeSpeakerDiarizer(
+                SherpaDiarizer(
                     models.resolve("sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx"),
                     models.resolve(embedding),
                     threshold = threshold,
@@ -152,9 +152,11 @@ class VoiceSeparationStudyTest {
         val samples = Resampler.toRate(PcmWav(wav))
         val rate = Resampler.DIARIZER_RATE
         val t0 = System.nanoTime()
-        WeSpeakerDiarizer(
+        SherpaDiarizer(
             models.resolve("sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx"),
             models.resolve(embeddings[0]),
+            ModelManifest.wespeaker,
+            threshold = WESPEAKER_THRESHOLD,
         ).use { d ->
             val found = d.diarize(samples, null)
             val folded =

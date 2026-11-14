@@ -16,7 +16,7 @@ public data class Turn(
     val speaker: Int,
 )
 
-/** Who speaks when on one channel at 16 kHz: WeSpeaker behind sherpa-onnx, or a fake in tests. */
+/** Who speaks when on one channel at 16 kHz: pyannote and an embedding behind sherpa-onnx, or a fake in tests. */
 public interface Diarizer : AutoCloseable {
     /** Which models these are, as the transcript records them. */
     public val model: String
@@ -36,18 +36,20 @@ public interface Diarizer : AutoCloseable {
 }
 
 /**
- * pyannote segmentation 3.0 and the WeSpeaker ResNet34-LM embedding, fast clustering (research §1.2,
- * consequence 7). [threshold] is a cosine distance: clusters nearer than it merge. The pre-run's 0.9, tuned
- * on one AMI meeting, merged a podcast's host and guest, whose voices this embedding puts 0.33 apart
- * (B-06, 2026-11-14); 0.4 separated them on the excerpt measured, with crumbs left to fold.
+ * pyannote segmentation 3.0 and a speaker embedding — [embeddingPackage], TitaNet small by default — with
+ * fast clustering (research §1.2, consequence 7). [threshold] is a cosine distance: clusters nearer than it
+ * merge, and its scale is the embedding's own. With WeSpeaker the pre-run's 0.9, tuned on one AMI meeting,
+ * merged a podcast's host and guest, and 0.4 separated them; with TitaNet 0.6 did the same, both with
+ * crumbs left to fold and, on a long call, one person split into several clusters (B-06, 2026-11-14).
  */
-public class WeSpeakerDiarizer(
+public class SherpaDiarizer(
     segmentation: File,
     embedding: File,
+    embeddingPackage: ModelPackage = ModelManifest.speakerEmbedding,
     private val threshold: Float = THRESHOLD,
     private val threads: Int = 4,
 ) : Diarizer {
-    override val model: String = "${ModelManifest.pyannoteSegmentation.id}+${ModelManifest.wespeaker.id}"
+    override val model: String = "${ModelManifest.pyannoteSegmentation.id}+${embeddingPackage.id}"
 
     private val segmentationModel = segmentation.also { require(it.isFile) { "$it is missing" } }.absolutePath
     private val embeddingModel = embedding.also { require(it.isFile) { "$it is missing" } }.absolutePath
@@ -121,5 +123,11 @@ public class WeSpeakerDiarizer(
     }
 }
 
-/** [WeSpeakerDiarizer]'s cosine distance under which clusters merge (B-06, 2026-11-14). */
-public const val THRESHOLD: Float = 0.4f
+/**
+ * [SherpaDiarizer]'s cosine distance under which clusters merge, for TitaNet small: on the hand-marked
+ * excerpt 0.4–0.6 kept host and guest apart, 96 % and 100 % of each on one cluster (B-06, 2026-11-14).
+ */
+public const val THRESHOLD: Float = 0.6f
+
+/** WeSpeaker ResNet34-LM's: 0.4 separated the same two on the same excerpt, 98 % and 100 %. */
+public const val WESPEAKER_THRESHOLD: Float = 0.4f
