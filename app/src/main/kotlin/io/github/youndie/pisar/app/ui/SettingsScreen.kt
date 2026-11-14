@@ -28,6 +28,7 @@ import io.github.youndie.toon.component.ToonListItem
 import io.github.youndie.toon.component.ToonListTrailing
 import io.github.youndie.toon.component.ToonSegmented
 import io.github.youndie.toon.component.ToonSwitch
+import io.github.youndie.toon.draw.toonFadingEdges
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
@@ -194,12 +195,12 @@ fun SettingsScreen(
         val scrolled =
             Modifier
                 .fillMaxSize()
+                .padding(start = 30.dp, end = 34.dp, top = 72.dp)
                 // The fading layer clips to its bounds, so it reaches SETTINGS_SLACK past the columns on
-                // both sides, where switches and buttons draw their shadows, and the content steps back in.
-                .padding(start = 30.dp - SETTINGS_SLACK, end = 34.dp - SETTINGS_SLACK, top = 72.dp)
-                .fadingEdges(scroll, SETTINGS_FADE)
+                // both sides, where switches and buttons draw their shadows.
+                .toonFadingEdges(scroll, SETTINGS_FADE, slack = SETTINGS_SLACK)
                 .verticalScroll(scroll)
-                .padding(start = SETTINGS_SLACK, end = SETTINGS_SLACK, top = 14.dp, bottom = 32.dp)
+                .padding(top = 14.dp, bottom = 32.dp)
         if (twoColumns) {
             Row(scrolled, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { left() }

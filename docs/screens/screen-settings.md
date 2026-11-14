@@ -95,7 +95,9 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
   window's default 1100 × 720 they left the MCP buttons outside the panel, and nothing scrolls sideways
   (live test, 2026-11-14). One column is no wider than 560 dp. At 1280 × 800 it is still two.
 - **The list fades where it scrolls past an edge** — under the divider and at the foot — instead of being
-  cut, and keeps 32 dp under its last row (`fadingEdges` in `FadingEdges.kt`). A candidate for the kit.
+  cut, and keeps 32 dp under its last row. The fade is the kit's `toonFadingEdges` (toon-core 0.1.0.40,
+  where this screen's own copy moved), with 12 dp of slack at each side for the switches' and buttons'
+  shadows. It grows over the first 24 dp of scroll instead of appearing whole.
 
 - **The token is on the screen in full**, as the design has it: the owner copies it into a client. It is
   kept in `mcp-token`, readable by the owner alone.
