@@ -42,9 +42,11 @@ import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.LibrarySidebar
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
+import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingView
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
+import io.github.youndie.pisar.app.ui.PINNED_RECORDING
 import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
 import io.github.youndie.pisar.app.ui.ProcessingActions
 import io.github.youndie.pisar.app.ui.ProcessingPanel
@@ -54,13 +56,17 @@ import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.copyToClipboard
+import io.github.youndie.pisar.app.ui.find
 import io.github.youndie.pisar.app.ui.libraryGroups
+import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
+import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
+import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
@@ -137,6 +143,18 @@ fun main() {
         var chosen by remember { mutableStateOf<String?>(null) }
         val open = chosen?.takeIf { id -> meetings.any { it.id == id } } ?: meetings.maxByOrNull { it.startedAt }?.id
         var page by remember { mutableStateOf<MeetingPage?>(null) }
+        // A meeting read while something records (Library_Recording); the pinned row goes back.
+        var reading by remember { mutableStateOf(false) }
+        // The sidebar's search (Library_SearchResults, Library_NoResults): null while the field is empty.
+        var results by remember { mutableStateOf<List<ToonSidebarGroup>?>(null) }
+        LaunchedEffect(query, meetings) {
+            results =
+                query.takeIf { it.isNotBlank() }?.let { q ->
+                    withContext(
+                        Dispatchers.IO,
+                    ) { librarySearch(store.search(q, limit = 500), meetings, q, today(), zone) }
+                }
+        }
         LaunchedEffect(open, meetings) {
             page =
                 open?.let { id ->
@@ -146,6 +164,7 @@ fun main() {
                 }
         }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
+        LaunchedEffect(running) { if (!running) reading = false }
 
         // The quick start with no last source opens the sheet, which needs the window.
         LaunchedEffect(state) {
@@ -200,7 +219,18 @@ fun main() {
                     }
                     WindowBody(
                         modifier = Modifier.weight(1f),
-                        panelSeed = if (showMeeting(state, settingsOpen, page)) MEETING_PANEL else PLACEHOLDER_PANEL,
+                        panelSeed =
+                            if (showMeeting(
+                                    state,
+                                    settingsOpen,
+                                    page,
+                                    reading,
+                                )
+                            ) {
+                                MEETING_PANEL
+                            } else {
+                                PLACEHOLDER_PANEL
+                            },
                         sidebar = { width ->
                             LibrarySidebar(
                                 groups = libraryGroups(meetings, today(), zone),
@@ -209,11 +239,23 @@ fun main() {
                                 onQuery = { query = it },
                                 settingsOpen = settingsOpen,
                                 onNav = { id -> if (id == NAV_SETTINGS) settingsOpen = !settingsOpen },
-                                selected = open.takeUnless { settingsOpen },
+                                selected =
+                                    when {
+                                        settingsOpen -> null
+                                        running && !reading -> PINNED_RECORDING
+                                        else -> open
+                                    },
                                 onSelect = { id ->
-                                    chosen = id
+                                    if (id == PINNED_RECORDING) {
+                                        reading = false
+                                    } else {
+                                        chosen = id
+                                        reading = running
+                                    }
                                     settingsOpen = false
                                 },
+                                recording = pinnedRecording(state),
+                                results = results,
                             )
                         },
                     ) {
@@ -230,8 +272,13 @@ fun main() {
                                         scope.launch(Dispatchers.IO) { retention.apply(store) }
                                     },
                                 )
-                            } else if (showMeeting(state, settingsOpen, page)) {
-                                MeetingView(page!!)
+                            } else if (showMeeting(state, settingsOpen, page, reading)) {
+                                val shown = page!!
+                                val (total, first) = shown.find(query)
+                                MeetingView(
+                                    shown,
+                                    find = if (results != null && total > 0) MeetingFind(query, total, first) else null,
+                                )
                             } else {
                                 RecordingScreen(state, actions, levels = levels)
                             }
@@ -243,12 +290,16 @@ fun main() {
     }
 }
 
-/** The meeting stands in the content while nothing records and the settings are closed. */
+/**
+ * The meeting stands in the content while the settings are closed and nothing records — or something
+ * does and the owner went to read a meeting.
+ */
 private fun showMeeting(
     state: RecordingState,
     settingsOpen: Boolean,
     page: MeetingPage?,
-): Boolean = page != null && !settingsOpen && state == RecordingState.Idle
+    reading: Boolean,
+): Boolean = page != null && !settingsOpen && (state == RecordingState.Idle || reading)
 
 private fun isBusy(state: RecordingState): Boolean =
     state is RecordingState.Starting || state is RecordingState.Stopping ||

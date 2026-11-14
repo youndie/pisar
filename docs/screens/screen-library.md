@@ -30,9 +30,12 @@ the window but onboarding, so its states are the window's.
 title bar with its record button, the sidebar at 300 dp (248 below 1200), the split handle that resizes
 it within 240–360 dp — and the sidebar listing the store's meetings by day, re-read as processing moves.
 The stage runs under the title bar (appframe 0.3.1.47's `background`), and the content lies on the
-kit's paper panel (toon-core 0.1.0.38's `ToonPanel`). `Empty` is drawn as the design draws it, at both
-sizes in the three themes. **What is target:** a selected meeting and what it opens (the meeting view),
-search results, the pinned recording, and the «Голоса» row (the speakers screen). The drawing comes from the design, frozen in
+kit's paper panel (toon-core 0.1.0.38's `ToonPanel`). All five states are drawn as the design draws them, at
+both sizes in the three themes ([B-41](../backlog/B-41-library-states.md)): a meeting chosen opens
+beside the list; a running recording is pinned above it and takes the content back on a click; the
+search finds across the meetings' text with a snippet per row and opens the meeting with its matches;
+nothing found is said in one line. **What is target:** the «Голоса» row (the speakers screen, B-46), and a
+search over titles and participants as well as text. The drawing comes from the design, frozen in
 `reference/design/project/` ([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
 ## 0a. Code anchors
@@ -44,7 +47,8 @@ search results, the pinned recording, and the «Голоса» row (the speakers
 | `Library_Empty`'s content: the empty title card, the note, «Записать созвон» | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` |
 | The window put together under appframe's title bar | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
 | The layout's numbers, the handle's drag, the days and the rows' lines | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/WindowTest.kt` |
-| `Library_Empty` at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
+| The search's rows, days, counts and snippets | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/LibrarySearchTest.kt` |
+| Every state at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
 
 ## 0. Entry point and visibility
 
@@ -57,10 +61,10 @@ The design's coverage table lists five; a ticked one is built and has its screen
 
 - [x] **Empty:** no meeting yet. The sidebar says so; the content shows the empty title card «Пока тихо»,
   what the app does, and «Записать созвон», the third way into a recording
-- [ ] **Content:** the meetings by day, one selected and open beside the sidebar
-- [ ] **Recording:** a recording runs while another meeting is read; it is pinned above the list
-- [ ] **SearchResults:** the rows found, each with the phrase that matched
-- [ ] **NoResults:** nothing found, in one line saying where the search looked
+- [x] **Content:** the meetings by day, one selected and open beside the sidebar
+- [x] **Recording:** a recording runs while another meeting is read; it is pinned above the list
+- [x] **SearchResults:** the rows found, each with the phrase that matched
+- [x] **NoResults:** nothing found, in one line saying where the search looked
 
 ## 2. API integration
 
@@ -97,5 +101,8 @@ sidebar «Настройки» ──▶ settings in the content ──▶ «Н�
   window's controls over the stage, with no colour and no title of its own; a fixture has no window, so
   it draws the kit's `ToonTitleBar` with the controls' dashed places, as the design does. The bar's
   glyphs still take their colour from the `MaterialTheme` bridge's `onSurfaceVariant`.
-- **The search field holds what is typed and finds nothing yet**: the results are the meeting view's
-  states.
+- **The search reads the transcript only.** `MeetingStore.search` indexes segments; the design also
+  finds by title and participant. A meeting found by its title alone is not listed yet.
+- **A snippet's match is the first word a query term begins**, the term's last two letters dropped —
+  near enough to the store's stems for one line of a row; the meeting itself marks what the kit's turn
+  marks, the query as typed.

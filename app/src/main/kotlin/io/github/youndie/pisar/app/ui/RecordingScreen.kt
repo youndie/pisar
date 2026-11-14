@@ -49,6 +49,7 @@ import io.github.youndie.toon.component.ToonProgress
 import io.github.youndie.toon.component.ToonRadioGroup
 import io.github.youndie.toon.component.ToonRecordButton
 import io.github.youndie.toon.component.ToonRecordState
+import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonTextField
 import io.github.youndie.toon.component.ToonTitleCard
 import io.github.youndie.toon.component.ToonTitleCardVariant
@@ -241,6 +242,29 @@ fun RecordButton(
         recordLabel = "Записать",
         stopLabel = "Стоп",
         savingLabel = if (state is RecordingState.Starting) "Запускаю" else "Сохраняю",
+    )
+}
+
+/** The pinned recording's id in the sidebar. */
+const val PINNED_RECORDING = "recording"
+
+/**
+ * The recording as the sidebar pins it while it runs (`Library_Recording`): its title, the time and the
+ * app it records; null while nothing does.
+ */
+@Composable
+fun pinnedRecording(state: RecordingState): ToonSidebarRecording? {
+    val capture =
+        when (state) {
+            is RecordingState.Recording -> state.capture
+            is RecordingState.Silent -> state.capture
+            else -> return null
+        }
+    return ToonSidebarRecording(
+        PINNED_RECORDING,
+        capture.title,
+        rememberClock(capture.startedAtNanos),
+        sourceName(capture.source.id),
     )
 }
 
@@ -537,7 +561,7 @@ val LocalNanoClock = staticCompositionLocalOf<() -> Long> { System::nanoTime }
 
 /** The time since [since] as the kit's record button shows it, «00:12:07», on [LocalNanoClock], each second. */
 @Composable
-private fun rememberClock(since: Long): String {
+internal fun rememberClock(since: Long): String {
     val now = LocalNanoClock.current
     val text by produceState(clock(now() - since), since, now) {
         while (true) {

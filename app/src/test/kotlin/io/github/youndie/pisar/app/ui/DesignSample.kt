@@ -2,6 +2,7 @@ package io.github.youndie.pisar.app.ui
 
 import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.component.ToonSidebarItem
+import io.github.youndie.toon.component.ToonSidebarSnippet
 import io.github.youndie.toon.component.ToonSpeakerKind
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -35,6 +36,36 @@ object DesignSample {
             )
         }
     }
+
+    private val search: JsonObject by lazy { root["search"]!!.jsonObject }
+
+    /** The sidebar's query that finds (`миграц`), the count beside it, and the one that finds nothing. */
+    val query: String get() = search.str("q")!!
+    val count: String get() = search.str("count")!!
+    val nothing: String get() = search.str("none")!!
+
+    /** The search's results as the sample lists them, each row with its snippet. */
+    val results: List<ToonSidebarGroup> by lazy {
+        search["results"]!!.jsonArray.map { g ->
+            val group = g.jsonObject
+            ToonSidebarGroup(
+                group.str("label")!!,
+                group["items"]!!.jsonArray.map {
+                    val item = it.jsonObject
+                    val snip = item["snip"]?.jsonArray?.map { p -> p.jsonPrimitive.content }
+                    ToonSidebarItem(
+                        item.str("id")!!,
+                        item.str("title")!!,
+                        item.str("meta") ?: "",
+                        snip?.let { p -> ToonSidebarSnippet(p[0], p[1], p[2]) },
+                    )
+                },
+            )
+        }
+    }
+
+    /** The sample's meeting key for the find in it. */
+    fun find(key: String): String = root[key]!!.jsonObject.str("find") ?: ""
 
     /**
      * Meeting [key] as `PisarMeetingView` builds it: a line is `speaker|text`; a turn starts 4 s in and

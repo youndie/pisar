@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import io.github.youndie.pisar.store.Meeting
+import io.github.youndie.pisar.store.SearchHit
 import io.github.youndie.toon.component.ToonSidebar
 import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.component.ToonSidebarItem
 import io.github.youndie.toon.component.ToonSidebarNav
 import io.github.youndie.toon.component.ToonSidebarRecording
+import io.github.youndie.toon.component.ToonSidebarSnippet
 import io.github.youndie.toon.icon.ToonIcons
 import java.time.LocalDate
 import java.time.ZoneId
@@ -82,6 +84,97 @@ internal fun sourceName(id: String): String =
         else -> id
     }
 
+private val dayMonth = DateTimeFormatter.ofPattern("d MMMM", russian)
+
+/** «1 созвон», «3 созвона», «5 созвонов»; [few] and [many] for the other nouns the sidebar counts. */
+internal fun counted(
+    n: Int,
+    one: String,
+    few: String,
+    many: String,
+): String {
+    val word =
+        when {
+            n % 100 in 11..14 -> many
+            n % 10 == 1 -> one
+            n % 10 in 2..4 -> few
+            else -> many
+        }
+    return "$n $word"
+}
+
+/** A speaker as the search's snippet names them: «Я», the name, or «Голос N». */
+private fun speakerOf(hit: SearchHit): String =
+    when {
+        hit.segment.speakerId == "me" -> "Я"
+        hit.segment.speakerName != null -> hit.segment.speakerName!!
+        else -> "Голос ${hit.segment.speakerId.substringAfterLast('-')}"
+    }
+
+/**
+ * The line of [text] around its first word that a term of [query] begins — the stem, its last two letters
+ * dropped, as the store's search matches inflected forms — with up to two words before it.
+ */
+internal fun snippet(
+    speaker: String,
+    text: String,
+    query: String,
+): ToonSidebarSnippet? {
+    val terms =
+        query
+            .lowercase()
+            .split(
+                Regex("\\s+"),
+            ).filter { it.isNotBlank() }
+            .map { it.take(maxOf(3, it.length - 2)) }
+    val words = text.split(' ')
+    val i =
+        words.indexOfFirst { w ->
+            val lw = w.lowercase().trimStart('«', '(', '"')
+            terms.any { lw.startsWith(it) }
+        }
+    if (i < 0) return null
+    val lead = words.subList(maxOf(0, i - 2), i).joinToString(" ")
+    val word = words[i].trimEnd(',', '.', '!', '?', ':', ';', '»', ')')
+    val after = words[i].removePrefix(word) + words.drop(i + 1).joinToString(" ", prefix = " ")
+    return ToonSidebarSnippet("$speaker: " + if (lead.isEmpty()) "" else "$lead ", word, after.trimEnd())
+}
+
+/**
+ * [query] across the library as the sidebar lists it (`Library_SearchResults`): one group, «Найдено в N
+ * созвонах», a row per meeting in the store's order with «Сегодня · 14 совпадений» and the first match's
+ * snippet; an empty list when nothing matched (`Library_NoResults`).
+ */
+fun librarySearch(
+    hits: List<SearchHit>,
+    meetings: List<Meeting>,
+    query: String,
+    today: LocalDate,
+    zone: ZoneId,
+): List<ToonSidebarGroup> {
+    val byMeeting = hits.groupBy { it.segment.meetingId }
+    if (byMeeting.isEmpty()) return emptyList()
+    val titles = meetings.associateBy { it.id }
+    val items =
+        byMeeting.map { (id, found) ->
+            val first = found.first()
+            val date = first.meetingStartedAt.atZone(zone).toLocalDate()
+            val day =
+                when (date) {
+                    today -> "Сегодня"
+                    today.minusDays(1) -> "Вчера"
+                    else -> date.format(dayMonth)
+                }
+            ToonSidebarItem(
+                id,
+                titles[id]?.title ?: first.meetingTitle,
+                "$day · ${counted(found.size, "совпадение", "совпадения", "совпадений")}",
+                found.firstNotNullOfOrNull { snippet(speakerOf(it), it.segment.text, query) },
+            )
+        }
+    return listOf(ToonSidebarGroup("Найдено в ${counted(items.size, "созвоне", "созвонах", "созвонах")}", items))
+}
+
 /**
  * The window's sidebar: [groups] with the meeting [selected] on its plate, [recording] pinned above them
  * while one runs, and the settings row at the foot, selected while [settingsOpen]. The search field holds what is typed in [query].
@@ -98,21 +191,35 @@ fun LibrarySidebar(
     selected: String? = null,
     onSelect: (String) -> Unit = {},
     recording: ToonSidebarRecording? = null,
+    results: List<ToonSidebarGroup>? = null,
 ) {
+    val none = results != null && results.isEmpty()
     ToonSidebar(
         groups = groups,
         selected = selected,
         onSelect = onSelect,
         query = query,
         onQuery = onQuery,
+        results = results,
+        count =
+            results
+                ?.firstOrNull()
+                ?.items
+                ?.size
+                ?.let { counted(it, "созвон", "созвона", "созвонов") } ?: "",
         modifier = modifier,
         recording = recording,
         nav = listOf(ToonSidebarNav(NAV_SETTINGS, "Настройки", ToonIcons.Settings)),
         selectedNav = if (settingsOpen) NAV_SETTINGS else null,
         onNav = onNav,
         placeholder = "Поиск по созвонам",
-        emptyTitle = "Созвонов пока нет",
-        emptyText = "Запись появится здесь, как только закончится.",
+        emptyTitle = if (none) "Ничего не нашлось" else "Созвонов пока нет",
+        emptyText =
+            if (none) {
+                "Ищу по названиям, участникам и тексту реплик. Попробуйте другое слово."
+            } else {
+                "Запись появится здесь, как только закончится."
+            },
         width = width,
     )
 }

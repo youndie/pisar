@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import io.github.youndie.pisar.app.mcp.McpState
 import io.github.youndie.pisar.app.recording.Capture
 import io.github.youndie.pisar.app.recording.Levels
@@ -14,6 +17,8 @@ import io.github.youndie.pisar.app.recording.builtIn
 import io.github.youndie.pisar.app.recording.chrome
 import io.github.youndie.pisar.app.recording.jabra
 import io.github.youndie.pisar.app.recording.zoom
+import io.github.youndie.toon.component.ToonSidebarGroup
+import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonTitleBar
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
@@ -258,3 +263,151 @@ fun MeetingContentNightSmall() = MeetingContentIn(ToonThemes.InkGouacheNight, "e
 @ViddikScreenshot(group = "Meeting", name = "Content_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingContentCelSmall() = MeetingContentIn(ToonThemes.BrightCel, "en")
+
+// B-41: the library's states over an open meeting, as the design's Library page sets each one up.
+private val pinned = ToonSidebarRecording(PINNED_RECORDING, "Созвон 12 ноя, 18:10", "00:12:07", "Zoom")
+
+@Composable
+private fun LibraryIn(
+    theme: ToonTokens,
+    key: String,
+    query: String = "",
+    results: List<ToonSidebarGroup>? = null,
+    recording: ToonSidebarRecording? = null,
+    find: Boolean = false,
+) = ToonTheme(theme, reduceMotion = true) {
+    val page = DesignSample.meeting(key)
+    val focus = remember { FocusRequester() }
+    val meetingFind =
+        if (find) {
+            val q = DesignSample.find(key)
+            val (total, first) = page.find(q)
+            MeetingFind(q, total, first, focus = focus)
+        } else {
+            null
+        }
+    if (meetingFind != null) LaunchedEffect(Unit) { focus.requestFocus() }
+    ToonStage(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            ToonTitleBar("", trafficSlots = true) { RecordButton(RecordingState.Idle, Recording) }
+            WindowBody(
+                sidebar = { width ->
+                    LibrarySidebar(
+                        DesignSample.library,
+                        width,
+                        query,
+                        {},
+                        settingsOpen = false,
+                        onNav = {},
+                        selected = key,
+                        recording = recording,
+                        results = results,
+                    )
+                },
+                panelSeed = MEETING_PANEL,
+            ) { MeetingView(page, find = meetingFind) }
+        }
+    }
+}
+
+@ViddikScreenshot(group = "Library", name = "Content_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun LibraryContentLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru")
+
+@ViddikScreenshot(group = "Library", name = "Content_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun LibraryContentNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru")
+
+@ViddikScreenshot(group = "Library", name = "Content_BrightCel", width = 1280, height = 800)
+@Composable
+fun LibraryContentCel() = LibraryIn(ToonThemes.BrightCel, "ru")
+
+@ViddikScreenshot(group = "Library", name = "Content_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryContentLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en")
+
+@ViddikScreenshot(group = "Library", name = "Content_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryContentNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en")
+
+@ViddikScreenshot(group = "Library", name = "Content_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun LibraryContentCelSmall() = LibraryIn(ToonThemes.BrightCel, "en")
+
+@ViddikScreenshot(group = "Library", name = "Recording_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun LibraryRecordingLight() = LibraryIn(ToonThemes.InkGouacheLight, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "Recording_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun LibraryRecordingNight() = LibraryIn(ToonThemes.InkGouacheNight, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "Recording_BrightCel", width = 1280, height = 800)
+@Composable
+fun LibraryRecordingCel() = LibraryIn(ToonThemes.BrightCel, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "Recording_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryRecordingLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "Recording_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryRecordingNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "Recording_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun LibraryRecordingCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", recording = pinned)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun LibrarySearchResultsLight() =
+    LibraryIn(ToonThemes.InkGouacheLight, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun LibrarySearchResultsNight() =
+    LibraryIn(ToonThemes.InkGouacheNight, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_BrightCel", width = 1280, height = 800)
+@Composable
+fun LibrarySearchResultsCel() =
+    LibraryIn(ToonThemes.BrightCel, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun LibrarySearchResultsLightSmall() =
+    LibraryIn(ToonThemes.InkGouacheLight, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun LibrarySearchResultsNightSmall() =
+    LibraryIn(ToonThemes.InkGouacheNight, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "SearchResults_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun LibrarySearchResultsCelSmall() =
+    LibraryIn(ToonThemes.BrightCel, "ru", DesignSample.query, DesignSample.results, find = true)
+
+@ViddikScreenshot(group = "Library", name = "NoResults_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun LibraryNoResultsLight() = LibraryIn(ToonThemes.InkGouacheLight, "ru", DesignSample.nothing, emptyList())
+
+@ViddikScreenshot(group = "Library", name = "NoResults_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun LibraryNoResultsNight() = LibraryIn(ToonThemes.InkGouacheNight, "ru", DesignSample.nothing, emptyList())
+
+@ViddikScreenshot(group = "Library", name = "NoResults_BrightCel", width = 1280, height = 800)
+@Composable
+fun LibraryNoResultsCel() = LibraryIn(ToonThemes.BrightCel, "ru", DesignSample.nothing, emptyList())
+
+@ViddikScreenshot(group = "Library", name = "NoResults_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryNoResultsLightSmall() = LibraryIn(ToonThemes.InkGouacheLight, "en", DesignSample.nothing, emptyList())
+
+@ViddikScreenshot(group = "Library", name = "NoResults_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun LibraryNoResultsNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en", DesignSample.nothing, emptyList())
+
+@ViddikScreenshot(group = "Library", name = "NoResults_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun LibraryNoResultsCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", DesignSample.nothing, emptyList())

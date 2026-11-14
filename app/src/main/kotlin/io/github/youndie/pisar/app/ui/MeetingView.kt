@@ -14,12 +14,15 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,6 +33,7 @@ import io.github.youndie.toon.component.ToonDivider
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonIconButtonVariant
 import io.github.youndie.toon.component.ToonScrollbar
+import io.github.youndie.toon.component.ToonSearchField
 import io.github.youndie.toon.component.ToonSlider
 import io.github.youndie.toon.component.ToonSpeakerKind
 import io.github.youndie.toon.component.ToonSpeakerSize
@@ -66,6 +70,29 @@ class MeetingTurn(
     val seconds: Double,
     val paragraphs: List<String>,
 )
+
+/**
+ * A find in the open meeting (`Meeting_Find`): [query] marked in every turn, the match numbered [current]
+ * of [total] in `primary`; the field in the header holds the query.
+ */
+class MeetingFind(
+    val query: String,
+    val total: Int,
+    val currentTurn: Int,
+    val onQuery: (String) -> Unit = {},
+    val focus: FocusRequester? = null,
+)
+
+/**
+ * [query] in this page as the design counts it: every occurrence in every paragraph, lower case, and the
+ * first turn holding one; -1 when none does.
+ */
+fun MeetingPage.find(query: String): Pair<Int, Int> {
+    val q = query.lowercase()
+    if (q.isBlank()) return 0 to -1
+    val total = turns.sumOf { t -> t.paragraphs.sumOf { p -> p.lowercase().windowed(q.length).count { it == q } } }
+    return total to turns.indexOfFirst { t -> t.paragraphs.any { q in it.lowercase() } }
+}
 
 /** What the meeting view shows. */
 class MeetingPage(
@@ -173,17 +200,42 @@ private val NAME = ToonTypeSpec(14f, 20f, 700, display = false)
 fun MeetingView(
     page: MeetingPage,
     modifier: Modifier = Modifier,
+    find: MeetingFind? = null,
 ) {
     val c = Toon.colors
     BoxWithConstraints(modifier.fillMaxSize().testTag("Meeting_Content")) {
         val w = maxWidth
         Column(
-            // The design's 22 dp is to the CSS line box; Compose sets the 28/36 title 3 dp lower in its box.
-            Modifier.padding(start = 28.dp, end = 28.dp, top = 19.dp),
+            Modifier.padding(start = 28.dp, end = 28.dp, top = 22.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.heightIn(min = 36.dp), contentAlignment = Alignment.CenterStart) {
-                ToonText(page.title, TITLE, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                Modifier.heightIn(min = 36.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // The design's row is 36 dp, or the find field's 40; Compose lays the 28/36 title out taller
+                // than its CSS line box, so it is held to 36 and centred, as the browser centres it.
+                Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.CenterStart) {
+                    ToonText(
+                        page.title,
+                        TITLE,
+                        Modifier.wrapContentHeight(unbounded = true),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (find != null) {
+                    ToonSearchField(
+                        find.query,
+                        find.onQuery,
+                        placeholder = "Найти в созвоне",
+                        modifier = find.focus?.let { Modifier.focusRequester(it) } ?: Modifier,
+                        count = if (find.total > 0) "1 из ${find.total}" else "",
+                        keyHint = "⌘F",
+                        width = 300.dp,
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 page.facts.forEach { ToonText(it, FACT, color = c.textMuted, maxLines = 1) }
@@ -244,6 +296,8 @@ fun MeetingView(
                     shape = t.speaker.shape,
                     color = t.speaker.color,
                     time = timecode(t.seconds),
+                    mark = find?.query.orEmpty(),
+                    currentMark = if (find != null && i == find.currentTurn) 0 else -1,
                     seed = i,
                 )
             }
