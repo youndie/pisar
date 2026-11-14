@@ -40,8 +40,12 @@ import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.LibrarySidebar
+import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
+import io.github.youndie.pisar.app.ui.MeetingPage
+import io.github.youndie.pisar.app.ui.MeetingView
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
+import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
 import io.github.youndie.pisar.app.ui.ProcessingActions
 import io.github.youndie.pisar.app.ui.ProcessingPanel
 import io.github.youndie.pisar.app.ui.RecordButton
@@ -51,6 +55,7 @@ import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.copyToClipboard
 import io.github.youndie.pisar.app.ui.libraryGroups
+import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
@@ -128,6 +133,18 @@ fun main() {
         // The library is read again whenever processing moves, so a meeting appears once it is imported.
         var meetings by remember { mutableStateOf(emptyList<Meeting>()) }
         LaunchedEffect(processing) { meetings = withContext(Dispatchers.IO) { store.meetings() } }
+        // The meeting open beside the sidebar: the one chosen, else the newest (Library_Content).
+        var chosen by remember { mutableStateOf<String?>(null) }
+        val open = chosen?.takeIf { id -> meetings.any { it.id == id } } ?: meetings.maxByOrNull { it.startedAt }?.id
+        var page by remember { mutableStateOf<MeetingPage?>(null) }
+        LaunchedEffect(open, meetings) {
+            page =
+                open?.let { id ->
+                    withContext(Dispatchers.IO) {
+                        store.meeting(id)?.let { meetingPage(it, store.speakers(id), store.segments(id), zone) }
+                    }
+                }
+        }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -183,6 +200,7 @@ fun main() {
                     }
                     WindowBody(
                         modifier = Modifier.weight(1f),
+                        panelSeed = if (showMeeting(state, settingsOpen, page)) MEETING_PANEL else PLACEHOLDER_PANEL,
                         sidebar = { width ->
                             LibrarySidebar(
                                 groups = libraryGroups(meetings, today(), zone),
@@ -191,6 +209,11 @@ fun main() {
                                 onQuery = { query = it },
                                 settingsOpen = settingsOpen,
                                 onNav = { id -> if (id == NAV_SETTINGS) settingsOpen = !settingsOpen },
+                                selected = open.takeUnless { settingsOpen },
+                                onSelect = { id ->
+                                    chosen = id
+                                    settingsOpen = false
+                                },
                             )
                         },
                     ) {
@@ -207,6 +230,8 @@ fun main() {
                                         scope.launch(Dispatchers.IO) { retention.apply(store) }
                                     },
                                 )
+                            } else if (showMeeting(state, settingsOpen, page)) {
+                                MeetingView(page!!)
                             } else {
                                 RecordingScreen(state, actions, levels = levels)
                             }
@@ -217,6 +242,13 @@ fun main() {
         }
     }
 }
+
+/** The meeting stands in the content while nothing records and the settings are closed. */
+private fun showMeeting(
+    state: RecordingState,
+    settingsOpen: Boolean,
+    page: MeetingPage?,
+): Boolean = page != null && !settingsOpen && state == RecordingState.Idle
 
 private fun isBusy(state: RecordingState): Boolean =
     state is RecordingState.Starting || state is RecordingState.Stopping ||

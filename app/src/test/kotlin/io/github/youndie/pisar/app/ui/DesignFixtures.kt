@@ -206,3 +206,55 @@ fun LibraryEmptyNightSmall() = LibraryEmptyIn(ToonThemes.InkGouacheNight)
 @ViddikScreenshot(group = "Library", name = "Empty_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun LibraryEmptyCelSmall() = LibraryEmptyIn(ToonThemes.BrightCel)
+
+// B-40: a meeting open beside the sidebar — the design's sample, the Russian meeting at 1280 × 800 and
+// the English one at 960 × 600, as the references draw them.
+@Composable
+private fun MeetingContentIn(
+    theme: ToonTokens,
+    key: String,
+) = ToonTheme(theme, reduceMotion = true) {
+    ToonStage(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            ToonTitleBar("", trafficSlots = true) { RecordButton(RecordingState.Idle, Recording) }
+            WindowBody(
+                sidebar = { width ->
+                    LibrarySidebar(
+                        DesignSample.library,
+                        width,
+                        "",
+                        {},
+                        settingsOpen = false,
+                        onNav = {},
+                        selected = key,
+                    )
+                },
+                panelSeed = MEETING_PANEL,
+            ) { MeetingView(DesignSample.meeting(key)) }
+        }
+    }
+}
+
+@ViddikScreenshot(group = "Meeting", name = "Content_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingContentLight() = MeetingContentIn(ToonThemes.InkGouacheLight, "ru")
+
+@ViddikScreenshot(group = "Meeting", name = "Content_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingContentNight() = MeetingContentIn(ToonThemes.InkGouacheNight, "ru")
+
+@ViddikScreenshot(group = "Meeting", name = "Content_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingContentCel() = MeetingContentIn(ToonThemes.BrightCel, "ru")
+
+@ViddikScreenshot(group = "Meeting", name = "Content_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingContentLightSmall() = MeetingContentIn(ToonThemes.InkGouacheLight, "en")
+
+@ViddikScreenshot(group = "Meeting", name = "Content_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingContentNightSmall() = MeetingContentIn(ToonThemes.InkGouacheNight, "en")
+
+@ViddikScreenshot(group = "Meeting", name = "Content_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingContentCelSmall() = MeetingContentIn(ToonThemes.BrightCel, "en")

@@ -62,8 +62,9 @@ object WindowLayout {
     }
 }
 
-/** The wobble the design's placeholder pane draws its panel with (`PisarPlaceholderView`, `seed: 4`). */
-private const val PANEL_SEED = 4
+/** The wobbles the design's panes draw their panels with: the placeholder 4, the meeting 2. */
+const val PLACEHOLDER_PANEL = 4
+const val MEETING_PANEL = 2
 
 /**
  * What lies under the title bar, as wide as the window: [sidebar] at the width [WindowLayout.sidebarWidth]
@@ -74,6 +75,7 @@ private const val PANEL_SEED = 4
 fun WindowBody(
     sidebar: @Composable (width: Dp) -> Unit,
     modifier: Modifier = Modifier,
+    panelSeed: Int = PLACEHOLDER_PANEL,
     content: @Composable () -> Unit,
 ) {
     var dragged by remember { mutableStateOf<Dp?>(null) }
@@ -97,7 +99,7 @@ fun WindowBody(
                 moveRightLabel = "Шире",
             )
             // Every pane of the design stands on the paper panel; its shadow reaches into the 20 dp beside it.
-            ToonPanel(Modifier.weight(1f).fillMaxHeight().testTag("window-content"), seed = PANEL_SEED) { content() }
+            ToonPanel(Modifier.weight(1f).fillMaxHeight().testTag("window-content"), seed = panelSeed) { content() }
         }
     }
 }

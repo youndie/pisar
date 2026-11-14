@@ -55,6 +55,7 @@ import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
 import io.github.youndie.toon.tokens.ToonTypeScale
+import io.github.youndie.toon.tokens.ToonTypeSpec
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -265,11 +266,10 @@ private fun EmptyLibrary(actions: RecordingActions) {
                 width = card,
                 height = if (tall) 250.dp else 200.dp,
             )
-            // The design's note is 15 px at weight 500; the kit's scale has 15 px at 400 only (Body), and a
-            // consumer cannot make a step of its own. Its Cyrillic is in the kit's backing face.
+            // The design's note: 15 px at weight 500, a 1.5 line, Cyrillic in the kit's backing face.
             ToonText(
                 "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся на этом Mac.",
-                ToonTypeScale.Body,
+                ToonTypeSpec(15f, 22.5f, 500, display = false),
                 Modifier.widthIn(max = 420.dp),
                 textAlign = TextAlign.Center,
             )

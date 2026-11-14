@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (19)
+## Open (18)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ measurement that caused it.
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
-| [B-40](docs/backlog/B-40-meeting-content.md) `[ ]` | Meeting_Content: a meeting's transcript opens beside the sidebar | P2 | L | - |
 | [B-41](docs/backlog/B-41-library-states.md) `[ ]` | Library: Content, Recording, SearchResults and NoResults | P2 | M | B-40 |
 | [B-42](docs/backlog/B-42-meeting-processing.md) `[ ]` | Meeting: Processing and Failed for a meeting not yet transcribed | P2 | M | B-40 |
 | [B-43](docs/backlog/B-43-meeting-find.md) `[ ]` | Meeting_Find: find in a meeting, the matches marked | P2 | S | B-40 |
@@ -74,7 +73,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[ ]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[ ]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 
-## Closed (31)
+## Closed (32)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -123,6 +122,7 @@ measurement that caused it.
 - [B-33](docs/backlog/B-33-toon-ui-desktop-components.md) `[x]` - toon-ui ships the nine desktop components and the hover rule
 - [B-38](docs/backlog/B-38-rq8-on-the-kits-transcript-turn.md) `[x]` - RQ8 re-run on the kit's own transcript turn: 1,500 turns still scroll
 - [B-39](docs/backlog/B-39-the-apps-russian-in-the-kits-faces.md) `[x]` - The app's own Russian is set in the kit's faces, not the platform's fallback
+- [B-40](docs/backlog/B-40-meeting-content.md) `[x]` - Meeting_Content: a meeting's transcript opens beside the sidebar
 
 **jpackage, signing, notarization, updates**
 

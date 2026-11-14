@@ -83,8 +83,8 @@ internal fun sourceName(id: String): String =
     }
 
 /**
- * The window's sidebar: [groups], [recording] pinned above them while one runs, and the settings row
- * at the foot, selected while [settingsOpen]. The search field holds what is typed in [query].
+ * The window's sidebar: [groups] with the meeting [selected] on its plate, [recording] pinned above them
+ * while one runs, and the settings row at the foot, selected while [settingsOpen]. The search field holds what is typed in [query].
  */
 @Composable
 fun LibrarySidebar(
@@ -95,12 +95,14 @@ fun LibrarySidebar(
     settingsOpen: Boolean,
     onNav: (String) -> Unit,
     modifier: Modifier = Modifier,
+    selected: String? = null,
+    onSelect: (String) -> Unit = {},
     recording: ToonSidebarRecording? = null,
 ) {
     ToonSidebar(
         groups = groups,
-        selected = null,
-        onSelect = {},
+        selected = selected,
+        onSelect = onSelect,
         query = query,
         onQuery = onQuery,
         modifier = modifier,
