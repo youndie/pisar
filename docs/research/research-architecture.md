@@ -181,6 +181,9 @@ reading, GigaAM's Russian is about five points of WER better than Parakeet's, an
 Parakeet stays the pipeline's model until RQ3 is scored on the owner's calls; if their Russian behaves as
 the podcast's, a language router that sends Russian to GigaAM is worth its cost — which then includes
 English terms written in Cyrillic.
+*The owner's answer, 2026-11-14:* Parakeet stays, as the decision rather than a default. Neither a model
+switch nor a second model run beside it is built now; the models are looked at again only if the
+transcripts of real calls show trouble while the app is debugged in use.
 
 **Consequence 7 — B-18 diarizes with WeSpeaker ResNet34-LM, and with the expected participants' count
 as the number of clusters when it is known.** A threshold alone is the worst arm measured. The cost is
@@ -809,6 +812,7 @@ nothing here is open any more.
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
 | Whose Cyrillic faces the references use | **the kit's**; see D16 | every reference with Russian text |
 | Whether the app is notarized (2026-11-13) | **no**: it is signed for the owner's Mac with an `Apple Development` identity; notarization stays wired for the day it is given to someone ([B-30](../backlog/B-30-signed-notarized-build.md)) | packaging, RQ2 |
+| Which model transcribes (2026-11-14) | **Parakeet v3**, for both languages, after the Podlodka pre-run put GigaAM five points ahead on conversational Russian ([B-54](../backlog/B-54-pre-run-on-podlodka.md)): no switch, no second run; revisited only if real calls show trouble | transcription, RQ3 |
 | Whether RQ3's "a 60-minute call in at most 10 minutes" covers the whole pipeline (2026-11-13) | **no, transcription alone**; the pipeline's time is reported beside it (consequence 7 of §1.2) | RQ3's speed verdict |
 
 ---
