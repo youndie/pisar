@@ -19,8 +19,15 @@ public final class CoreAudioCapture: CaptureBackend {
     private var callOrigin: Double?
     private var micOrigin: Int64?
     private var micCounter: UInt64 = 0
+    /// What the tap's IO proc has seen; read and written on [ioQueue] only, summarised when it stops.
+    private var tapStats: TapStats?
+    private let diagnose: (String) -> Void
 
-    public init() {}
+    /// [diagnose] receives one line per fact about the tap — its format, the aggregate's buffers, what the
+    /// IO proc saw — for the companion's log: a call channel with no frames says nothing else (B-03).
+    public init(diagnose: @escaping (String) -> Void = { FileHandle.standardError.write(Data(("pisar-companion: " + $0 + "\n").utf8)) }) {
+        self.diagnose = diagnose
+    }
 
     public func start(source: CaptureSource, microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
         callOrigin = nil
@@ -53,6 +60,10 @@ public final class CoreAudioCapture: CaptureBackend {
         }
         procID = nil
         ioQueue.sync {}
+        if let stats = tapStats {
+            diagnose("tap ended: \(stats)")
+            tapStats = nil
+        }
         if aggregate != kAudioObjectUnknown { AudioHardwareDestroyAggregateDevice(aggregate) }
         if tap != kAudioObjectUnknown { AudioHardwareDestroyProcessTap(tap) }
         aggregate = AudioObjectID(kAudioObjectUnknown)
@@ -95,18 +106,33 @@ public final class CoreAudioCapture: CaptureBackend {
         ]
         try HAL.check(AudioHardwareCreateAggregateDevice(composition as CFDictionary, &aggregate), "AudioHardwareCreateAggregateDevice")
         let rate = (try? HAL.scalar(aggregate, kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
+        // An output device with an input of its own (a headset) puts its input buffers before the tap's.
+        let skip = HAL.inputChannelsPerBuffer(output).count
+        let format = HAL.tapFormat(tap)
+        diagnose("tap \(source) on output \"\(HAL.string(output, kAudioObjectPropertyName) ?? "?")\": tap format "
+            + (format.map { "\($0.mSampleRate) Hz, \($0.mChannelsPerFrame) ch, flags \($0.mFormatFlags)" } ?? "unreadable")
+            + "; aggregate \(rate) Hz, input buffers \(HAL.inputChannelsPerBuffer(aggregate)), skipping \(skip)")
+        tapStats = TapStats()
 
         let status = AudioDeviceCreateIOProcIDWithBlock(&procID, aggregate, ioQueue) { [weak self] _, input, inputTime, _, _ in
             guard let self else { return }
+            let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
+            self.tapStats?.see(buffers) { self.diagnose("tap's first callback: \($0)") }
             let time = inputTime.pointee
             let origin = self.callOrigin ?? time.mSampleTime
             self.callOrigin = origin
-            guard let frame = Self.interleaved(input, channel: .call, rate: rate, firstSample: UInt64(max(0, time.mSampleTime - origin)),
+            guard let frame = Self.interleaved(Array(buffers.dropFirst(skip)), channel: .call, rate: rate,
+                                               firstSample: UInt64(max(0, time.mSampleTime - origin)),
                                                hostNanos: HAL.nanos(time.mHostTime)) else { return }
+            self.tapStats?.delivered += 1
             onAudio(frame)
         }
         try HAL.check(status, "AudioDeviceCreateIOProcIDWithBlock")
         try HAL.check(AudioDeviceStart(aggregate, procID), "AudioDeviceStart")
+        ioQueue.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self, let stats = self.tapStats else { return }
+            self.diagnose("tap after 3 s: \(stats)")
+        }
     }
 
     private func startMicrophone(_ microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
@@ -147,9 +173,8 @@ public final class CoreAudioCapture: CaptureBackend {
 
     /// The tap's buffers as one interleaved frame, whether the HAL hands them over interleaved in one
     /// buffer or one buffer per channel.
-    static func interleaved(_ list: UnsafePointer<AudioBufferList>, channel: AudioFrame.Channel, rate: Double, firstSample: UInt64, hostNanos: UInt64) -> AudioFrame? {
-        let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: list))
-        guard let first = buffers.first, first.mData != nil else { return nil }
+    static func interleaved(_ buffers: [AudioBuffer], channel: AudioFrame.Channel, rate: Double, firstSample: UInt64, hostNanos: UInt64) -> AudioFrame? {
+        guard let first = buffers.first, first.mData != nil, first.mDataByteSize > 0 else { return nil }
         if buffers.count == 1 {
             let count = Int(first.mDataByteSize) / MemoryLayout<Float>.size
             let pointer = first.mData!.assumingMemoryBound(to: Float.self)
@@ -164,5 +189,32 @@ public final class CoreAudioCapture: CaptureBackend {
         }
         return AudioFrame(channel: channel, sampleRate: UInt32(rate), channels: UInt16(buffers.count), firstSample: firstSample,
                           hostTimeNanos: hostNanos, samples: samples)
+    }
+}
+
+/// What a tap's IO proc saw, for the log: how often it ran, what its buffers held, how many frames left.
+struct TapStats: CustomStringConvertible {
+    var callbacks = 0
+    var noBuffers = 0
+    var nilData = 0
+    var emptyData = 0
+    var delivered = 0
+    private var described = false
+
+    /// Counts one callback's [buffers]; the first one's layout goes to [first].
+    mutating func see(_ buffers: UnsafeMutableAudioBufferListPointer, first: (String) -> Void) {
+        callbacks += 1
+        if buffers.count == 0 { noBuffers += 1 }
+        for buffer in buffers {
+            if buffer.mData == nil { nilData += 1 } else if buffer.mDataByteSize == 0 { emptyData += 1 }
+        }
+        if !described {
+            described = true
+            first(buffers.map { "\($0.mNumberChannels) ch, \($0.mDataByteSize) B" + ($0.mData == nil ? ", no data" : "") }.description)
+        }
+    }
+
+    var description: String {
+        "callbacks \(callbacks), frames delivered \(delivered), callbacks with no buffers \(noBuffers), buffers with no data \(nilData), empty buffers \(emptyData)"
     }
 }

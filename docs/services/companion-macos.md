@@ -87,5 +87,12 @@ its executable bit ([app §8](app.md)).
 * **The process list asks for no permission; capture does.** `listSources` works on any Mac, which the
   binary's smoke test relies on; `start` raises the system's prompts the first time.
 
+* **The first real calls (2026-11-14) gave the call channel no frames at all**, all system sound
+  included, while the microphone recorded; the cause is not known yet. The tap now writes what it sees
+  to stderr, which the app appends to its companion log: the tap's format, the output device, the
+  aggregate's input buffers, the first callback's layout, the counters after 3 s and at the end
+  (`TapStats` in `CoreAudioCapture.swift`). An output device with an input of its own puts its buffers
+  before the tap's; they are skipped.
+
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.
