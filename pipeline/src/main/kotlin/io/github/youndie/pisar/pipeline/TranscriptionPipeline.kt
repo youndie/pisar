@@ -79,12 +79,15 @@ public class TranscriptionPipeline(
             if (diarizer != null && callWav != null && call.isNotEmpty()) {
                 val samples = Resampler.toRate(callWav)
                 progress.report(PipelineStage.Diarization, Progress.UNMEASURED)
+                // The expected participants' count is not given to the clusterer: told two, it gave one of
+                // the two places to a two-second crumb and put host and guest together (B-06, 2026-11-14).
+                // The threshold separates them, and the crumbs are folded in after.
+                val found = diarizer.diarize(samples, null) { progress.report(PipelineStage.Diarization, it) }
                 turns =
                     Attribution.name(
-                        diarizer.diarize(
-                            samples,
-                            expected(recording),
-                        ) { progress.report(PipelineStage.Diarization, it) },
+                        Attribution.foldCrumbs(
+                            found,
+                        ) { own -> embedding(own.map { VoiceTurn("", it.start, it.end) }, samples) },
                     )
                 voices = voices(turns, samples)
                 progress.report(PipelineStage.Diarization, 1.0)
@@ -184,30 +187,27 @@ public class TranscriptionPipeline(
         turns
             .groupBy { it.voice }
             .map { (id, own) ->
-                val rate = Resampler.DIARIZER_RATE
-                val longest = own.sortedByDescending { it.end - it.start }
-                val pieces = mutableListOf<FloatArray>()
-                var total = 0
-                for (t in longest) {
-                    if (total >= EMBED_SECONDS * rate) break
-                    val from = (t.start * rate).toInt().coerceIn(0, samples.size)
-                    val to = (t.end * rate).toInt().coerceIn(from, samples.size)
-                    pieces += samples.copyOfRange(from, minOf(to, from + EMBED_SECONDS * rate - total))
-                    total += pieces.last().size
-                }
-                val audio =
-                    FloatArray(total).also { a ->
-                        pieces.fold(0) { at, p -> p.copyInto(a, at).let { at + p.size } }
-                    }
-                val embedding = if (total >= rate) diarizer!!.embed(audio).toList() else emptyList()
-                Voice(id, own.sumOf { it.end - it.start }, embedding)
+                Voice(id, own.sumOf { it.end - it.start }, embedding(own, samples)?.toList().orEmpty())
             }
 
-    /** The setup sheet's expected others (B-16), when the recording has any: the call's voices. */
-    private fun expected(recording: File): Int? {
-        val meta = recording.resolve("meta.json").takeIf { it.isFile } ?: return null
-        val names = json.parseToJsonElement(meta.readText()).jsonObject["participants"] as? JsonArray ?: return null
-        return names.size.takeIf { it > 0 }
+    /** The embedding of [own]'s longest turns, up to [EMBED_SECONDS]; null under a second of speech. */
+    private fun embedding(
+        own: List<VoiceTurn>,
+        samples: FloatArray,
+    ): FloatArray? {
+        val rate = Resampler.DIARIZER_RATE
+        val pieces = mutableListOf<FloatArray>()
+        var total = 0
+        for (t in own.sortedByDescending { it.end - it.start }) {
+            if (total >= EMBED_SECONDS * rate) break
+            val from = (t.start * rate).toInt().coerceIn(0, samples.size)
+            val to = (t.end * rate).toInt().coerceIn(from, samples.size)
+            pieces += samples.copyOfRange(from, minOf(to, from + EMBED_SECONDS * rate - total))
+            total += pieces.last().size
+        }
+        if (total < rate) return null
+        val audio = FloatArray(total).also { a -> pieces.fold(0) { at, p -> p.copyInto(a, at).let { at + p.size } } }
+        return diarizer!!.embed(audio)
     }
 
     /**

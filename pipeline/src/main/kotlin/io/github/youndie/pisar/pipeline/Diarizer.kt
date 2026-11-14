@@ -37,14 +37,14 @@ public interface Diarizer : AutoCloseable {
 
 /**
  * pyannote segmentation 3.0 and the WeSpeaker ResNet34-LM embedding, fast clustering (research §1.2,
- * consequence 7): the arm the pre-run measured at 16–25 % DER with the number of speakers given.
- * [threshold] is the pre-run's 0.9, tuned on one meeting and known not to carry over — the reason
- * [Diarizer.diarize] takes the number of speakers whenever the setup sheet gave it.
+ * consequence 7). [threshold] is a cosine distance: clusters nearer than it merge. The pre-run's 0.9, tuned
+ * on one AMI meeting, merged a podcast's host and guest, whose voices this embedding puts 0.33 apart
+ * (B-06, 2026-11-14); 0.4 separated them on the excerpt measured, with crumbs left to fold.
  */
 public class WeSpeakerDiarizer(
     segmentation: File,
     embedding: File,
-    private val threshold: Float = 0.9f,
+    private val threshold: Float = THRESHOLD,
     private val threads: Int = 4,
 ) : Diarizer {
     override val model: String = "${ModelManifest.pyannoteSegmentation.id}+${ModelManifest.wespeaker.id}"
@@ -120,3 +120,6 @@ public class WeSpeakerDiarizer(
         extractor.release()
     }
 }
+
+/** [WeSpeakerDiarizer]'s cosine distance under which clusters merge (B-06, 2026-11-14). */
+public const val THRESHOLD: Float = 0.4f

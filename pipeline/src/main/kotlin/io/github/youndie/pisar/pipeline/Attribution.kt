@@ -100,6 +100,67 @@ internal object Attribution {
     }
 
     /** Raw diarizer numbers to `voice-1`, `voice-2`, … in the order the voices are first heard. */
+
+    /**
+     * The diarizer's crumbs folded into its voices: a cluster with less than [MIN_VOICE_SECONDS] of speech
+     * goes to the voice whose [embedding] is nearest, or, too short to embed, to the voice of the nearest
+     * turn in time. At the threshold that separates a host from a guest the clusterer also leaves a few
+     * clusters of a second or two — a laugh, a cough, two voices at once (B-06, 2026-11-14: 6 clusters on
+     * six minutes of two people, two of them 10 s or more). With no voice that long, nothing is folded.
+     */
+    fun foldCrumbs(
+        turns: List<Turn>,
+        embedding: (List<Turn>) -> FloatArray?,
+    ): List<Turn> {
+        val bySpeaker = turns.groupBy { it.speaker }
+        val (voices, crumbs) =
+            bySpeaker.entries.partition { (_, t) ->
+                t.sumOf { it.end - it.start } >=
+                    MIN_VOICE_SECONDS
+            }
+        if (voices.isEmpty() || crumbs.isEmpty()) return turns
+        val centres = voices.associate { (s, t) -> s to embedding(t) }
+        val into =
+            crumbs.associate { (s, own) ->
+                val e = embedding(own)
+                val nearest =
+                    e?.let { v ->
+                        centres.entries
+                            .filter { it.value != null }
+                            .maxByOrNull { cosine(v, it.value!!) }
+                            ?.key
+                    }
+                s to (nearest ?: nearestInTime(own, voices.flatMap { it.value }))
+            }
+        return turns.map { t -> into[t.speaker]?.let { t.copy(speaker = it) } ?: t }
+    }
+
+    private fun nearestInTime(
+        own: List<Turn>,
+        voices: List<Turn>,
+    ): Int {
+        val middle = own.sumOf { (it.start + it.end) / 2 } / own.size
+        return voices.minBy { minOf(kotlin.math.abs(it.start - middle), kotlin.math.abs(it.end - middle)) }.speaker
+    }
+
+    private fun cosine(
+        a: FloatArray,
+        b: FloatArray,
+    ): Double {
+        var ab = 0.0
+        var aa = 0.0
+        var bb = 0.0
+        for (i in a.indices) {
+            ab += a[i] * b[i]
+            aa += a[i] * a[i]
+            bb += b[i] * b[i]
+        }
+        return if (aa == 0.0 || bb == 0.0) 0.0 else ab / kotlin.math.sqrt(aa * bb)
+    }
+
+    /** A cluster with less speech than this is a crumb, not a voice. */
+    const val MIN_VOICE_SECONDS = 10.0
+
     fun name(turns: List<Turn>): List<VoiceTurn> {
         val ids = mutableMapOf<Int, String>()
         return turns.sortedBy { it.start }.map { t ->

@@ -107,7 +107,7 @@ class TranscriptionPipelineTest {
     }
 
     @Test
-    fun `the call's voices come from the diarizer, as many as the participants the sheet expected`() {
+    fun `the call's voices come from the diarizer, which is not told the participants' count`() {
         record()
         recording.resolve("meta.json").writeText("{\"title\":\"t\",\"participants\":[\"Аня\",\"Борис\"]}")
         val diarizer = FakeDiarizer()
@@ -118,7 +118,8 @@ class TranscriptionPipelineTest {
                     s to f
             }
 
-        assertEquals(2, diarizer.speakers)
+        // Told two, the clusterer gave a place to a crumb and merged host and guest (B-06): never told.
+        assertEquals(null, diarizer.speakers)
         assertEquals(6 * 16_000, diarizer.samples) // the 48 kHz call, at the diarizer's 16 kHz
         assertEquals(listOf("voice-1", TranscriptSegment.ME, "voice-2"), transcript.segments.map { it.speaker })
         assertEquals(listOf("voice-1" to 2.5, "voice-2" to 3.5), transcript.voices.map { it.id to it.seconds })
