@@ -105,3 +105,15 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
   in force. The app kept no record of a discarded call, so from here on every recording writes a line to
   `logs/recordings.log` (source, frames, peak per channel), and all system sound is preselected — the
   next call answers which of the two it was.
+
+- **2026-11-14, later — what a refused tap looks like on macOS 27.0.1.** Five runs on the installed app
+  (all system sound, YouTube playing) gave the call channel no frames: the tap and its aggregate are
+  created (48 kHz, 2 ch), `AudioDeviceStart` returns 0, and the aggregate never runs — not running,
+  no IO callback, in every variant probed (AudioCap's public tap with its own UUID, a private one, with
+  and without the output device, over the playing processes, with the microphone's engine stopped).
+  The same shape from a process with no audio-capture grant (this Mac's agent shell, preflight 2)
+  behaves identically, while an aggregate of the speakers alone runs in both. So on this macOS a
+  refused tap does not deliver zeros, as research §1.6 consequence 3 has it from Daisy and L3 — it
+  does not run at all — and pisar's companion is being refused although TCC's preflight from inside it
+  answers 0 and pisar.app is listed under System Audio Recording Only. Next: reset the grant and
+  watch which name the prompt carries.
