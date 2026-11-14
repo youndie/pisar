@@ -336,7 +336,9 @@ fun main() {
                     // window keeps "pisar" for the system.
                     showTitle = false,
                     background = { ToonStage(Modifier.matchParentSize()) },
-                    actions = { RecordButton(state, actions) },
+                    // AppFrame lays its actions flush with the window's edge; the design (and the kit's
+                    // ToonTitleBar the fixtures draw) ends them 20 dp before it.
+                    actions = { RecordButton(state, actions, Modifier.padding(end = TITLE_ACTIONS_END)) },
                     onPreviewKeyEvent = { e ->
                         val cmdF =
                             e.type == KeyEventType.KeyDown && e.key == Key.F && (e.isMetaPressed || e.isCtrlPressed)
@@ -594,6 +596,9 @@ fun main() {
         }
     }
 }
+
+/** How far before the window's edge the title bar's actions end: the design's 20 dp. */
+private val TITLE_ACTIONS_END = 20.dp
 
 /** The kit's themes in the order Settings offers them. */
 private val LOOK_TOKENS = listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)
