@@ -3,6 +3,8 @@ package io.github.youndie.pisar.app.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import io.github.youndie.pisar.app.processing.ProcessingState
+import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.SearchHit
 import io.github.youndie.toon.component.ToonSidebar
@@ -12,6 +14,11 @@ import io.github.youndie.toon.component.ToonSidebarNav
 import io.github.youndie.toon.component.ToonSidebarRecording
 import io.github.youndie.toon.component.ToonSidebarSnippet
 import io.github.youndie.toon.icon.ToonIcons
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -233,4 +240,112 @@ fun LibrarySidebar(
             },
         width = width,
     )
+}
+
+/** A pending row's id: [PENDING_PREFIX] and the recording's directory name. */
+const val PENDING_PREFIX = "pending:"
+
+/** A recording not yet in the store, as the sidebar lists it: read from its directory once. */
+data class PendingRecording(
+    val directory: File,
+    val title: String,
+    val startedAt: java.time.Instant,
+    val seconds: Double,
+)
+
+/** [directory]'s title, start and length from `meta.json` and `end.json`; null when they cannot be read. */
+fun pendingRecording(directory: File): PendingRecording? {
+    val meta =
+        runCatching { Json.parseToJsonElement(directory.resolve("meta.json").readText()).jsonObject }.getOrNull()
+            ?: return null
+    val end = runCatching { Json.parseToJsonElement(directory.resolve("end.json").readText()).jsonObject }.getOrNull()
+    val started =
+        meta["startedAt"]?.jsonPrimitive?.contentOrNull?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+            ?: return null
+    val ended =
+        end?.get("endedAt")?.jsonPrimitive?.contentOrNull?.let {
+            runCatching { java.time.Instant.parse(it) }.getOrNull()
+        }
+    return PendingRecording(
+        directory,
+        meta["title"]?.jsonPrimitive?.contentOrNull ?: directory.name,
+        started,
+        ended?.let { (it.toEpochMilli() - started.toEpochMilli()) / 1000.0 } ?: 0.0,
+    )
+}
+
+/**
+ * The recordings ended but not yet meetings, above the days under «Обрабатываются»: each with its title
+ * and «13:59 · 1 ч 56 мин · Распознаю речь 40%» — where its processing is, «В очереди» behind it, or
+ * «Не получилось». Null when there are none.
+ */
+fun pendingGroup(
+    pending: List<PendingRecording>,
+    processing: ProcessingState,
+    zone: ZoneId,
+): ToonSidebarGroup? {
+    if (pending.isEmpty()) return null
+    return ToonSidebarGroup(
+        "Обрабатываются",
+        pending.map { r ->
+            ToonSidebarItem(
+                PENDING_PREFIX + r.directory.name,
+                r.title,
+                listOf(
+                    r.startedAt.atZone(zone).format(time),
+                    minutes(r.seconds),
+                    pendingStatus(r.directory, processing),
+                ).joinToString(" · "),
+            )
+        },
+    )
+}
+
+/** Where [directory]'s processing is, in the row's words. */
+internal fun pendingStatus(
+    directory: File,
+    processing: ProcessingState,
+): String =
+    when {
+        processing is ProcessingState.Working && processing.recording == directory -> {
+            val verb =
+                when (processing.stage) {
+                    PipelineStage.Transcription -> "Распознаю речь"
+                    PipelineStage.Diarization -> "Разделяю голоса"
+                    PipelineStage.VoiceMatching -> "Сопоставляю голоса"
+                }
+            if (processing.fraction < 0) "Размечаю речь" else "$verb ${(processing.fraction * 100).roundToLong()}%"
+        }
+
+        processing is ProcessingState.Failed && processing.recording == directory -> {
+            "Не получилось"
+        }
+
+        processing is ProcessingState.NeedsModels && processing.recording == directory -> {
+            "Ждёт модели"
+        }
+
+        processing is ProcessingState.Downloading && processing.recording == directory -> {
+            "Качаю модели"
+        }
+
+        else -> {
+            "В очереди"
+        }
+    }
+
+/** The recordings to list as pending: the one [processing] is on (unless it is done), then [waiting]. */
+fun pendingDirectories(
+    processing: ProcessingState,
+    waiting: List<File>,
+): List<File> {
+    val current =
+        when (processing) {
+            is ProcessingState.Working -> processing.recording
+            is ProcessingState.Failed -> processing.recording
+            is ProcessingState.NeedsModels -> processing.recording
+            is ProcessingState.Downloading -> processing.recording
+            else -> null
+        }
+    return (listOfNotNull(current) + waiting).distinct()
 }

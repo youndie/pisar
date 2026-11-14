@@ -105,94 +105,128 @@ fun SettingsScreen(
     val c = Toon.colors
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = maxWidth
-        val col = (w - 58.dp - 6.dp - 32.dp) / 2
+        // Two columns as the design has them while each gets SETTINGS_COLUMN_MIN; below that one column,
+        // no wider than SETTINGS_ONE_COLUMN_MAX, so the MCP buttons never run past the panel (live test,
+        // 2026-11-14: a smaller window pushed them out, and nothing scrolls sideways).
+        val inner = w - 30.dp - 34.dp
+        val twoColumns = (inner - 32.dp) / 2 >= SETTINGS_COLUMN_MIN
+        val col = if (twoColumns) (inner - 32.dp) / 2 else minOf(inner, SETTINGS_ONE_COLUMN_MAX)
+        val scroll = rememberScrollState()
         ToonText("Настройки", ToonTypeSpec(28f, 36f, 400, display = true), Modifier.padding(start = 28.dp, top = 22.dp))
         ToonDivider(Modifier.offset(x = 18.dp, y = 70.dp), width = w - 36.dp)
-        Row(
-            Modifier
-                .fillMaxSize()
-                .padding(start = 30.dp, end = 34.dp, top = 86.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(32.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Section("Звук", first = true)
+        val left: @Composable () -> Unit = {
+            Section("Звук", first = true)
+            ToonListItem(
+                "Микрофон",
+                icon = ToonIcons.Mic,
+                sub = "Выбирается перед записью",
+                trailing = ToonListTrailing.None,
+                width = col,
+            )
+            ToonListItem(
+                "Звук звонка",
+                icon = ToonIcons.Wave,
+                sub = "Сам находит Zoom и Google Meet",
+                trailing = ToonListTrailing.None,
+                index = 1,
+                last = true,
+                width = col,
+            )
+            if (models.isNotEmpty()) {
+                Section("Модели")
+                models.forEachIndexed { k, m ->
+                    val coming = downloading != null && !m.installed
+                    ToonListItem(
+                        m.title,
+                        icon = if (k == 0) ToonIcons.Download else ToonIcons.Person,
+                        sub = if (coming) m.sub.substringBefore(" · ") + " · загружается" else m.sub,
+                        trailing = if (m.installed) ToonListTrailing.Check else ToonListTrailing.None,
+                        on = m.installed,
+                        index = if (k == 0) 0 else 2,
+                        last = k == models.lastIndex,
+                        width = col,
+                    )
+                }
+                if (downloading != null) {
+                    Column(
+                        Modifier.padding(start = 56.dp, top = 2.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ToonText(downloading, ToonTypeSpec(13f, 18f, 600, display = false), color = c.textMuted)
+                    }
+                }
+            }
+            if (storage != null) {
+                Section("Хранилище")
                 ToonListItem(
-                    "Микрофон",
-                    icon = ToonIcons.Mic,
-                    sub = "Выбирается перед записью",
-                    trailing = ToonListTrailing.None,
+                    "Папка с данными",
+                    icon = ToonIcons.Folder,
+                    sub = storage.folder,
                     width = col,
+                    onClick = storage.onOpen,
                 )
                 ToonListItem(
-                    "Звук звонка",
-                    icon = ToonIcons.Wave,
-                    sub = "Сам находит Zoom и Google Meet",
+                    storage.used,
+                    icon = ToonIcons.Info,
+                    sub = storage.detail,
                     trailing = ToonListTrailing.None,
                     index = 1,
                     last = true,
                     width = col,
                 )
-                if (models.isNotEmpty()) {
-                    Section("Модели")
-                    models.forEachIndexed { k, m ->
-                        val coming = downloading != null && !m.installed
-                        ToonListItem(
-                            m.title,
-                            icon = if (k == 0) ToonIcons.Download else ToonIcons.Person,
-                            sub = if (coming) m.sub.substringBefore(" · ") + " · загружается" else m.sub,
-                            trailing = if (m.installed) ToonListTrailing.Check else ToonListTrailing.None,
-                            on = m.installed,
-                            index = if (k == 0) 0 else 2,
-                            last = k == models.lastIndex,
-                            width = col,
-                        )
-                    }
-                    if (downloading != null) {
-                        Column(
-                            Modifier.padding(start = 56.dp, top = 2.dp, bottom = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ToonText(downloading, ToonTypeSpec(13f, 18f, 600, display = false), color = c.textMuted)
-                        }
-                    }
-                }
-                if (storage != null) {
-                    Section("Хранилище")
-                    ToonListItem(
-                        "Папка с данными",
-                        icon = ToonIcons.Folder,
-                        sub = storage.folder,
-                        width = col,
-                        onClick = storage.onOpen,
-                    )
-                    ToonListItem(
-                        storage.used,
-                        icon = ToonIcons.Info,
-                        sub = storage.detail,
-                        trailing = ToonListTrailing.None,
-                        index = 1,
-                        last = true,
-                        width = col,
-                    )
-                }
-                Storage(retentionDays, onRetention, minOf(360.dp, col))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Section("MCP", first = true)
-                Mcp(state, actions, zone, col)
-                Section("Вид")
-                ToonSegmented(
-                    LOOK_THEMES,
-                    selected = look.theme,
-                    width = minOf(360.dp, col),
-                    onChange = { onLook(look.copy(theme = it)) },
-                )
-                ToonSwitch(look.reduceMotion, { onLook(look.copy(reduceMotion = it)) }, "Меньше движения", width = col)
+            Storage(retentionDays, onRetention, minOf(360.dp, col))
+        }
+        val right: @Composable () -> Unit = {
+            Section("MCP", first = true)
+            Mcp(state, actions, zone, col)
+            Section("Вид")
+            ToonSegmented(
+                LOOK_THEMES,
+                selected = look.theme,
+                width = minOf(360.dp, col),
+                onChange = { onLook(look.copy(theme = it)) },
+            )
+            ToonSwitch(look.reduceMotion, { onLook(look.copy(reduceMotion = it)) }, "Меньше движения", width = col)
+        }
+        // The list scrolls from just under the divider and fades there and at the foot instead of being
+        // cut; its own padding keeps the first and the last row clear of both at rest.
+        val scrolled =
+            Modifier
+                .fillMaxSize()
+                // The fading layer clips to its bounds, so it reaches SETTINGS_SLACK past the columns on
+                // both sides, where switches and buttons draw their shadows, and the content steps back in.
+                .padding(start = 30.dp - SETTINGS_SLACK, end = 34.dp - SETTINGS_SLACK, top = 72.dp)
+                .fadingEdges(scroll, SETTINGS_FADE)
+                .verticalScroll(scroll)
+                .padding(start = SETTINGS_SLACK, end = SETTINGS_SLACK, top = 14.dp, bottom = 32.dp)
+        if (twoColumns) {
+            Row(scrolled, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { left() }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { right() }
+            }
+        } else {
+            Column(scrolled) {
+                Column(Modifier.width(col), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    left()
+                    right()
+                }
             }
         }
     }
 }
+
+/** The narrowest a settings column may be before the screen goes to one column. */
+private val SETTINGS_COLUMN_MIN = 380.dp
+
+/** One column's widest: a row of settings reads badly any wider. */
+private val SETTINGS_ONE_COLUMN_MAX = 560.dp
+
+/** How far the scrolling layer reaches past the columns, for what draws outside them. */
+private val SETTINGS_SLACK = 12.dp
+
+/** How far the list fades at an edge it scrolls past. */
+private val SETTINGS_FADE = 24.dp
 
 @Composable
 private fun Section(

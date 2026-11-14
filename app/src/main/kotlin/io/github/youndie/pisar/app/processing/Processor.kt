@@ -118,11 +118,39 @@ class Processor(
     val state: StateFlow<ProcessingState> = mutable.asStateFlow()
     private val lock = Any()
     private val queue = ArrayDeque<File>()
+    private val waitingFlow = MutableStateFlow<List<File>>(emptyList())
+
+    /** The recordings queued behind the one in [state], in order: what the sidebar lists as waiting. */
+    val waiting: StateFlow<List<File>> = waitingFlow.asStateFlow()
+
+    /** Called under [lock] after every change to [queue]. */
+    private fun published() {
+        waitingFlow.value = queue.toList()
+    }
 
     /** Queues a stored recording. */
     fun process(recording: File) {
-        synchronized(lock) { queue.addLast(recording) }
+        synchronized(lock) {
+            queue.addLast(recording)
+            published()
+        }
         executor.execute(::drain)
+    }
+
+    /**
+     * Queues every recording under [recordings] that ended (it has `end.json`) and is not in the store yet,
+     * oldest first: what an app quit mid-processing, or before it began, leaves behind (live test,
+     * 2026-11-14). Returns them.
+     */
+    fun resume(recordings: File): List<File> {
+        val known = store.meetings().map { it.id }.toSet()
+        val left =
+            recordings
+                .listFiles { f -> f.isDirectory && f.resolve("end.json").isFile && f.name !in known }
+                .orEmpty()
+                .sortedBy { it.name }
+        left.forEach(::process)
+        return left
     }
 
     /** The owner agreed to the download: install what is missing, then go on with the queue. */
@@ -133,7 +161,10 @@ class Processor(
     /** After a failure: the recording that failed goes first again. */
     fun retry() {
         val failed = mutable.value as? ProcessingState.Failed ?: return
-        synchronized(lock) { if (queue.firstOrNull() != failed.recording) queue.addFirst(failed.recording) }
+        synchronized(lock) {
+            if (queue.firstOrNull() != failed.recording) queue.addFirst(failed.recording)
+            published()
+        }
         executor.execute(::drain)
     }
 
@@ -149,7 +180,10 @@ class Processor(
                 mutable.value = ProcessingState.NeedsModels(next, missing)
                 return
             }
-            synchronized(lock) { queue.removeFirst() }
+            synchronized(lock) {
+                queue.removeFirst()
+                published()
+            }
             run(next)
         }
     }

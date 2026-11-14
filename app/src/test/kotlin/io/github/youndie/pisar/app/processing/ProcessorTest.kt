@@ -188,6 +188,37 @@ class ProcessorTest {
     }
 
     @Test
+    fun `at start the recordings that ended and are not meetings are queued, oldest first`() {
+        installAll()
+        val first = recording("20261113-100000-aaaa0009").apply { resolve("end.json").writeText("{}") }
+        val stillRecording = recording("20261113-100000-aaaa0010")
+        val second = recording("20261113-100000-aaaa0011").apply { resolve("end.json").writeText("{}") }
+        val processor = processor()
+        assertEquals(listOf(first, second), processor.resume(root.resolve("recordings")))
+        processor.await { it is ProcessingState.Done && it.recording == second }
+        assertEquals(setOf(first.name, second.name), store.meetings().map { it.id }.toSet())
+        assertTrue(stillRecording.name !in store.meetings().map { it.id })
+        // Started again, nothing is left to queue.
+        assertEquals(emptyList(), processor().resume(root.resolve("recordings")))
+    }
+
+    @Test
+    fun `a recording waiting behind another is listed as waiting, and leaves the list when its turn comes`() {
+        val processor = processor()
+        val first = recording("20261113-100000-aaaa0007")
+        val second = recording("20261113-100000-aaaa0008")
+        processor.process(first)
+        processor.process(second)
+        // No models: the first stops at NeedsModels, still at the head of the queue, the second behind it.
+        processor.await { it is ProcessingState.NeedsModels }
+        assertEquals(listOf(first, second), processor.waiting.value)
+        installAll()
+        processor.installModels()
+        processor.await { it is ProcessingState.Done && it.recording == second }
+        assertEquals(emptyList(), processor.waiting.value)
+    }
+
+    @Test
     fun `recordings are processed one after another, each loading the models and letting them go`() {
         installAll()
         val processor = processor()

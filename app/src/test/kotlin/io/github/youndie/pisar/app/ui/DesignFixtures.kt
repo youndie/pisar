@@ -846,6 +846,18 @@ fun SettingsMcpOnInkGouacheNight() = SettingsIn(1, mcp = mcpOn)
 @Composable
 fun SettingsMcpOnBrightCel() = SettingsIn(2, mcp = mcpOn)
 
+/**
+ * Not in the design: the window's new default size and the smallest, where Settings goes to one column
+ * so the MCP buttons stay inside the panel (live test, 2026-11-14).
+ */
+@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight_1100x720", width = 1100, height = 720)
+@Composable
+fun SettingsMcpOnDefaultWindow() = SettingsIn(0, mcp = mcpOn)
+
+@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun SettingsMcpOnOneColumn() = SettingsIn(0, mcp = mcpOn)
+
 @ViddikScreenshot(group = "Settings", name = "ModelDownloading_InkGouacheLight", width = 1280, height = 800)
 @Composable
 fun SettingsModelDownloadingInkGouacheLight() =

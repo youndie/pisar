@@ -73,7 +73,7 @@ changes, so a meeting appears once it is imported (B-36).
 
 ## 3. Initialisation
 
-The window opens at 1280 × 800 and cannot be made smaller than 960 × 600. The sidebar is 300 dp wide,
+The window opens at 1100 × 720 — smaller than the design's 1280 × 800, which the owner found too large in use (2026-11-14) — and cannot be made smaller than 960 × 600. The sidebar is 300 dp wide,
 248 dp in a window narrower than 1200; once the handle is dragged, it keeps the width it was given,
 held to 240–360 dp.
 
@@ -96,6 +96,15 @@ sidebar «Настройки» ──▶ settings in the content ──▶ «Н�
 ```
 
 ## 6. Quirks
+
+- **A call that ended is listed before it is a meeting.** Under «Обрабатываются», above the days: its
+  title and «13:59 · 1 ч 56 мин · Распознаю речь 40%» — the stage and its share, «Размечаю речь» while
+  diarization's first pass runs with no count, «В очереди» behind it, «Не получилось». Choosing it brings
+  the processing page back. Not in the design (live test, 2026-11-14: on a two-hour call nothing showed
+  for most of an hour); `pendingGroup` in `LibrarySidebar.kt`.
+- **A recording left unprocessed is queued at start.** Every recording directory with `end.json` that
+  is not a meeting yet goes to processing when the app opens, oldest first — what quitting mid-processing
+  leaves (`Processor.resume`).
 
 - **The title bar is appframe's in the app, the kit's in the fixtures.** In the app appframe draws the
   window's controls over the stage, with no colour and no title of its own; a fixture has no window, so

@@ -47,6 +47,12 @@ object WindowLayout {
 
     /** The design's reference size, and the smallest the window may be made. */
     val Reference: DpSize = DpSize(1280.dp, 800.dp)
+
+    /**
+     * The size a new window opens at: smaller than [Reference], which the owner found too large in use
+     * (2026-11-14); Settings goes to one column where two do not fit.
+     */
+    val Default: DpSize = DpSize(1100.dp, 720.dp)
     val Minimum: DpSize = DpSize(960.dp, 600.dp)
 
     /**

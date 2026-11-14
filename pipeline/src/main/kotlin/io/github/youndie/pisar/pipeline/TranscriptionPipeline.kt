@@ -7,12 +7,23 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import java.io.File
 
-/** How far a recording has got, per stage of `Meeting_Processing`; [fraction] runs from 0 to 1. */
+/**
+ * How far a recording has got, per stage of `Meeting_Processing`; [fraction] runs from 0 to 1, or is
+ * [UNMEASURED] while a stage runs with no measure of its own yet.
+ */
 public fun interface Progress {
     public fun report(
         stage: PipelineStage,
         fraction: Double,
     )
+
+    public companion object {
+        /**
+         * The diarizer's first pass, pyannote's segmentation, reports nothing: on a two-hour call it ran
+         * for tens of minutes at 0 % (2026-11-14). Its count starts with the embeddings after it.
+         */
+        public const val UNMEASURED: Double = -1.0
+    }
 }
 
 /**
@@ -56,7 +67,7 @@ public class TranscriptionPipeline(
             val voices: List<Voice>
             if (diarizer != null && callWav != null && call.isNotEmpty()) {
                 val samples = Resampler.toRate(callWav)
-                progress.report(PipelineStage.Diarization, 0.0)
+                progress.report(PipelineStage.Diarization, Progress.UNMEASURED)
                 turns =
                     Attribution.name(
                         diarizer.diarize(

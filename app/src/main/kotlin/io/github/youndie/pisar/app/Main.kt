@@ -65,8 +65,10 @@ import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
 import io.github.youndie.pisar.app.ui.NamingOver
 import io.github.youndie.pisar.app.ui.NamingPage
 import io.github.youndie.pisar.app.ui.NamingSheet
+import io.github.youndie.pisar.app.ui.PENDING_PREFIX
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
 import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
+import io.github.youndie.pisar.app.ui.PendingRecording
 import io.github.youndie.pisar.app.ui.PeopleDialog
 import io.github.youndie.pisar.app.ui.PeopleDialogView
 import io.github.youndie.pisar.app.ui.PersonRow
@@ -93,6 +95,9 @@ import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.app.ui.modelRows
 import io.github.youndie.pisar.app.ui.namingPage
+import io.github.youndie.pisar.app.ui.pendingDirectories
+import io.github.youndie.pisar.app.ui.pendingGroup
+import io.github.youndie.pisar.app.ui.pendingRecording
 import io.github.youndie.pisar.app.ui.personRows
 import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.app.ui.recordingPage
@@ -134,7 +139,8 @@ fun main() {
     // Audio past the chosen days goes at launch; by default it is kept (B-22).
     val retention = AudioRetention(paths.data.resolve("audio-retention-days")).also { it.apply(store) }
     // A stored recording becomes a meeting by itself: transcribed, diarized, imported (B-36).
-    val processor = Processor(ModelStore(paths.models), store)
+    val processor =
+        Processor(ModelStore(paths.models), store).also { it.resume(paths.data.resolve("recordings")) }
     val processingActions =
         object : ProcessingActions {
             override fun installModels() = processor.installModels()
@@ -273,6 +279,14 @@ fun main() {
                 storageInfo = StorageInfo(homeRelative(paths.data), used, detail) { openLog(paths.data) }
             }
         }
+        // Recordings ended but not yet meetings, listed above the days with where their processing is.
+        val waiting by processor.waiting.collectAsState()
+        val pendingDirs = pendingDirectories(processing, waiting)
+        var pending by remember { mutableStateOf(emptyList<PendingRecording>()) }
+        LaunchedEffect(pendingDirs) {
+            pending =
+                withContext(Dispatchers.IO) { pendingDirs.mapNotNull(::pendingRecording) }
+        }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
         LaunchedEffect(running) { if (!running) reading = false }
         // A recording being processed, or whose processing failed, stands in the meeting's place
@@ -327,7 +341,7 @@ fun main() {
                 AppFrame(
                     // Closing the window while recording keeps the recording: it stays in the menu bar.
                     onCloseRequest = { if (running) windowVisible = false else quit() },
-                    state = rememberWindowState(size = WindowLayout.Reference),
+                    state = rememberWindowState(size = WindowLayout.Default),
                     visible = windowVisible,
                     title = "pisar",
                     // macOS's own 28 dp clips the kit's 48 dp buttons; the design's bar is 52 dp (RQ8).
@@ -371,7 +385,9 @@ fun main() {
                                 },
                             sidebar = { width ->
                                 LibrarySidebar(
-                                    groups = libraryGroups(meetings, today(), zone),
+                                    groups =
+                                        listOfNotNull(pendingGroup(pending, processing, zone)) +
+                                            libraryGroups(meetings, today(), zone),
                                     width = width,
                                     query = query,
                                     onQuery = { query = it },
@@ -394,12 +410,16 @@ fun main() {
                                         when {
                                             settingsOpen || speakersOpen -> null
                                             running && !reading -> PINNED_RECORDING
-                                            showProgress -> null
+                                            showProgress -> PENDING_PREFIX + inProgress.name
                                             else -> open
                                         },
                                     onSelect = { id ->
                                         if (id == PINNED_RECORDING) {
                                             reading = false
+                                        } else if (id.startsWith(PENDING_PREFIX)) {
+                                            // The recording being processed takes the meeting's place again.
+                                            setAside = null
+                                            reading = running
                                         } else {
                                             chosen = id
                                             reading = running

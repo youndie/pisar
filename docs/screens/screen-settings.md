@@ -91,5 +91,11 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
 
 ## 6. Quirks
 
+- **One column below 380 dp a column, two above.** The design draws two columns at every size; in the
+  window's default 1100 × 720 they left the MCP buttons outside the panel, and nothing scrolls sideways
+  (live test, 2026-11-14). One column is no wider than 560 dp. At 1280 × 800 it is still two.
+- **The list fades where it scrolls past an edge** — under the divider and at the foot — instead of being
+  cut, and keeps 32 dp under its last row (`fadingEdges` in `FadingEdges.kt`). A candidate for the kit.
+
 - **The token is on the screen in full**, as the design has it: the owner copies it into a client. It is
   kept in `mcp-token`, readable by the owner alone.

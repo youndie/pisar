@@ -536,6 +536,11 @@ fun stagesAt(
                     MeetingProgress.Stage(STAGE_LABELS.getValue(s), "Готово", 1f)
                 }
 
+                s == stage && fraction < 0 -> {
+                    // Running with no count yet: diarization's segmentation pass (Progress.UNMEASURED).
+                    MeetingProgress.Stage(STAGE_LABELS.getValue(s), "Размечаю речь", 0f)
+                }
+
                 s == stage -> {
                     MeetingProgress.Stage(
                         STAGE_LABELS.getValue(s),
@@ -565,7 +570,13 @@ fun recordingPage(
 
     fun text(key: String) = meta[key]?.jsonPrimitive?.contentOrNull
     val started = text("startedAt")?.let(Instant::parse)?.atZone(zone) ?: return null
-    val ended = text("endedAt")?.let(Instant::parse)?.atZone(zone) ?: started
+    // The recorder writes the end into end.json, not meta.json; a recording still running has neither.
+    val end =
+        runCatching { Json.parseToJsonElement(directory.resolve("end.json").readText()).jsonObject }.getOrNull()
+    val ended =
+        (text("endedAt") ?: end?.get("endedAt")?.jsonPrimitive?.contentOrNull)
+            ?.let(Instant::parse)
+            ?.atZone(zone) ?: started
     val seconds = (ended.toEpochSecond() - started.toEpochSecond()).toDouble()
     val expected = meta["participants"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
     val people =

@@ -124,7 +124,13 @@ class TranscriptionPipelineTest {
         assertEquals(listOf("voice-1" to 2.5, "voice-2" to 3.5), transcript.voices.map { it.id to it.seconds })
         assertEquals(listOf(listOf(40_000f), listOf(56_000f)), transcript.voices.map { it.embedding })
         assertEquals("fake-diarizer", transcript.diarizer)
-        assertEquals(listOf(0.0, 0.5, 1.0), stages.filter { it.first == PipelineStage.Diarization }.map { it.second })
+        assertEquals(
+            listOf(Progress.UNMEASURED, 0.5, 1.0),
+            stages
+                .filter {
+                    it.first == PipelineStage.Diarization
+                }.map { it.second },
+        )
         assertTrue(PipelineStage.Diarization in transcript.stageSeconds)
     }
 
