@@ -182,9 +182,9 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
 - **The quick start with no recording before it opens the sheet.** There is no last source to take,
   and recording all system sound unasked is a choice the user did not make.
 - **A last source that is not playing is started anyway.** The companion does not check that the
-  application plays: it taps it by bundle id with process restore on (research D13,
-  `CoreAudioCapture.swift`). Whether the system creates such a tap — then the call is flat and the
-  screen goes **Silent** after 10 s — or refuses it — **StartFailed** — is not observed (B-03).
+  application plays: it captures the applications whose bundle id the source names through
+  ScreenCaptureKit (`CoreAudioCapture.swift`); one that is not running at all is **StartFailed**, one
+  that is running but silent is a flat call and **Silent** after 10 s (B-03).
 - **The sheet asks a companion of its own.** Listing needs no permission; the recording launches
   another companion, so nothing from the question outlives it.
 - **The sheet's level opens the microphone.** Its monitor is a companion that holds the microphone while

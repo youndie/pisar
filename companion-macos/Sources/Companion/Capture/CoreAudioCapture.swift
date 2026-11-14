@@ -1,40 +1,37 @@
 import AVFoundation
 import AudioToolbox
 import CoreAudio
+import CoreMedia
 import Foundation
+import ScreenCaptureKit
 
-/// The production capture: a Core Audio process tap read through a private aggregate device for the
-/// call, and AVAudioEngine for the microphone. Two clocks, each frame stamped with its own sample index
-/// and host time; which aggregate buffer is which when the microphone shares the tap's aggregate is an
-/// open question of RQ1, so the channels are kept apart until it is answered.
+/// The production capture: the call through ScreenCaptureKit's audio, the microphone through
+/// AVAudioEngine. Two clocks, each frame stamped with its own sample index and host time.
 ///
-/// Recorded traps (research §1.6, consequence 6): `isExclusive` is never written after an initialiser,
-/// and the aggregate carries the tap-auto-start key.
+/// The call was a Core Audio process tap until 2026-11-14: on macOS 27.0.1 a tap's aggregate never ran —
+/// created, started with noErr, never running, no IO callback — with the audio-capture grant given, in
+/// every variant tried and after coreaudiod was restarted, while ScreenCaptureKit heard the same Mac's
+/// sound (B-03). The price is the screen-recording grant; no picture is kept, the stream's video is 2 × 2
+/// pixels once a second because ScreenCaptureKit runs no stream without a display.
 public final class CoreAudioCapture: CaptureBackend {
-    private var tap = AudioObjectID(kAudioObjectUnknown)
-    private var aggregate = AudioObjectID(kAudioObjectUnknown)
-    private var procID: AudioDeviceIOProcID?
-    private let ioQueue = DispatchQueue(label: "pisar.companion.tap")
+    private var stream: SCStream?
+    private var output: CallOutput?
     private var engine: AVAudioEngine?
-    private var callOrigin: Double?
     private var micOrigin: Int64?
     private var micCounter: UInt64 = 0
-    /// What the tap's IO proc has seen; read and written on [ioQueue] only, summarised when it stops.
-    private var tapStats: TapStats?
     private let diagnose: (String) -> Void
 
-    /// [diagnose] receives one line per fact about the tap — its format, the aggregate's buffers, what the
-    /// IO proc saw — for the companion's log: a call channel with no frames says nothing else (B-03).
+    /// [diagnose] receives one line per fact about the call's capture for the companion's log: a call
+    /// channel with no frames says nothing else (B-03).
     public init(diagnose: @escaping (String) -> Void = { FileHandle.standardError.write(Data(("pisar-companion: " + $0 + "\n").utf8)) }) {
         self.diagnose = diagnose
     }
 
     public func start(source: CaptureSource, microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
-        callOrigin = nil
         micOrigin = nil
         micCounter = 0
         do {
-            try startTap(source: source, onAudio: onAudio)
+            try startCall(source: source, onAudio: onAudio)
             try startMicrophone(microphone, onAudio: onAudio)
         } catch {
             stop()
@@ -54,20 +51,17 @@ public final class CoreAudioCapture: CaptureBackend {
     }
 
     public func stop() {
-        if aggregate != kAudioObjectUnknown, let procID {
-            AudioDeviceStop(aggregate, procID)
-            AudioDeviceDestroyIOProcID(aggregate, procID)
+        if let stream {
+            let stopped = DispatchSemaphore(value: 0)
+            stream.stopCapture { _ in stopped.signal() }
+            _ = stopped.wait(timeout: .now() + 5)
         }
-        procID = nil
-        ioQueue.sync {}
-        if let stats = tapStats {
-            diagnose("tap ended: \(stats)")
-            tapStats = nil
+        stream = nil
+        if let output {
+            output.queue.sync {}
+            diagnose("call capture ended: \(output.buffers) buffers, \(output.frames) frames")
         }
-        if aggregate != kAudioObjectUnknown { AudioHardwareDestroyAggregateDevice(aggregate) }
-        if tap != kAudioObjectUnknown { AudioHardwareDestroyProcessTap(tap) }
-        aggregate = AudioObjectID(kAudioObjectUnknown)
-        tap = AudioObjectID(kAudioObjectUnknown)
+        output = nil
         if let engine {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
@@ -75,195 +69,64 @@ public final class CoreAudioCapture: CaptureBackend {
         engine = nil
     }
 
-    private func startTap(source: CaptureSource, onAudio: @escaping (AudioFrame) -> Void) throws {
-        let description: CATapDescription
+    /// The call: all the display's audio but this process's and the app's, or one application's.
+    func startCall(source: CaptureSource, onAudio: @escaping (AudioFrame) -> Void) throws {
+        diagnose("screen recording preflight \(Permission.preflight("kTCCServiceScreenCapture"))")
+        let content = try Self.await { try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false) }
+        guard let display = content.displays.first else { throw CaptureFailure("no display to capture the call's audio from") }
+        let filter: SCContentFilter
         switch source {
         case .system:
-            // The companion and the app that started it: neither is the call.
-            let own = [getpid(), getppid()].compactMap { HAL.processObject(pid: $0) }
-            description = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
+            let ours = content.applications.filter { $0.processID == getpid() || $0.processID == getppid() }
+            filter = SCContentFilter(display: display, excludingApplications: ours, exceptingWindows: [])
         case .app(let bundleID):
-            description = CATapDescription(stereoMixdownOfProcesses: [])
-            description.bundleIDs = [bundleID]
-            description.isProcessRestoreEnabled = true
+            let apps = content.applications.filter { Self.belongs($0.bundleIdentifier, to: bundleID) }
+            guard !apps.isEmpty else { throw CaptureFailure("\(bundleID) is not running") }
+            filter = SCContentFilter(display: display, including: apps, exceptingWindows: [])
         }
-        // A tap no longer asks by itself once the grant was reset: ask, and log the answer (B-03).
-        let before = Permission.preflight("kTCCServiceAudioCapture")
-        if before != 0 {
-            diagnose("audio capture preflight \(before) before the tap: asking")
-            let diagnose = self.diagnose
-            Permission.request("kTCCServiceAudioCapture") { diagnose("audio capture request answered: \($0)") }
-        }
-        description.name = "pisar call"
-        description.isPrivate = true
-        description.muteBehavior = .unmuted
-        try HAL.check(AudioHardwareCreateProcessTap(description, &tap), "AudioHardwareCreateProcessTap")
+        let config = SCStreamConfiguration()
+        config.capturesAudio = true
+        config.sampleRate = 48_000
+        config.channelCount = 2
+        config.excludesCurrentProcessAudio = true
+        config.width = 2
+        config.height = 2
+        config.minimumFrameInterval = CMTime(value: 1, timescale: 1)
+        let output = CallOutput(onAudio: onAudio)
+        let stream = SCStream(filter: filter, configuration: config, delegate: nil)
+        try stream.addStreamOutput(output, type: .audio, sampleHandlerQueue: output.queue)
+        try Self.await { try await stream.startCapture() }
+        self.output = output
+        self.stream = stream
+        diagnose("call capture started: \(source)")
+    }
 
-        let output = try HAL.defaultDevice(input: false)
-        guard let outputUID = HAL.uid(output) else { throw HAL.Failure(call: "default output UID", status: -1) }
-        let composition: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "pisar call",
-            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.call.\(UUID().uuidString)",
-            kAudioAggregateDeviceIsPrivateKey: true,
-            kAudioAggregateDeviceIsStackedKey: false,
-            kAudioAggregateDeviceTapAutoStartKey: true,
-            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
-            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
-            kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: description.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]],
-        ]
-        try HAL.check(AudioHardwareCreateAggregateDevice(composition as CFDictionary, &aggregate), "AudioHardwareCreateAggregateDevice")
-        let rate = (try? HAL.scalar(aggregate, kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
-        // An output device with an input of its own (a headset) puts its input buffers before the tap's.
-        let skip = HAL.inputChannelsPerBuffer(output).count
-        let format = HAL.tapFormat(tap)
-        diagnose("tap \(source) on output \"\(HAL.string(output, kAudioObjectPropertyName) ?? "?")\": tap format "
-            + (format.map { "\($0.mSampleRate) Hz, \($0.mChannelsPerFrame) ch, flags \($0.mFormatFlags)" } ?? "unreadable")
-            + "; aggregate \(rate) Hz, input buffers \(HAL.inputChannelsPerBuffer(aggregate)), skipping \(skip)")
-        tapStats = TapStats()
+    /// Whether an application with [candidate] belongs to the source [bundleID]: the same id, one of its
+    /// helpers (`com.google.Chrome.helper` under `com.google.Chrome`), or the app a helper source names.
+    static func belongs(_ candidate: String, to bundleID: String) -> Bool {
+        candidate == bundleID || candidate.hasPrefix(bundleID + ".") || bundleID.hasPrefix(candidate + ".")
+    }
 
-        let status = AudioDeviceCreateIOProcIDWithBlock(&procID, aggregate, ioQueue) { [weak self] _, input, inputTime, _, _ in
-            guard let self else { return }
-            let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
-            self.tapStats?.see(buffers) { self.diagnose("tap's first callback: \($0)") }
-            let time = inputTime.pointee
-            let origin = self.callOrigin ?? time.mSampleTime
-            self.callOrigin = origin
-            guard let frame = Self.interleaved(Array(buffers.dropFirst(skip)), channel: .call, rate: rate,
-                                               firstSample: UInt64(max(0, time.mSampleTime - origin)),
-                                               hostNanos: HAL.nanos(time.mHostTime)) else { return }
-            self.tapStats?.delivered += 1
-            onAudio(frame)
+    /// Runs [work] to the end from a thread that is not the main one; a refusal by the system names it.
+    private static func `await`<T>(_ work: @escaping @Sendable () async throws -> T) throws -> T {
+        let done = DispatchSemaphore(value: 0)
+        let box = ResultBox<T>()
+        Task {
+            do { box.result = .success(try await work()) } catch { box.result = .failure(error) }
+            done.signal()
         }
-        try HAL.check(status, "AudioDeviceCreateIOProcIDWithBlock")
-        try HAL.check(AudioDeviceStart(aggregate, procID), "AudioDeviceStart")
-        diagnose("permission preflight: audio capture \(Permission.preflight("kTCCServiceAudioCapture")), "
-            + "microphone \(Permission.preflight("kTCCServiceMicrophone")); aggregate alive "
-            + "\((try? HAL.scalar(aggregate, kAudioDevicePropertyDeviceIsAlive, initial: UInt32(0))) ?? 99), running "
-            + "\((try? HAL.scalar(aggregate, kAudioDevicePropertyDeviceIsRunning, initial: UInt32(0))) ?? 99)")
-        let tapUID = description.uuid.uuidString
-        ioQueue.asyncAfter(deadline: .now() + 3) { [weak self] in
-            guard let self, let stats = self.tapStats else { return }
-            self.diagnose("tap after 3 s: \(stats)")
-            if stats.callbacks == 0 {
-                // Which half is dead: a tap-only aggregate tells the tap from the output sub-device.
-                self.diagnose("tap-only aggregate: \(Self.probeTapOnly(tapUID: tapUID))")
-                // Off the IO queue, so the call tap's own callbacks are not held up behind the probes.
-                DispatchQueue.global().async { self.probeMatrix(outputUID: outputUID) }
+        guard done.wait(timeout: .now() + 20) == .success, let result = box.result else {
+            throw CaptureFailure("ScreenCaptureKit did not answer in 20 s")
+        }
+        switch result {
+        case .success(let value): return value
+        case .failure(let error):
+            let ns = error as NSError
+            if ns.domain == SCStreamErrorDomain, ns.code == SCStreamError.userDeclined.rawValue {
+                throw CaptureFailure("permission: screen recording was not granted (\(ns.localizedDescription))")
             }
+            throw CaptureFailure("ScreenCaptureKit: \(ns.localizedDescription) (\(ns.domain) \(ns.code))")
         }
-    }
-
-    /// Runs only after the call tap gave no callback in 3 s, so the recording is already lost: tries the
-    /// variants that differ from a known-working tap (AudioCap: not private, an explicit UUID; one per
-    /// process), then the same with the microphone stopped, one second each, and logs each (B-03).
-    private func probeMatrix(outputUID: String) {
-        let own = [getpid(), getppid()].compactMap { HAL.processObject(pid: $0) }
-        let playing = listAudioProcesses().filter { $0.runningOutput && !own.contains($0.object) }.map(\.object)
-        func global() -> CATapDescription {
-            let d = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
-            d.uuid = UUID()
-            return d
-        }
-        func perProcess() -> CATapDescription {
-            let d = CATapDescription(stereoMixdownOfProcesses: playing)
-            d.uuid = UUID()
-            return d
-        }
-        func round(_ label: String) {
-            diagnose("\(label) global, public, own uuid, with output: \(Self.probe(global(), outputUID: outputUID))")
-            diagnose("\(label) global, public, own uuid, tap only: \(Self.probe(global(), outputUID: nil))")
-            let privateTap = global()
-            privateTap.isPrivate = true
-            diagnose("\(label) global, private, with output: \(Self.probe(privateTap, outputUID: outputUID))")
-            diagnose("\(label) \(playing.count) playing processes, with output: \(Self.probe(perProcess(), outputUID: outputUID))")
-        }
-        round("probe, microphone on:")
-        if let engine {
-            engine.stop()
-            Thread.sleep(forTimeInterval: 0.5)
-            round("probe, microphone off:")
-            diagnose("microphone stopped; call tap now: \(ioQueue.sync { tapStats.map { "\($0)" } ?? "gone" })")
-        }
-    }
-
-    /// A tap of [description] in an aggregate (with the output device as its clock, or alone), run for one
-    /// second: whether it was created, started, how often it called back and its peak.
-    static func probe(_ description: CATapDescription, outputUID: String?) -> String {
-        description.muteBehavior = .unmuted
-        var tap = AudioObjectID(kAudioObjectUnknown)
-        let made = AudioHardwareCreateProcessTap(description, &tap)
-        guard made == noErr else { return "tap not created: \(made)" }
-        defer { AudioHardwareDestroyProcessTap(tap) }
-        var composition: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "pisar probe",
-            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.probe.\(UUID().uuidString)",
-            kAudioAggregateDeviceIsPrivateKey: true,
-            kAudioAggregateDeviceIsStackedKey: false,
-            kAudioAggregateDeviceTapAutoStartKey: true,
-            kAudioAggregateDeviceTapListKey: [[kAudioSubTapDriftCompensationKey: true, kAudioSubTapUIDKey: description.uuid.uuidString]],
-        ]
-        if let outputUID {
-            composition[kAudioAggregateDeviceMainSubDeviceKey] = outputUID
-            composition[kAudioAggregateDeviceSubDeviceListKey] = [[kAudioSubDeviceUIDKey: outputUID]]
-        }
-        return run(composition)
-    }
-
-    private static func run(_ composition: [String: Any]) -> String {
-        var device = AudioObjectID(kAudioObjectUnknown)
-        let created = AudioHardwareCreateAggregateDevice(composition as CFDictionary, &device)
-        guard created == noErr else { return "aggregate not created: \(created)" }
-        defer { AudioHardwareDestroyAggregateDevice(device) }
-        let queue = DispatchQueue(label: "pisar.companion.probe")
-        let counts = ProbeCounts()
-        var proc: AudioDeviceIOProcID?
-        let made = AudioDeviceCreateIOProcIDWithBlock(&proc, device, queue) { _, input, _, _, _ in
-            counts.callbacks += 1
-            for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)) {
-                guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
-                for i in 0..<(Int(buffer.mDataByteSize) / MemoryLayout<Float>.size) { counts.peak = max(counts.peak, abs(data[i])) }
-            }
-        }
-        guard made == noErr, let proc else { return "no IO proc: \(made)" }
-        let started = AudioDeviceStart(device, proc)
-        Thread.sleep(forTimeInterval: 0.3)
-        let running = (try? HAL.scalar(device, kAudioDevicePropertyDeviceIsRunning, initial: UInt32(0))) ?? 99
-        Thread.sleep(forTimeInterval: 0.7)
-        AudioDeviceStop(device, proc)
-        AudioDeviceDestroyIOProcID(device, proc)
-        return queue.sync { "start \(started), running \(running), callbacks in 1 s \(counts.callbacks), peak \(counts.peak)" }
-    }
-
-    /// A second aggregate holding the tap alone, run for one second off the IO queue: its callback count
-    /// and peak. Diagnostics only (B-03).
-    static func probeTapOnly(tapUID: String) -> String {
-        var device = AudioObjectID(kAudioObjectUnknown)
-        let composition: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "pisar probe",
-            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.probe.\(UUID().uuidString)",
-            kAudioAggregateDeviceIsPrivateKey: true,
-            kAudioAggregateDeviceTapAutoStartKey: true,
-            kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: tapUID]],
-        ]
-        let created = AudioHardwareCreateAggregateDevice(composition as CFDictionary, &device)
-        guard created == noErr else { return "not created: \(created)" }
-        defer { AudioHardwareDestroyAggregateDevice(device) }
-        let queue = DispatchQueue(label: "pisar.companion.probe")
-        let counts = ProbeCounts()
-        var proc: AudioDeviceIOProcID?
-        let made = AudioDeviceCreateIOProcIDWithBlock(&proc, device, queue) { _, input, _, _, _ in
-            counts.callbacks += 1
-            for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)) {
-                guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
-                for i in 0..<(Int(buffer.mDataByteSize) / MemoryLayout<Float>.size) { counts.peak = max(counts.peak, abs(data[i])) }
-            }
-        }
-        guard made == noErr, let proc else { return "no IO proc: \(made)" }
-        let started = AudioDeviceStart(device, proc)
-        Thread.sleep(forTimeInterval: 1)
-        AudioDeviceStop(device, proc)
-        AudioDeviceDestroyIOProcID(device, proc)
-        return queue.sync { "start \(started), callbacks in 1 s \(counts.callbacks), peak \(counts.peak)" }
     }
 
     private func startMicrophone(_ microphone: String, onAudio: @escaping (AudioFrame) -> Void) throws {
@@ -302,58 +165,62 @@ public final class CoreAudioCapture: CaptureBackend {
         self.engine = engine
     }
 
-    /// The tap's buffers as one interleaved frame, whether the HAL hands them over interleaved in one
-    /// buffer or one buffer per channel.
-    static func interleaved(_ buffers: [AudioBuffer], channel: AudioFrame.Channel, rate: Double, firstSample: UInt64, hostNanos: UInt64) -> AudioFrame? {
-        guard let first = buffers.first, first.mData != nil, first.mDataByteSize > 0 else { return nil }
-        if buffers.count == 1 {
-            let count = Int(first.mDataByteSize) / MemoryLayout<Float>.size
-            let pointer = first.mData!.assumingMemoryBound(to: Float.self)
-            return AudioFrame(channel: channel, sampleRate: UInt32(rate), channels: UInt16(first.mNumberChannels), firstSample: firstSample,
-                              hostTimeNanos: hostNanos, samples: Array(UnsafeBufferPointer(start: pointer, count: count)))
-        }
-        let frames = Int(first.mDataByteSize) / MemoryLayout<Float>.size
-        var samples = [Float](repeating: 0, count: frames * buffers.count)
-        for (index, buffer) in buffers.enumerated() {
-            guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
-            for frame in 0..<frames { samples[frame * buffers.count + index] = data[frame] }
-        }
-        return AudioFrame(channel: channel, sampleRate: UInt32(rate), channels: UInt16(buffers.count), firstSample: firstSample,
-                          hostTimeNanos: hostNanos, samples: samples)
-    }
 }
 
-/// What a tap's IO proc saw, for the log: how often it ran, what its buffers held, how many frames left.
-struct TapStats: CustomStringConvertible {
-    var callbacks = 0
-    var noBuffers = 0
-    var nilData = 0
-    var emptyData = 0
-    var delivered = 0
-    private var described = false
-
-    /// Counts one callback's [buffers]; the first one's layout goes to [first].
-    mutating func see(_ buffers: UnsafeMutableAudioBufferListPointer, first: (String) -> Void) {
-        callbacks += 1
-        if buffers.count == 0 { noBuffers += 1 }
-        for buffer in buffers {
-            if buffer.mData == nil { nilData += 1 } else if buffer.mDataByteSize == 0 { emptyData += 1 }
-        }
-        if !described {
-            described = true
-            first(buffers.map { "\($0.mNumberChannels) ch, \($0.mDataByteSize) B" + ($0.mData == nil ? ", no data" : "") }.description)
-        }
-    }
-
-    var description: String {
-        "callbacks \(callbacks), frames delivered \(delivered), callbacks with no buffers \(noBuffers), buffers with no data \(nilData), empty buffers \(emptyData)"
-    }
+/// A capture that could not start, with the reason the app shows.
+struct CaptureFailure: Error, CustomStringConvertible {
+    let description: String
+    init(_ description: String) { self.description = description }
 }
 
+private final class ResultBox<T>: @unchecked Sendable {
+    var result: Result<T, Error>?
+}
 
-private final class ProbeCounts: @unchecked Sendable {
-    var callbacks = 0
-    var peak: Float = 0
+/// ScreenCaptureKit's audio as the call channel's frames: interleaved Float32, the first sample counted
+/// from the stream's first presentation time, so a gap in the times is a gap in the counter.
+final class CallOutput: NSObject, SCStreamOutput {
+    let queue = DispatchQueue(label: "pisar.companion.call")
+    private let onAudio: (AudioFrame) -> Void
+    private var origin: CMTime?
+    private(set) var buffers = 0
+    private(set) var frames = 0
+
+    init(onAudio: @escaping (AudioFrame) -> Void) {
+        self.onAudio = onAudio
+    }
+
+    func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard type == .audio, buffer.isValid,
+              let format = CMSampleBufferGetFormatDescription(buffer),
+              let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee else { return }
+        let pts = CMSampleBufferGetPresentationTimeStamp(buffer)
+        let start = origin ?? pts
+        origin = start
+        let rate = asbd.mSampleRate
+        let first = UInt64(max(0, (CMTimeGetSeconds(pts) - CMTimeGetSeconds(start)) * rate).rounded())
+        var channels: [[Float]] = []
+        try? buffer.withAudioBufferList { list, _ in
+            for audio in list {
+                guard let data = audio.mData?.assumingMemoryBound(to: Float.self) else { continue }
+                let count = Int(audio.mDataByteSize) / MemoryLayout<Float>.size
+                let width = max(1, Int(audio.mNumberChannels))
+                // Interleaved in one buffer, or one buffer per channel: split into channels either way.
+                for c in 0..<width {
+                    channels.append(stride(from: c, to: count, by: width).map { data[$0] })
+                }
+            }
+        }
+        guard let length = channels.first?.count, length > 0 else { return }
+        var samples = [Float](repeating: 0, count: length * channels.count)
+        for (c, channel) in channels.enumerated() {
+            for i in 0..<min(length, channel.count) { samples[i * channels.count + c] = channel[i] }
+        }
+        buffers += 1
+        frames += length
+        onAudio(AudioFrame(channel: .call, sampleRate: UInt32(rate), channels: UInt16(channels.count), firstSample: first,
+                           hostTimeNanos: UInt64(max(0, CMTimeGetSeconds(pts)) * 1_000_000_000), samples: samples))
+    }
 }
 
 /// The system's own answer on a permission, through TCC's preflight: 0 granted, 1 denied, 2 not decided,

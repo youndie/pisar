@@ -90,6 +90,19 @@ from 13.0 and its microphone from 15.0. *Hypothesis:* it asks for the screen-rec
 not for audio capture, so `Onboarding_SystemAudio`, `Onboarding_Denied` and
 `Settings_PermissionMissing` would describe a different system dialog. If RQ1 falls back to it, the
 design is told before any screen is built.
+*Amended 2026-11-14 by B-03: the call is now captured through ScreenCaptureKit.* On this owner's Mac
+(macOS 27.0.1) a process tap's aggregate never ran: created, `AudioDeviceStart` noErr, not running, no
+IO callback — with the audio-capture grant given and attributed to pisar.app (the prompt named it,
+TCC's preflight answered 0), in every variant tried (AudioCap's public tap with its own UUID, a private
+one, with and without the output device, per process, with the microphone stopped, the main run loop
+running), and after `coreaudiod` was restarted. A process with no grant behaves identically, so a
+refused tap on this macOS does not deliver zeros (which §1.6 consequence 3 has from Daisy and L3); why
+pisar's granted tap is refused is not known. ScreenCaptureKit, from a process with the screen-recording
+grant on the same Mac, heard a system sound at once (92 frames in 3 s, 48 kHz, stereo, peak 0.054;
+`companion-macos/Tests/CompanionTests/LiveCallCaptureTests.swift`). The hypothesis above is therefore
+confirmed in its first half: the permission asked is screen recording, and the onboarding and
+permission screens describe that dialog. The tap code is gone from `CoreAudioCapture.swift`; it can
+come back if a later macOS runs it.
 
 **Not verified here.** That a denied permission yields silent buffers and no error, and that the
 grant is attributed to the launching app (lead L3).
@@ -477,6 +490,8 @@ until RQ1 runs it.
 because with a Bluetooth output ScreenCaptureKit reports itself capturing while zero buffers arrive;
 it also asks for the larger screen-and-audio permission. RQ1 measures the fallback with a Bluetooth
 headset, or its green outcome says nothing about the most common headset.
+*Amended 2026-11-14:* ScreenCaptureKit is now the only capture, not the fallback (§1.1, consequence 5),
+so the Bluetooth run is no longer a check of a fallback but of the product: B-03 runs it.
 
 **Consequence 5 — 14.2 against 14.4.** The header says 14.2 (§1.1). AudioCap's README and Daisy's code
 both require 14.4, and neither says why. The owner's default of 14.4 is the floor practice uses; the

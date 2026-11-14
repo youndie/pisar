@@ -80,20 +80,4 @@ enum HAL {
 
     static func nanos(_ hostTime: UInt64) -> UInt64 { AudioConvertHostTimeToNanos(hostTime) }
 
-    /// The channels of each input buffer a device hands its IO proc, in order; empty when it has no input.
-    static func inputChannelsPerBuffer(_ device: AudioObjectID) -> [Int] {
-        var address = address(kAudioDevicePropertyStreamConfiguration, kAudioObjectPropertyScopeInput)
-        var size: UInt32 = 0
-        guard AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr, size > 0 else { return [] }
-        let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
-        defer { raw.deallocate() }
-        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, raw) == noErr else { return [] }
-        let list = UnsafeMutableAudioBufferListPointer(raw.assumingMemoryBound(to: AudioBufferList.self))
-        return list.map { Int($0.mNumberChannels) }
-    }
-
-    /// The format a process tap delivers, or nil when it cannot be read.
-    static func tapFormat(_ tap: AudioObjectID) -> AudioStreamBasicDescription? {
-        try? scalar(tap, kAudioTapPropertyFormat, initial: AudioStreamBasicDescription())
-    }
 }

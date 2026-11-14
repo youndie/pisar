@@ -117,3 +117,11 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
   does not run at all — and pisar's companion is being refused although TCC's preflight from inside it
   answers 0 and pisar.app is listed under System Audio Recording Only. Next: reset the grant and
   watch which name the prompt carries.
+
+- **2026-11-14, end of the day — the call moves to ScreenCaptureKit.** The audio-capture grant reset and
+  given again (the prompt named pisar.app; the companion's own request answered `true`, preflight 0),
+  and `coreaudiod` restarted: the tap stayed dead. ScreenCaptureKit from this Mac's agent shell, which
+  holds the screen-recording grant, heard a system sound at once, so with the owner's yes the companion's
+  call channel is now ScreenCaptureKit's audio (research §1.1, consequence 5, amended). Still to see on
+  the installed app: the screen-recording prompt under pisar's name, a stored meeting from a call, and
+  the Bluetooth headset run.

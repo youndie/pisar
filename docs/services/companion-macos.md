@@ -3,7 +3,7 @@ id: companion-macos
 title: companion-macos
 type: service
 module: companion-macos
-tech_stack: [Swift, Core Audio]
+tech_stack: [Swift, ScreenCaptureKit, Core Audio]
 owner: unassigned
 depends_on: []
 publishes: []
@@ -20,7 +20,7 @@ It deliberately does **not**: store anything; transcribe; decide when to record;
 the app that started it; touch the network.
 
 **What exists:** the companion protocol ([B-12](../backlog/B-12-companion-protocol.md)) and capture
-behind it ([B-13](../backlog/B-13-companion-capture.md)): the source list, a Core Audio tap of the call
+behind it ([B-13](../backlog/B-13-companion-capture.md)): the source list, the call through ScreenCaptureKit (a Core Audio tap until B-03 showed it dead on macOS 27)
 and the microphone through AVAudioEngine, the `silent` and `sound` events, and the executable that runs
 the session on stdin and stdout; and for the setup sheet the input list and a monitor of one microphone
 that reports its `level` and sends no audio ([B-35](../backlog/B-35-the-panel-shows-and-edits.md),
@@ -70,7 +70,7 @@ this is where it changes.
 
 | Kind | Name | What for |
 |---|---|---|
-| System | Core Audio, macOS 26.0 or later (D13) | process taps — from B-13 |
+| System | ScreenCaptureKit and Core Audio, macOS 26.0 or later (D13) | the call's audio through ScreenCaptureKit since 2026-11-14; process taps from B-13 until then |
 | Permission | audio capture (`NSAudioCaptureUsageDescription` in the bundle) | the tap — from B-13 |
 | Permission | microphone | the second channel — from B-13 |
 
@@ -87,30 +87,18 @@ its executable bit ([app §8](app.md)).
 * **The process list asks for no permission; capture does.** `listSources` works on any Mac, which the
   binary's smoke test relies on; `start` raises the system's prompts the first time.
 
-* **The first real calls (2026-11-14) gave the call channel no frames at all**, all system sound
-  included, while the microphone recorded; the cause is not known yet. The tap now writes what it sees
-  to stderr, which the app appends to its companion log: the tap's format, the output device, the
-  aggregate's input buffers, the first callback's layout, the counters after 3 s and at the end
-  (`TapStats` in `CoreAudioCapture.swift`). An output device with an input of its own puts its buffers
-  before the tap's; they are skipped.
-  The second run showed the IO proc never called at all (0 callbacks), with a well-formed tap
-  (48 kHz, 2 ch) and aggregate. A plain aggregate of the speakers alone runs its IO proc with the main
-  thread blocked in the stdin read, so the companion's missing run loop is not it. The log now also
-  carries TCC's own preflight for audio capture and the microphone (private API, read for the log only)
-  and, when the tap has not called back in 3 s, a one-second probe of an aggregate holding the tap alone.
-  The third run answered: both permissions granted (preflight 0), the aggregate alive but not
-  running, the tap-only probe silent too. A tap's aggregate, unlike a plain one, did not start with the
-  main thread blocked, so the companion now reads stdin on a thread of its own and runs the main run
-  loop (`main.swift`).
-  The fourth run, with the run loop, was the same. When the call tap has given no callback in 3 s,
-  the companion now also runs a matrix of one-second probes — a public global tap with its own UUID as
-  AudioCap makes it (`insidegui/AudioCap@6f609e8!/AudioCap/ProcessTap/ProcessTap.swift`), with and without
-  the output device, a private one, one over the processes playing — then stops the microphone's
-  engine and runs them again.
-  Every variant stayed dead, and a tap from a process with no grant behaves the same (B-03). The
-  binary now carries an Info.plist of its own (`companion-macos/Info.plist`, linked into
-  `__info_plist`, identifier `io.github.youndie.pisar.companion`) with both usage descriptions, and asks
-  TCC for audio capture itself when its preflight is not 0, logging the answer.
+* **The call is captured through ScreenCaptureKit, not a process tap** (since 2026-11-14,
+  `CoreAudioCapture.swift` keeps its name). On the owner's Mac (macOS 27.0.1) a tap's aggregate never
+  ran — created, started with noErr, never running, no IO callback — with the audio-capture grant given
+  to pisar.app, in every variant probed and after `coreaudiod` was restarted (B-03, research §1.1
+  consequence 5). The capture now takes all the display's audio but the companion's and the app's, or
+  the applications a source names (a helper's source takes its application, `belongs`), 48 kHz stereo,
+  with a 2 × 2 video once a second because no stream runs without one. It asks for screen recording.
+  `LiveCallCaptureTests` checks it against the real system when `PISAR_LIVE_CAPTURE` is set.
+* **The binary carries an Info.plist** (`companion-macos/Info.plist`, linked into `__info_plist`,
+  identifier `io.github.youndie.pisar.companion`) with the audio-capture and microphone usage
+  descriptions, left from the tap; the companion's log says each start's screen-recording preflight and
+  how many buffers and frames the call gave.
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.
