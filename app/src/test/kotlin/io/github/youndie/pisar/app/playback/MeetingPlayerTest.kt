@@ -126,4 +126,66 @@ class MeetingPlayerTest {
         player.seek("m", 7.0)
         assertEquals(PlayerState("m", playing = false, seconds = 7.0), player.state.value)
     }
+
+    /**
+     * A line like a real device: a write takes its time, and an interrupt during it is swallowed, its flag
+     * cleared — so a player that relies on the interrupt flag keeps writing (live test, 2026-11-14: a
+     * click on a turn while playing left the old playback running beside the new one).
+     */
+    private class SlowLine {
+        val writes =
+            java.util.concurrent.atomic
+                .AtomicInteger()
+        val line: SourceDataLine =
+            Proxy.newProxyInstance(
+                SourceDataLine::class.java.classLoader,
+                arrayOf(SourceDataLine::class.java),
+            ) { _, m, args ->
+                when (m.name) {
+                    "write" -> {
+                        writes.incrementAndGet()
+                        try {
+                            Thread.sleep(10)
+                        } catch (_: InterruptedException) {
+                            // swallowed, the flag cleared, as a blocking native write may do
+                        }
+                        args!![2] as Int
+                    }
+
+                    "isOpen", "isRunning", "isActive" -> {
+                        true
+                    }
+
+                    else -> {
+                        if (m.returnType == java.lang.Boolean.TYPE) {
+                            false
+                        } else if (m.returnType == Integer.TYPE) {
+                            0
+                        } else {
+                            null
+                        }
+                    }
+                }
+            } as SourceDataLine
+    }
+
+    @Test
+    fun `playing from another second stops the playback before it, even through a write that swallows the interrupt`() {
+        val lines = mutableListOf<SlowLine>()
+        val player =
+            MeetingPlayer(
+                open = { wav(1000f, 1, *IntArray(4_000_000) { 1 }) },
+                line = { SlowLine().also { lines += it }.line },
+            )
+        player.play("m", listOf(File("call.wav")), from = 0.0)
+        Thread.sleep(100)
+        player.play("m", listOf(File("call.wav")), from = 50.0)
+        Thread.sleep(100)
+        val before = lines[0].writes.get()
+        Thread.sleep(200)
+        assertEquals(before, lines[0].writes.get(), "the first playback still writes")
+        assertTrue(lines[1].writes.get() > 0)
+        assertTrue(player.state.value.seconds >= 50.0, "the position is the first playback's: ${player.state.value}")
+        player.close()
+    }
 }

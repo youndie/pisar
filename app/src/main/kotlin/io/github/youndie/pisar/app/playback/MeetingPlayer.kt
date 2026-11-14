@@ -30,7 +30,19 @@ class MeetingPlayer(
     private val mutable = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = mutable.asStateFlow()
 
-    @Volatile private var run: Thread? = null
+    /**
+     * One playback: its thread, and its own stop flag. The interrupt alone did not stop it — a blocking
+     * write to the line may swallow it and clear the flag — so a click on a turn while playing left the old
+     * playback running beside the new one, both moving [state] (live test, 2026-11-14).
+     */
+    private class Playback {
+        @Volatile var stopped = false
+
+        @Volatile var sink: SourceDataLine? = null
+        lateinit var thread: Thread
+    }
+
+    @Volatile private var run: Playback? = null
 
     /** Plays [files] of [meetingId] from [from] seconds; whatever played before stops. */
     @Synchronized
@@ -42,11 +54,11 @@ class MeetingPlayer(
         stop()
         if (files.isEmpty()) return
         mutable.value = PlayerState(meetingId, playing = true, seconds = from)
-        run =
-            Thread({ playOut(meetingId, files, from) }, "pisar-player").apply {
-                isDaemon = true
-                start()
-            }
+        val playback = Playback()
+        playback.thread =
+            Thread({ playOut(playback, meetingId, files, from) }, "pisar-player").apply { isDaemon = true }
+        run = playback
+        playback.thread.start()
     }
 
     /** Stops where it is; [state] keeps the second. */
@@ -67,55 +79,64 @@ class MeetingPlayer(
     }
 
     private fun stop() {
-        val t = run ?: return
+        val p = run ?: return
         run = null
-        t.interrupt()
-        t.join(1_000)
+        p.stopped = true
+        // A write blocked on a full line returns once the line is stopped and flushed.
+        p.sink?.let {
+            it.stop()
+            it.flush()
+        }
+        p.thread.interrupt()
+        p.thread.join(1_000)
     }
 
     override fun close() = pause()
 
     private fun playOut(
+        playback: Playback,
         meetingId: String,
         files: List<File>,
         from: Double,
     ) {
+        /** Only the playback still current speaks for the player: a stopped one says nothing more. */
+        fun report(value: PlayerState) {
+            if (!playback.stopped && run === playback) mutable.value = value
+        }
         val streams = files.mapNotNull { runCatching { open(it) }.getOrNull() }
         try {
-            val first = streams.firstOrNull() ?: return finish()
+            val first = streams.firstOrNull() ?: return report(mutable.value.copy(playing = false))
             val rate = first.format.sampleRate
             val mixed = streams.filter { it.format.sampleRate == rate && it.format.sampleSizeInBits == 16 }
             val channels = mixed.maxOf { it.format.channels }
             val out = AudioFormat(rate, 16, channels, true, false)
             val skip = (from * rate).roundToLong().coerceAtLeast(0)
             mixed.forEach { it.skipFully(skip * it.format.frameSize) }
+            if (playback.stopped) return
             val sink = line(out)
+            playback.sink = sink
             sink.open(out)
             sink.start()
             try {
                 val frames = 2048
                 var played = 0L
-                while (!Thread.currentThread().isInterrupted) {
+                while (!playback.stopped) {
                     val chunks = mixed.map { s -> Chunk(s.readUpTo(frames * s.format.frameSize), s.format.channels) }
                     if (chunks.all { it.bytes.isEmpty() }) break
                     val pcm = mix(chunks, channels)
                     sink.write(pcm, 0, pcm.size)
                     played += pcm.size / (2 * channels)
-                    mutable.value = PlayerState(meetingId, playing = true, seconds = from + played / rate)
+                    report(PlayerState(meetingId, playing = true, seconds = from + played / rate))
                 }
-                if (!Thread.currentThread().isInterrupted) sink.drain()
+                if (!playback.stopped) sink.drain()
             } finally {
                 sink.stop()
                 sink.close()
             }
-            if (!Thread.currentThread().isInterrupted) finish()
+            report(mutable.value.copy(playing = false))
         } finally {
             streams.forEach { it.close() }
         }
-    }
-
-    private fun finish() {
-        mutable.value = mutable.value.copy(playing = false)
     }
 }
 
