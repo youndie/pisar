@@ -137,26 +137,6 @@ fun RecordingStartFailed() =
 
 private val moscow = ZoneId.of("Europe/Moscow")
 
-@ViddikScreenshot(group = "Settings", name = "McpOff_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun SettingsMcpOff() = Light { SettingsScreen(McpState.Off(), Mcp, retentionDays = 90, zone = moscow) }
-
-@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight", width = 1280, height = 800)
-@Composable
-fun SettingsMcpOn() =
-    Light {
-        SettingsScreen(
-            McpState.On(
-                "http://127.0.0.1:7429/mcp",
-                "pisar_tk_9f3c0d6e8b1a4c27a21e",
-                Instant.parse("2026-11-12T15:41:00Z"),
-            ),
-            Mcp,
-            retentionDays = 90,
-            zone = moscow,
-        )
-    }
-
 // B-26: the window — stage, title bar, sidebar, split handle — with nothing recorded yet, at both sizes
 // in the three themes. A fixture has no window controls, so the title bar draws their places, as the
 // design does; in the app appframe draws the controls there.
@@ -835,3 +815,97 @@ fun RecordingStoppingCel() = RecordingWindowIn(ToonThemes.BrightCel, RecordingSt
 )
 @Composable
 fun RecordingStoppingCelSmall() = RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Stopping, designLevels)
+
+// B-48: Settings in the window, the sample's library beside it: every model here (or the voices' coming
+// down, 210 of 480 MB), the design's storage figures, audio kept 90 days, and MCP off or on.
+private val modelsHere = modelRows { true }
+private val voicesComing = modelRows { it == io.github.youndie.pisar.pipeline.ModelManifest.parakeetV3 }
+private val designStorage =
+    StorageInfo("~/Library/Application Support/pisar", "Занято 12,4 ГБ", "214 созвонов, из них 9,8 ГБ — аудио")
+private val mcpOn =
+    McpState.On("http://127.0.0.1:7429/mcp", "pisar_tk_9f3c0d6e8b1a4c27a21e", Instant.parse("2026-11-12T15:41:00Z"))
+
+@Composable
+private fun SettingsIn(
+    theme: Int,
+    mcp: McpState = McpState.Off(),
+    models: List<ModelRow> = modelsHere,
+    downloading: String? = null,
+) = ToonTheme(
+    listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)[theme],
+    reduceMotion = true,
+) {
+    ToonStage(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            ToonTitleBar("", trafficSlots = true) { RecordButton(RecordingState.Idle, Recording) }
+            WindowBody(
+                sidebar = { width ->
+                    LibrarySidebar(DesignSample.library, width, "", {}, settingsOpen = true, onNav = {})
+                },
+                panelSeed = SETTINGS_PANEL,
+            ) {
+                SettingsScreen(
+                    mcp,
+                    Mcp,
+                    retentionDays = 90,
+                    zone = moscow,
+                    models = models,
+                    downloading = downloading,
+                    storage = designStorage,
+                    look = Look(theme),
+                )
+            }
+        }
+    }
+}
+
+@ViddikScreenshot(group = "Settings", name = "Default_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsDefaultInkGouacheLight() = SettingsIn(0)
+
+@ViddikScreenshot(group = "Settings", name = "Default_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SettingsDefaultInkGouacheNight() = SettingsIn(1)
+
+@ViddikScreenshot(group = "Settings", name = "Default_BrightCel", width = 1280, height = 800)
+@Composable
+fun SettingsDefaultBrightCel() = SettingsIn(2)
+
+@ViddikScreenshot(group = "Settings", name = "McpOff_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOffInkGouacheLight() = SettingsIn(0)
+
+@ViddikScreenshot(group = "Settings", name = "McpOff_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOffInkGouacheNight() = SettingsIn(1)
+
+@ViddikScreenshot(group = "Settings", name = "McpOff_BrightCel", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOffBrightCel() = SettingsIn(2)
+
+@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOnInkGouacheLight() = SettingsIn(0, mcp = mcpOn)
+
+@ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOnInkGouacheNight() = SettingsIn(1, mcp = mcpOn)
+
+@ViddikScreenshot(group = "Settings", name = "McpOn_BrightCel", width = 1280, height = 800)
+@Composable
+fun SettingsMcpOnBrightCel() = SettingsIn(2, mcp = mcpOn)
+
+@ViddikScreenshot(group = "Settings", name = "ModelDownloading_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsModelDownloadingInkGouacheLight() =
+    SettingsIn(0, models = voicesComing, downloading = downloadLine(210_000_000, 480_000_000))
+
+@ViddikScreenshot(group = "Settings", name = "ModelDownloading_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SettingsModelDownloadingInkGouacheNight() =
+    SettingsIn(1, models = voicesComing, downloading = downloadLine(210_000_000, 480_000_000))
+
+@ViddikScreenshot(group = "Settings", name = "ModelDownloading_BrightCel", width = 1280, height = 800)
+@Composable
+fun SettingsModelDownloadingBrightCel() =
+    SettingsIn(2, models = voicesComing, downloading = downloadLine(210_000_000, 480_000_000))

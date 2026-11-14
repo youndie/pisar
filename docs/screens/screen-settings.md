@@ -24,10 +24,14 @@ design:
 # Screen: Settings
 
 The design's `Settings` holds sound, models, storage, MCP, the look and permissions in five states.
-**What exists** ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)): the MCP part, `Settings_McpOff`
-and `Settings_McpOn`, with plain toon-ui controls. **What is target:** `Settings_Default`,
-`Settings_ModelDownloading` (B-36), `Settings_PermissionMissing`, and the drawing (stage 5), held to the
-references the `design:` block names ([B-28](../backlog/B-28-freeze-design-and-references.md)).
+**What exists** ([B-48](../backlog/B-48-settings-drawn.md), on B-22's keeping of audio and B-24's MCP):
+`Settings` drawn as the design draws it — two columns of the kit's list items: the sound, the models and
+whether they are here (one coming down while it downloads), the data folder and what it takes, how long
+audio is kept; MCP off, or on with its address, token, snippet and last request; the look — the kit's
+three themes and less motion, kept in the data directory. **What is target:** the permissions' section and
+`PermissionMissing`, which need the app to know what the system allowed (B-49). The drawing comes from
+the design, frozen in `reference/design/project/` with one reference PNG per artboard
+([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
 ## 0a. Code anchors
 
@@ -45,11 +49,11 @@ references the `design:` block names ([B-28](../backlog/B-28-freeze-design-and-r
 
 ## 1. Screen states
 
-- [ ] **Default:** target, but for its storage section's keeping of audio — «Хранить всегда», 30, 90, 365 days — which exists (B-22)
-- [ ] **ModelDownloading:** the download's progress is shown by the processing panel above whatever screen is open, under this tag (B-36); its place inside `Settings` is stage 5's
-- [x] **McpOff:** MCP is off and nothing listens; «Включить»; if it could not be turned on, the reason in one line
-- [x] **McpOn:** the address and the token, each with a copy button; the command for Claude Code and the JSON for other clients, each with a copy button; when a tool was last called; «Новый токен», «Выключить»
-- [ ] **PermissionMissing:** target
+- [x] **Default:** every section that exists, MCP off
+- [x] **ModelDownloading:** the model not yet here marked «загружается», and «210 из 480 МБ · запись работает и без неё» under it; the processing panel still asks for the download (B-36)
+- [x] **McpOff:** MCP is off and nothing listens; its switch turns it on; if it could not be turned on, the reason in one line
+- [x] **McpOn:** the address and the token, each with a copy icon; the command for Claude Code with its copy icon; when a tool was last called; «Копировать JSON», «Новый токен»; the switch turns it off
+- [ ] **PermissionMissing:** target (B-49)
 
 ## 2. API integration
 

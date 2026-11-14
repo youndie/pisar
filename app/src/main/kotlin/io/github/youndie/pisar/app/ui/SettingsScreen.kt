@@ -2,21 +2,36 @@ package io.github.youndie.pisar.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.youndie.pisar.app.mcp.McpSnippets
 import io.github.youndie.pisar.app.mcp.McpState
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
+import io.github.youndie.toon.component.ToonDivider
+import io.github.youndie.toon.component.ToonIconButton
+import io.github.youndie.toon.component.ToonListItem
+import io.github.youndie.toon.component.ToonListTrailing
+import io.github.youndie.toon.component.ToonSegmented
+import io.github.youndie.toon.component.ToonSwitch
+import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
+import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
 import io.github.youndie.toon.tokens.ToonTypeSpec
 import java.awt.Toolkit
@@ -24,6 +39,7 @@ import java.awt.datatransfer.StringSelection
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import androidx.compose.foundation.text.BasicText as Text
 
 /** What the MCP part of `Settings` does. */
 interface McpActions {
@@ -42,10 +58,35 @@ fun copyToClipboard(text: String) {
     Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
 }
 
+/** A model as `Settings` lists it: what it does, which it is and how big, and whether it is here. */
+class ModelRow(
+    val title: String,
+    val sub: String,
+    val installed: Boolean,
+)
+
+/** Where the data is and what it takes: «Занято 12,4 ГБ», «214 созвонов, из них 9,8 ГБ — аудио». */
+class StorageInfo(
+    val folder: String,
+    val used: String,
+    val detail: String,
+    val onOpen: () -> Unit = {},
+)
+
+/** The look the owner chose: one of the kit's three themes, and less motion. */
+data class Look(
+    val theme: Int = 0,
+    val reduceMotion: Boolean = false,
+)
+
+/** The themes' names as `Settings` offers them, in [Look.theme]'s order. */
+val LOOK_THEMES: List<String> = listOf("Ink & Gouache", "Ночь", "Bright Cel")
+
 /**
- * The MCP part of `Settings` with plain controls (B-24): `Settings_McpOff`, and `Settings_McpOn` with the
- * address and the token, each with a copy button, the snippet for Claude Code and the JSON for other
- * clients, and when a tool was last called. The other parts of `Settings` are stage 5's.
+ * `Settings` as `PisarSettingsView` draws it (B-48): two columns of the kit's list items — the sound, the
+ * models (one coming down, `Settings_ModelDownloading`), the data and how long audio is kept; MCP off or
+ * on with its address, token and snippet; the look. The permissions' section waits for the app to know
+ * them (B-49).
  */
 @Composable
 fun SettingsScreen(
@@ -55,28 +96,135 @@ fun SettingsScreen(
     retentionDays: Int? = null,
     onRetention: (Int?) -> Unit = {},
     zone: ZoneId = ZoneId.systemDefault(),
+    models: List<ModelRow> = emptyList(),
+    downloading: String? = null,
+    storage: StorageInfo? = null,
+    look: Look = Look(),
+    onLook: (Look) -> Unit = {},
 ) {
-    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Storage(retentionDays, onRetention)
-        Mcp(state, actions, zone)
+    val c = Toon.colors
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val w = maxWidth
+        val col = (w - 58.dp - 6.dp - 32.dp) / 2
+        ToonText("Настройки", ToonTypeSpec(28f, 36f, 400, display = true), Modifier.padding(start = 28.dp, top = 22.dp))
+        ToonDivider(Modifier.offset(x = 18.dp, y = 70.dp), width = w - 36.dp)
+        Row(
+            Modifier
+                .fillMaxSize()
+                .padding(start = 30.dp, end = 34.dp, top = 86.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(32.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Section("Звук", first = true)
+                ToonListItem(
+                    "Микрофон",
+                    icon = ToonIcons.Mic,
+                    sub = "Выбирается перед записью",
+                    trailing = ToonListTrailing.None,
+                    width = col,
+                )
+                ToonListItem(
+                    "Звук звонка",
+                    icon = ToonIcons.Wave,
+                    sub = "Сам находит Zoom и Google Meet",
+                    trailing = ToonListTrailing.None,
+                    index = 1,
+                    last = true,
+                    width = col,
+                )
+                if (models.isNotEmpty()) {
+                    Section("Модели")
+                    models.forEachIndexed { k, m ->
+                        val coming = downloading != null && !m.installed
+                        ToonListItem(
+                            m.title,
+                            icon = if (k == 0) ToonIcons.Download else ToonIcons.Person,
+                            sub = if (coming) m.sub.substringBefore(" · ") + " · загружается" else m.sub,
+                            trailing = if (m.installed) ToonListTrailing.Check else ToonListTrailing.None,
+                            on = m.installed,
+                            index = if (k == 0) 0 else 2,
+                            last = k == models.lastIndex,
+                            width = col,
+                        )
+                    }
+                    if (downloading != null) {
+                        Column(
+                            Modifier.padding(start = 56.dp, top = 2.dp, bottom = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ToonText(downloading, ToonTypeSpec(13f, 18f, 600, display = false), color = c.textMuted)
+                        }
+                    }
+                }
+                if (storage != null) {
+                    Section("Хранилище")
+                    ToonListItem(
+                        "Папка с данными",
+                        icon = ToonIcons.Folder,
+                        sub = storage.folder,
+                        width = col,
+                        onClick = storage.onOpen,
+                    )
+                    ToonListItem(
+                        storage.used,
+                        icon = ToonIcons.Info,
+                        sub = storage.detail,
+                        trailing = ToonListTrailing.None,
+                        index = 1,
+                        last = true,
+                        width = col,
+                    )
+                }
+                Storage(retentionDays, onRetention, minOf(360.dp, col))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Section("MCP", first = true)
+                Mcp(state, actions, zone, col)
+                Section("Вид")
+                ToonSegmented(
+                    LOOK_THEMES,
+                    selected = look.theme,
+                    width = minOf(360.dp, col),
+                    onChange = { onLook(look.copy(theme = it)) },
+                )
+                ToonSwitch(look.reduceMotion, { onLook(look.copy(reduceMotion = it)) }, "Меньше движения", width = col)
+            }
+        }
     }
 }
 
-/** How long audio is kept (B-22): the part of `Settings`' storage section that exists. */
+@Composable
+private fun Section(
+    title: String,
+    first: Boolean = false,
+) {
+    ToonText(
+        title.uppercase(),
+        ToonTypeSpec(11f, 14f, 800, display = false),
+        Modifier.padding(top = if (first) 6.dp else 16.dp, bottom = 6.dp),
+        color = Toon.colors.textMuted,
+    )
+}
+
+/** How long audio is kept (B-22). */
 @Composable
 private fun Storage(
     days: Int?,
     onChange: (Int?) -> Unit,
+    width: androidx.compose.ui.unit.Dp,
 ) {
     val choices = io.github.youndie.pisar.app.storage.AudioRetention.CHOICES
     Column(Modifier.testTag("settings-storage"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Line("Хранение аудио", ToonTypeScale.Title)
-        Line("Расшифровка остаётся всегда; по сроку удаляются только записи звука.", ToonTypeScale.Label)
-        io.github.youndie.toon.component.ToonRadioGroup(
-            options = choices.map { if (it == null) "Хранить всегда" else "$it дней" },
-            selected = choices.indexOf(days).coerceAtLeast(0),
-            onSelectedChange = { onChange(choices[it]) },
-            modifier = Modifier.testTag("settings-retention"),
+        ToonText("Хранить аудио", ToonTypeSpec(15f, 20f, 700, display = false), Modifier.padding(top = 8.dp))
+        // The design offers three; the store keeps four (B-22), the longest first: «Всегда» last, as there.
+        val order = choices.filterNotNull() + null
+        ToonSegmented(
+            order.map { if (it == null) "Всегда" else "$it дней" },
+            Modifier.testTag("settings-retention"),
+            selected = order.indexOf(days).coerceAtLeast(0),
+            width = width,
+            onChange = { onChange(order[it]) },
         )
     }
 }
@@ -86,24 +234,41 @@ private fun Mcp(
     state: McpState,
     actions: McpActions,
     zone: ZoneId,
+    width: androidx.compose.ui.unit.Dp,
 ) {
-    Box(contentAlignment = Alignment.TopStart) {
-        when (state) {
-            is McpState.Off -> {
-                Column(Modifier.testTag("Settings_McpOff"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Line("Доступ для агентов (MCP)", ToonTypeScale.Title)
-                    Line("Выключен: никакой клиент не видит созвоны.", ToonTypeScale.Body)
-                    state.reason?.let { Line("Не удалось включить: $it", ToonTypeScale.Body) }
-                    ToonButton("Включить", onClick = actions::turnOn, modifier = Modifier.testTag("settings-mcp-on"))
+    val on = state is McpState.On
+    ToonListItem(
+        "MCP-сервер",
+        Modifier.testTag(if (on) "settings-mcp-off" else "settings-mcp-on"),
+        icon = ToonIcons.Link,
+        sub = if (on) "Включён · только на этом Mac" else "Агент сможет искать по транскриптам",
+        trailing = ToonListTrailing.Switch,
+        on = on,
+        last = true,
+        width = width,
+        onCheckedChange = { if (it) actions.turnOn() else actions.turnOff() },
+        onClick = { if (on) actions.turnOff() else actions.turnOn() },
+    )
+    when (state) {
+        is McpState.Off -> {
+            Box(Modifier.testTag("Settings_McpOff")) {
+                state.reason?.let {
+                    ToonText(
+                        "Не удалось включить: $it",
+                        ToonTypeSpec(13f, 18f, 600, display = false),
+                        color = Toon.colors.danger,
+                    )
                 }
             }
+        }
 
-            is McpState.On -> {
-                McpOn(state, actions, zone)
-            }
+        is McpState.On -> {
+            McpOn(state, actions, zone)
         }
     }
 }
+
+private val MONO = ToonTypeSpec(14f, 18f, 600, display = false)
 
 @Composable
 private fun McpOn(
@@ -111,52 +276,74 @@ private fun McpOn(
     actions: McpActions,
     zone: ZoneId,
 ) {
-    Column(Modifier.testTag("Settings_McpOn"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Line("Доступ для агентов (MCP)", ToonTypeScale.Title)
-        Line("Адрес: ${state.url}", ToonTypeScale.Body)
-        Line("Токен: ${state.token}", ToonTypeScale.Body)
-        // A client that gets 401 starts OAuth instead of saying the token is wrong (research §1.3).
-        Line(
-            "Токен передаётся заголовком Authorization: Bearer. Если клиент предлагает войти через OAuth, " +
-                "значит, токен в нём указан неверно.",
-            ToonTypeScale.Label,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToonButton(
-                "Копировать адрес",
-                onClick = { actions.copy(state.url) },
-                modifier = Modifier.testTag("settings-copy-url"),
-            )
-            ToonButton("Копировать токен", onClick = {
-                actions.copy(state.token)
-            }, modifier = Modifier.testTag("settings-copy-token"))
+    val c = Toon.colors
+    Column(
+        Modifier.testTag("Settings_McpOn").padding(top = 4.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf(
+            Triple("Адрес", state.url, "settings-copy-url"),
+            Triple("Токен", state.token.take(12) + "••••" + state.token.takeLast(4), "settings-copy-token"),
+        ).forEachIndexed { k, (label, value, tag) ->
+            Row(
+                Modifier.heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ToonText(
+                    label,
+                    ToonTypeSpec(13f, 18f, 700, display = false),
+                    Modifier.width(56.dp),
+                    color = c.textMuted,
+                )
+                Text(
+                    value,
+                    Modifier.weight(1f),
+                    style = MONO.textStyle.copy(color = c.text, fontFamily = FontFamily.Monospace),
+                    maxLines = 1,
+                )
+                ToonIconButton(
+                    ToonIcons.Copy,
+                    contentDescription = "Копировать",
+                    modifier = Modifier.testTag(tag),
+                    onClick = { actions.copy(if (k == 0) state.url else state.token) },
+                    toggle = false,
+                )
+            }
         }
-        Line("Для Claude Code:", ToonTypeScale.Label)
-        Line(McpSnippets.claudeCode(state.url, state.token), ToonTypeScale.Body)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToonButton(
-                "Копировать команду",
-                onClick = { actions.copy(McpSnippets.claudeCode(state.url, state.token)) },
-                modifier = Modifier.testTag("settings-copy-command"),
+        // A client that gets 401 starts OAuth instead of saying the token is wrong (research §1.3).
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                McpSnippets.claudeCode(state.url, state.token),
+                Modifier.weight(1f).padding(top = 6.dp),
+                style =
+                    ToonTypeSpec(
+                        12f,
+                        18.6f,
+                        600,
+                        display = false,
+                    ).textStyle.copy(color = c.text, fontFamily = FontFamily.Monospace),
             )
+            ToonIconButton(
+                ToonIcons.Copy,
+                contentDescription = "Копировать команду",
+                modifier = Modifier.testTag("settings-copy-command"),
+                onClick = { actions.copy(McpSnippets.claudeCode(state.url, state.token)) },
+                toggle = false,
+            )
+        }
+        ToonText(lastCall(state.lastCallAt, zone), ToonTypeSpec(13f, 18f, 600, display = false), color = c.textMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ToonButton(
                 "Копировать JSON",
                 onClick = { actions.copy(McpSnippets.json(state.url, state.token)) },
                 modifier = Modifier.testTag("settings-copy-json"),
+                variant = ToonButtonVariant.Text,
             )
-        }
-        Line(lastCall(state.lastCallAt, zone), ToonTypeScale.Body)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ToonButton(
                 "Новый токен",
                 onClick = actions::newToken,
                 modifier = Modifier.testTag("settings-new-token"),
-                variant = ToonButtonVariant.Outlined,
-            )
-            ToonButton(
-                "Выключить",
-                onClick = actions::turnOff,
-                modifier = Modifier.testTag("settings-mcp-off"),
                 variant = ToonButtonVariant.Text,
             )
         }

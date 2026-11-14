@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.mcp.McpSnippets
@@ -98,10 +99,16 @@ class SettingsScreenTest {
                 }
             }
             awaitTag("settings-storage")
-            onNode(
-                androidx.compose.ui.test
-                    .hasText("30 дней"),
-            ).performClick()
+            // The kit's segmented control draws its labels; the first of four is «30 дней».
+            onNodeWithTag("settings-retention").performMouseInput {
+                moveTo(
+                    androidx.compose.ui.geometry
+                        .Offset(width / 8f, height / 2f),
+                )
+                press()
+            }
+            mainClock.advanceTimeBy(100)
+            onNodeWithTag("settings-retention").performMouseInput { release() }
             mainClock.advanceTimeBy(500)
         }
         assertEquals(listOf<Int?>(30), chosen)

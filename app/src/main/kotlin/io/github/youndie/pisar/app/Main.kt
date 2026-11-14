@@ -50,6 +50,7 @@ import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.LibrarySidebar
+import io.github.youndie.pisar.app.ui.LookFile
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
 import io.github.youndie.pisar.app.ui.MeetingAudio
@@ -58,6 +59,7 @@ import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingProgress
 import io.github.youndie.pisar.app.ui.MeetingView
+import io.github.youndie.pisar.app.ui.ModelRow
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
 import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
@@ -70,20 +72,26 @@ import io.github.youndie.pisar.app.ui.ProcessingPanel
 import io.github.youndie.pisar.app.ui.RECORDING_PANEL
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
+import io.github.youndie.pisar.app.ui.SETTINGS_PANEL
 import io.github.youndie.pisar.app.ui.SPEAKERS_PANEL
 import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.SpeakersView
+import io.github.youndie.pisar.app.ui.StorageInfo
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.audioDeletedLine
 import io.github.youndie.pisar.app.ui.copyToClipboard
+import io.github.youndie.pisar.app.ui.downloadLine
+import io.github.youndie.pisar.app.ui.homeRelative
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
+import io.github.youndie.pisar.app.ui.modelRows
 import io.github.youndie.pisar.app.ui.personRows
 import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.app.ui.recordingPage
 import io.github.youndie.pisar.app.ui.stagesAt
+import io.github.youndie.pisar.app.ui.storageLines
 import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
@@ -93,6 +101,7 @@ import io.github.youndie.toon.component.ToonSidebarGroup
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonStage
 import io.github.youndie.toon.theme.ToonTheme
+import io.github.youndie.toon.theme.ToonThemes
 import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.Dispatchers
@@ -134,6 +143,8 @@ fun main() {
             lastSource = FileLastSource(paths.lastSource),
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
+    val models = ModelStore(paths.models)
+    val lookFile = LookFile(paths.data.resolve("look"))
     // A meeting's audio, played from the meeting's view (B-44).
     val player = MeetingPlayer()
     // Off until the owner turns it on in Settings; then on at every launch (B-24).
@@ -159,6 +170,10 @@ fun main() {
         val processing by processor.state.collectAsState()
         var retentionDays by remember { mutableStateOf(retention.days()) }
         var query by remember { mutableStateOf("") }
+        // The look (B-48), kept in the data directory; what Settings shows of the models and the data.
+        var look by remember { mutableStateOf(lookFile.read()) }
+        var storageInfo by remember { mutableStateOf<StorageInfo?>(null) }
+        var modelList by remember { mutableStateOf(emptyList<ModelRow>()) }
         // The people screen (B-46): its rows, a row's open menu, and a dialog over the window.
         var speakersOpen by remember { mutableStateOf(false) }
         var people by remember { mutableStateOf(emptyList<PersonRow>()) }
@@ -236,6 +251,20 @@ fun main() {
                     )
                 }
         }
+        LaunchedEffect(settingsOpen, meetings, processing) {
+            if (!settingsOpen) return@LaunchedEffect
+            withContext(Dispatchers.IO) {
+                modelList = modelRows(models::isInstalled)
+                val audio = meetings.sumOf { m -> store.audio(m.id).sumOf { it.bytes } }
+                val total =
+                    paths.data
+                        .walkTopDown()
+                        .filter { it.isFile }
+                        .sumOf { it.length() }
+                val (used, detail) = storageLines(total, audio, meetings.size)
+                storageInfo = StorageInfo(homeRelative(paths.data), used, detail) { openLog(paths.data) }
+            }
+        }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
         LaunchedEffect(running) { if (!running) reading = false }
         // A recording being processed, or whose processing failed, stands in the meeting's place
@@ -270,7 +299,7 @@ fun main() {
             }
         }
 
-        ToonTheme {
+        ToonTheme(LOOK_TOKENS[look.theme], reduceMotion = look.reduceMotion) {
             Tray(
                 icon = remember(running) { DotPainter(filled = running) },
                 tooltip = if (running) "pisar — идёт запись" else "pisar",
@@ -320,6 +349,8 @@ fun main() {
                             panelSeed =
                                 when {
                                     speakersOpen && people.isNotEmpty() -> SPEAKERS_PANEL
+
+                                    settingsOpen -> SETTINGS_PANEL
 
                                     !settingsOpen && !speakersOpen && !reading &&
                                         (running || state == RecordingState.Stopping) -> RECORDING_PANEL
@@ -416,6 +447,20 @@ fun main() {
                                             retentionDays = days
                                             scope.launch(Dispatchers.IO) { retention.apply(store) }
                                         },
+                                        models = modelList,
+                                        downloading =
+                                            (processing as? ProcessingState.Downloading)?.let {
+                                                downloadLine(
+                                                    it.done,
+                                                    it.total,
+                                                )
+                                            },
+                                        storage = storageInfo,
+                                        look = look,
+                                        onLook = {
+                                            look = it
+                                            scope.launch(Dispatchers.IO) { lookFile.write(it) }
+                                        },
                                     )
                                 } else if (showProgress) {
                                     MeetingView(
@@ -502,6 +547,9 @@ fun main() {
         }
     }
 }
+
+/** The kit's themes in the order Settings offers them. */
+private val LOOK_TOKENS = listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)
 
 /** The recording's own log, `events.jsonl`, in the system's viewer; its directory when there is none. */
 private fun openLog(recording: File) {
