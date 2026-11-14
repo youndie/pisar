@@ -62,9 +62,10 @@ object WindowLayout {
     }
 }
 
-/** The wobbles the design's panes draw their panels with: the placeholder 4, the meeting 2. */
+/** The wobbles the design's panes draw their panels with: the placeholder 4, the meeting 2, the people 8. */
 const val PLACEHOLDER_PANEL = 4
 const val MEETING_PANEL = 2
+const val SPEAKERS_PANEL = 8
 
 /**
  * What lies under the title bar, as wide as the window: [sidebar] at the width [WindowLayout.sidebarWidth]

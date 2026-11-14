@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -609,3 +610,86 @@ fun MeetingReassignTurnNightSmall() = LibraryIn(ToonThemes.InkGouacheNight, "en"
 @ViddikScreenshot(group = "Meeting", name = "ReassignTurn_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingReassignTurnCelSmall() = LibraryIn(ToonThemes.BrightCel, "en", edit = reassigningFirst)
+
+// B-46: the people screen, the sample's people, and its two dialogs over the whole window, as the design's
+// PisarWindow lays the kit's ToonDialog there.
+@Composable
+private fun SpeakersIn(
+    theme: ToonTokens,
+    rows: List<PersonRow>,
+    dialog: PeopleDialog? = null,
+) = ToonTheme(theme, reduceMotion = true) {
+    Box(Modifier.fillMaxSize()) {
+        ToonStage(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                ToonTitleBar("", trafficSlots = true) { RecordButton(RecordingState.Idle, Recording) }
+                WindowBody(
+                    sidebar = { width ->
+                        LibrarySidebar(
+                            if (rows.isEmpty()) emptyList() else DesignSample.library,
+                            width,
+                            "",
+                            {},
+                            settingsOpen = false,
+                            onNav = {},
+                            speakersOpen = true,
+                        )
+                    },
+                    panelSeed = if (rows.isEmpty()) PLACEHOLDER_PANEL else SPEAKERS_PANEL,
+                ) { SpeakersView(rows) }
+            }
+        }
+        dialog?.let { PeopleDialogView(it, onCancel = {}) }
+    }
+}
+
+private val merging = PeopleDialog.Merge("Голос 5", "Денис Орлов")
+private val deleting = PeopleDialog.Delete("Лена Гарсия")
+
+@ViddikScreenshot(group = "Speakers", name = "Empty_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SpeakersEmptyLight() = SpeakersIn(ToonThemes.InkGouacheLight, emptyList())
+
+@ViddikScreenshot(group = "Speakers", name = "Empty_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SpeakersEmptyNight() = SpeakersIn(ToonThemes.InkGouacheNight, emptyList())
+
+@ViddikScreenshot(group = "Speakers", name = "Empty_BrightCel", width = 1280, height = 800)
+@Composable
+fun SpeakersEmptyCel() = SpeakersIn(ToonThemes.BrightCel, emptyList())
+
+@ViddikScreenshot(group = "Speakers", name = "Content_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SpeakersContentLight() = SpeakersIn(ToonThemes.InkGouacheLight, DesignSample.people)
+
+@ViddikScreenshot(group = "Speakers", name = "Content_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SpeakersContentNight() = SpeakersIn(ToonThemes.InkGouacheNight, DesignSample.people)
+
+@ViddikScreenshot(group = "Speakers", name = "Content_BrightCel", width = 1280, height = 800)
+@Composable
+fun SpeakersContentCel() = SpeakersIn(ToonThemes.BrightCel, DesignSample.people)
+
+@ViddikScreenshot(group = "Speakers", name = "Merge_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SpeakersMergeLight() = SpeakersIn(ToonThemes.InkGouacheLight, DesignSample.people, merging)
+
+@ViddikScreenshot(group = "Speakers", name = "Merge_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SpeakersMergeNight() = SpeakersIn(ToonThemes.InkGouacheNight, DesignSample.people, merging)
+
+@ViddikScreenshot(group = "Speakers", name = "Merge_BrightCel", width = 1280, height = 800)
+@Composable
+fun SpeakersMergeCel() = SpeakersIn(ToonThemes.BrightCel, DesignSample.people, merging)
+
+@ViddikScreenshot(group = "Speakers", name = "DeleteProfile_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SpeakersDeleteProfileLight() = SpeakersIn(ToonThemes.InkGouacheLight, DesignSample.people, deleting)
+
+@ViddikScreenshot(group = "Speakers", name = "DeleteProfile_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SpeakersDeleteProfileNight() = SpeakersIn(ToonThemes.InkGouacheNight, DesignSample.people, deleting)
+
+@ViddikScreenshot(group = "Speakers", name = "DeleteProfile_BrightCel", width = 1280, height = 800)
+@Composable
+fun SpeakersDeleteProfileCel() = SpeakersIn(ToonThemes.BrightCel, DesignSample.people, deleting)

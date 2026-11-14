@@ -34,8 +34,8 @@ kit's paper panel (toon-core 0.1.0.38's `ToonPanel`). All five states are drawn 
 both sizes in the three themes ([B-41](../backlog/B-41-library-states.md)): a meeting chosen opens
 beside the list; a running recording is pinned above it and takes the content back on a click; the
 search finds across the meetings' text with a snippet per row and opens the meeting with its matches;
-nothing found is said in one line. **What is target:** the «Голоса» row (the speakers screen, B-46), and a
-search over titles and participants as well as text. The drawing comes from the design, frozen in
+nothing found is said in one line. **What is target:** a search over titles and participants as well as text.
+«Голоса» opens the people screen ([screen-speakers.md](screen-speakers.md)). The drawing comes from the design, frozen in
 `reference/design/project/` ([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
 ## 0a. Code anchors

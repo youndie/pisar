@@ -64,6 +64,25 @@ object DesignSample {
         }
     }
 
+    /** The people screen's rows as `PisarSpeakersView` lists them: the owner, then the sample's people. */
+    val people: List<PersonRow> by lazy {
+        listOf(PersonRow("Я", "Я", ToonSpeakerKind.Me, 0, 0, 1, 31, "сегодня")) +
+            root["people"]!!.jsonArray.map {
+                val p = it.jsonObject
+                PersonRow(
+                    p.str("name")!!,
+                    p.str("letter")!!,
+                    ToonSpeakerKind.Named,
+                    p["shape"]!!.jsonPrimitive.int,
+                    p["color"]!!.jsonPrimitive.int,
+                    p["profiles"]!!.jsonPrimitive.int,
+                    p["meetings"]!!.jsonPrimitive.int,
+                    p.str("last")!!,
+                    if (p["profiles"]!!.jsonPrimitive.int > 0) p.str("id") else null,
+                )
+            }
+    }
+
     /** The sample's meeting key for the find in it. */
     fun find(key: String): String = root[key]!!.jsonObject.str("find") ?: ""
 

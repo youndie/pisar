@@ -96,14 +96,15 @@ Six of the seven the brief lists:
 - [x] [feature-mcp-access](features/feature-mcp-access.md) — agents read meetings, transcripts, speakers and search over MCP, read-only
 - [x] [feature-retention](features/feature-retention.md) — a meeting deleted whole or its audio alone, nothing of it left behind; audio kept for good or for a chosen number of days
 
-### Screens / flows (4)
+### Screens / flows (5)
 
-Four of seven:
+Five of seven:
 
 - [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, with plain controls until stage 5
 - [x] [screen-settings](screens/screen-settings.md) — the MCP part: off, and on with the address, the token and the snippet; the other three states are target
 - [x] [screen-library](screens/screen-library.md) — the window and its sidebar; `Empty` drawn to the design, the other four states target
 - [x] [screen-meeting](screens/screen-meeting.md) — one meeting beside the library; `Content` drawn to the design, nine states target
+- [x] [screen-speakers](screens/screen-speakers.md) — the people and their voice profiles; four of five states drawn, the naming sheet target
 
 ### API (2)
 

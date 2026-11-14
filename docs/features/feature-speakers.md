@@ -7,7 +7,7 @@ owner: unassigned
 involved_services:
   - pipeline
   - store
-client_entries: []
+client_entries: [screen-speakers]
 api: []
 tags: [pipeline]
 ---

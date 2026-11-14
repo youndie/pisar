@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,13 +59,19 @@ import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingProgress
 import io.github.youndie.pisar.app.ui.MeetingView
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
+import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
 import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
+import io.github.youndie.pisar.app.ui.PeopleDialog
+import io.github.youndie.pisar.app.ui.PeopleDialogView
+import io.github.youndie.pisar.app.ui.PersonRow
 import io.github.youndie.pisar.app.ui.ProcessingActions
 import io.github.youndie.pisar.app.ui.ProcessingPanel
 import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
+import io.github.youndie.pisar.app.ui.SPEAKERS_PANEL
 import io.github.youndie.pisar.app.ui.SettingsScreen
+import io.github.youndie.pisar.app.ui.SpeakersView
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
 import io.github.youndie.pisar.app.ui.audioDeletedLine
@@ -72,6 +79,7 @@ import io.github.youndie.pisar.app.ui.copyToClipboard
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.meetingPage
+import io.github.youndie.pisar.app.ui.personRows
 import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.app.ui.recordingPage
 import io.github.youndie.pisar.app.ui.stagesAt
@@ -150,6 +158,12 @@ fun main() {
         val processing by processor.state.collectAsState()
         var retentionDays by remember { mutableStateOf(retention.days()) }
         var query by remember { mutableStateOf("") }
+        // The people screen (B-46): its rows, a row's open menu, and a dialog over the window.
+        var speakersOpen by remember { mutableStateOf(false) }
+        var people by remember { mutableStateOf(emptyList<PersonRow>()) }
+        var personMenu by remember { mutableStateOf<String?>(null) }
+        var peopleDialog by remember { mutableStateOf<PeopleDialog?>(null) }
+        var peopleEdits by remember { mutableStateOf(0) }
         val zone = remember { ZoneId.systemDefault() }
         // The library's «Сегодня» and «Вчера» are this Mac's days.
         val clock: () -> Instant = Instant::now
@@ -208,6 +222,19 @@ fun main() {
             }
         }
         val heard by player.state.collectAsState()
+        LaunchedEffect(meetings, peopleEdits, speakersOpen) {
+            if (!speakersOpen) return@LaunchedEffect
+            people =
+                withContext(Dispatchers.IO) {
+                    personRows(
+                        meetings,
+                        meetings.associate { it.id to store.speakers(it.id) },
+                        store.profiles(),
+                        today(),
+                        zone,
+                    )
+                }
+        }
         val running = state is RecordingState.Recording || state is RecordingState.Silent
         LaunchedEffect(running) { if (!running) reading = false }
         // A recording being processed, or whose processing failed, stands in the meeting's place
@@ -221,9 +248,9 @@ fun main() {
                 inProgress?.let { withContext(Dispatchers.IO) { recordingPage(it, zone) } }
         }
         val showProgress =
-            inProgress != null && inProgress != setAside && progressPage != null && !settingsOpen &&
+            inProgress != null && inProgress != setAside && progressPage != null && !settingsOpen && !speakersOpen &&
                 state == RecordingState.Idle
-        val onMeeting = showProgress || showMeeting(state, settingsOpen, page, reading)
+        val onMeeting = showProgress || showMeeting(state, settingsOpen || speakersOpen, page, reading)
 
         // The quick start with no last source opens the sheet, which needs the window.
         LaunchedEffect(state) {
@@ -286,131 +313,183 @@ fun main() {
                         val min = WindowLayout.Minimum
                         window.minimumSize = Dimension(min.width.value.toInt(), min.height.value.toInt())
                     }
-                    WindowBody(
-                        modifier = Modifier.weight(1f),
-                        panelSeed = if (onMeeting) MEETING_PANEL else PLACEHOLDER_PANEL,
-                        sidebar = { width ->
-                            LibrarySidebar(
-                                groups = libraryGroups(meetings, today(), zone),
-                                width = width,
-                                query = query,
-                                onQuery = { query = it },
-                                settingsOpen = settingsOpen,
-                                onNav = { id -> if (id == NAV_SETTINGS) settingsOpen = !settingsOpen },
-                                selected =
-                                    when {
-                                        settingsOpen -> null
-                                        running && !reading -> PINNED_RECORDING
-                                        showProgress -> null
-                                        else -> open
-                                    },
-                                onSelect = { id ->
-                                    if (id == PINNED_RECORDING) {
-                                        reading = false
-                                    } else {
-                                        chosen = id
-                                        reading = running
-                                        setAside = inProgress
-                                    }
-                                    settingsOpen = false
+                    Box(Modifier.weight(1f)) {
+                        WindowBody(
+                            modifier = Modifier.fillMaxSize(),
+                            panelSeed =
+                                when {
+                                    speakersOpen && people.isNotEmpty() -> SPEAKERS_PANEL
+                                    onMeeting -> MEETING_PANEL
+                                    else -> PLACEHOLDER_PANEL
                                 },
-                                recording = pinnedRecording(state),
-                                results = results,
-                            )
-                        },
-                    ) {
-                        Column {
-                            // Models and downloads stay here until Settings_ModelDownloading (B-48).
-                            if (processing !is ProcessingState.Working && processing !is ProcessingState.Failed) {
-                                ProcessingPanel(processing, processingActions)
-                            }
-                            if (settingsOpen) {
-                                SettingsScreen(
-                                    mcpState,
-                                    mcpActions,
-                                    retentionDays = retentionDays,
-                                    onRetention = { days ->
-                                        retention.set(days)
-                                        retentionDays = days
-                                        scope.launch(Dispatchers.IO) { retention.apply(store) }
+                            sidebar = { width ->
+                                LibrarySidebar(
+                                    groups = libraryGroups(meetings, today(), zone),
+                                    width = width,
+                                    query = query,
+                                    onQuery = { query = it },
+                                    settingsOpen = settingsOpen,
+                                    onNav = { id ->
+                                        when (id) {
+                                            NAV_SETTINGS -> {
+                                                settingsOpen = !settingsOpen
+                                                speakersOpen = false
+                                            }
+
+                                            NAV_SPEAKERS -> {
+                                                speakersOpen = !speakersOpen
+                                                settingsOpen = false
+                                            }
+                                        }
                                     },
-                                )
-                            } else if (showProgress) {
-                                MeetingView(
-                                    progressPage!!,
-                                    progress =
-                                        when (val p = processing) {
-                                            is ProcessingState.Working -> {
-                                                stagesAt(p.stage, p.fraction)
-                                            }
-
-                                            is ProcessingState.Failed -> {
-                                                MeetingProgress.Failed(
-                                                    p.reason,
-                                                    processor::retry,
-                                                ) { openLog(p.recording) }
-                                            }
-
-                                            else -> {
-                                                null
-                                            }
+                                    speakersOpen = speakersOpen,
+                                    selected =
+                                        when {
+                                            settingsOpen || speakersOpen -> null
+                                            running && !reading -> PINNED_RECORDING
+                                            showProgress -> null
+                                            else -> open
                                         },
+                                    onSelect = { id ->
+                                        if (id == PINNED_RECORDING) {
+                                            reading = false
+                                        } else {
+                                            chosen = id
+                                            reading = running
+                                            setAside = inProgress
+                                        }
+                                        settingsOpen = false
+                                        speakersOpen = false
+                                    },
+                                    recording = pinnedRecording(state),
+                                    results = results,
                                 )
-                            } else if (showMeeting(state, settingsOpen, page, reading)) {
-                                val shown = page!!
-                                val id = open!!
-                                val mine = heard.meetingId == id
-                                MeetingView(
-                                    shown,
-                                    audio =
-                                        MeetingAudio(
-                                            playing = mine && heard.playing,
-                                            seconds = if (mine) heard.seconds else 0.0,
-                                            onPlay = { from -> player.play(id, audioFiles, from) },
-                                            onPause = player::pause,
-                                            onSeek = { player.seek(id, it) },
-                                            deleted = audioGone,
-                                        ),
-                                    edit =
-                                        MeetingEdit(
-                                            adding = adding,
-                                            onAdding = { adding = it },
-                                            suggestions =
-                                                known.filter { name ->
-                                                    shown.people.none { it.name == name }
+                            },
+                        ) {
+                            Column {
+                                // Models and downloads stay here until Settings_ModelDownloading (B-48).
+                                if (processing !is ProcessingState.Working && processing !is ProcessingState.Failed) {
+                                    ProcessingPanel(processing, processingActions)
+                                }
+                                if (speakersOpen) {
+                                    SpeakersView(
+                                        people,
+                                        menuFor = personMenu,
+                                        onMenu = { personMenu = it },
+                                        onMerge = { from, into ->
+                                            peopleDialog =
+                                                PeopleDialog.Merge(from.name, into.name) {
+                                                    scope.launch(Dispatchers.IO) {
+                                                        store.mergeProfiles(
+                                                            from.profileId ?: return@launch,
+                                                            into.profileId ?: return@launch,
+                                                        )
+                                                        peopleEdits++
+                                                    }
+                                                    peopleDialog = null
+                                                }
+                                        },
+                                        onDelete = { p ->
+                                            peopleDialog =
+                                                PeopleDialog.Delete(p.name) {
+                                                    scope.launch(Dispatchers.IO) {
+                                                        p.profileId?.let(store::deleteProfile)
+                                                        peopleEdits++
+                                                    }
+                                                    peopleDialog = null
+                                                }
+                                        },
+                                    )
+                                } else if (settingsOpen) {
+                                    SettingsScreen(
+                                        mcpState,
+                                        mcpActions,
+                                        retentionDays = retentionDays,
+                                        onRetention = { days ->
+                                            retention.set(days)
+                                            retentionDays = days
+                                            scope.launch(Dispatchers.IO) { retention.apply(store) }
+                                        },
+                                    )
+                                } else if (showProgress) {
+                                    MeetingView(
+                                        progressPage!!,
+                                        progress =
+                                            when (val p = processing) {
+                                                is ProcessingState.Working -> {
+                                                    stagesAt(p.stage, p.fraction)
+                                                }
+
+                                                is ProcessingState.Failed -> {
+                                                    MeetingProgress.Failed(
+                                                        p.reason,
+                                                        processor::retry,
+                                                    ) { openLog(p.recording) }
+                                                }
+
+                                                else -> {
+                                                    null
+                                                }
+                                            },
+                                    )
+                                } else if (showMeeting(state, settingsOpen || speakersOpen, page, reading)) {
+                                    val shown = page!!
+                                    val id = open!!
+                                    val mine = heard.meetingId == id
+                                    MeetingView(
+                                        shown,
+                                        audio =
+                                            MeetingAudio(
+                                                playing = mine && heard.playing,
+                                                seconds = if (mine) heard.seconds else 0.0,
+                                                onPlay = { from -> player.play(id, audioFiles, from) },
+                                                onPause = player::pause,
+                                                onSeek = { player.seek(id, it) },
+                                                deleted = audioGone,
+                                            ),
+                                        edit =
+                                            MeetingEdit(
+                                                adding = adding,
+                                                onAdding = { adding = it },
+                                                suggestions =
+                                                    known.filter { name ->
+                                                        shown.people.none { it.name == name }
+                                                    },
+                                                onAdd = { name ->
+                                                    scope.launch(Dispatchers.IO) {
+                                                        store.addParticipant(id, name)
+                                                        edits++
+                                                    }
                                                 },
-                                            onAdd = { name ->
-                                                scope.launch(Dispatchers.IO) {
-                                                    store.addParticipant(id, name)
-                                                    edits++
-                                                }
+                                                reassigning = reassigning,
+                                                onReassigning = { reassigning = it },
+                                                onReassign = { turn, name ->
+                                                    val from = shown.turns[turn].seconds
+                                                    val until =
+                                                        shown.turns.getOrNull(turn + 1)?.seconds ?: Double.MAX_VALUE
+                                                    scope.launch(Dispatchers.IO) {
+                                                        store.reassign(id, from, until, name)
+                                                        edits++
+                                                    }
+                                                },
+                                            ),
+                                        find =
+                                            findQuery?.let { q ->
+                                                MeetingFind(
+                                                    q,
+                                                    findAt,
+                                                    onQuery = { findQuery = it.ifEmpty { null }.also { findAt = 0 } },
+                                                    onStep = { findAt += it },
+                                                    focus = findFocus,
+                                                )
                                             },
-                                            reassigning = reassigning,
-                                            onReassigning = { reassigning = it },
-                                            onReassign = { turn, name ->
-                                                val from = shown.turns[turn].seconds
-                                                val until = shown.turns.getOrNull(turn + 1)?.seconds ?: Double.MAX_VALUE
-                                                scope.launch(Dispatchers.IO) {
-                                                    store.reassign(id, from, until, name)
-                                                    edits++
-                                                }
-                                            },
-                                        ),
-                                    find =
-                                        findQuery?.let { q ->
-                                            MeetingFind(
-                                                q,
-                                                findAt,
-                                                onQuery = { findQuery = it.ifEmpty { null }.also { findAt = 0 } },
-                                                onStep = { findAt += it },
-                                                focus = findFocus,
-                                            )
-                                        },
-                                )
-                            } else {
-                                RecordingScreen(state, actions, levels = levels)
+                                    )
+                                } else {
+                                    RecordingScreen(state, actions, levels = levels)
+                                }
                             }
                         }
+                        peopleDialog?.let { PeopleDialogView(it, onCancel = { peopleDialog = null }) }
                     }
                 }
             }

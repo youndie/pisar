@@ -426,6 +426,25 @@ public class MeetingStore private constructor(
         }
     }
 
+    /**
+     * `Speakers_Merge` (B-46): the person of profile [from] and the person of profile [into] are one. Every
+     * voice named after [from] takes [into]'s name and profile, [from] goes, and [into] is made again from
+     * all the voices now named after it.
+     */
+    @Synchronized
+    public fun mergeProfiles(
+        from: String,
+        into: String,
+    ) {
+        if (from == into) return
+        val target = profiles().firstOrNull { it.id == into } ?: throw StoreException("no profile $into")
+        transaction {
+            update("UPDATE speakers SET name = ?, profile_id = ? WHERE profile_id = ?", target.name, into, from)
+            update("DELETE FROM profiles WHERE id = ?", from)
+            remake(into)
+        }
+    }
+
     @Synchronized
     public fun meetings(): List<Meeting> = meetingsWhere("1 = 1")
 

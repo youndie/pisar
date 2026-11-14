@@ -170,4 +170,18 @@ class ProfilesTest {
         assertEquals(emptyMap(), VoiceMatching.match(mapOf("v" to anna), emptyMap()))
         assertTrue(VoiceMatching.cosine(anna, near(anna)) > VoiceMatching.NEAR)
     }
+
+    @Test
+    fun `merging two people names every voice of the first after the second, and leaves one profile`() {
+        val first = meeting("20261110-100000-aaaa0101", "voice-1" to anna)
+        val second = meeting("20261111-100000-aaaa0102", "voice-1" to near(anna))
+        store.nameSpeaker(first, "voice-1", "Анна")
+        store.nameSpeaker(second, "voice-1", "Аня")
+        val (anya, annaProfile) = store.profiles().sortedBy { it.name }.let { it[1] to it[0] }
+        store.mergeProfiles(anya.id, annaProfile.id)
+        val left = store.profiles().single()
+        assertEquals("Анна", left.name)
+        assertEquals(2, left.samples)
+        assertEquals("Анна", speaker(second, "voice-1").name)
+    }
 }

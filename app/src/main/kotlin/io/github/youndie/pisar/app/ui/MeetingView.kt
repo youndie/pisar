@@ -438,7 +438,7 @@ fun MeetingView(
                                 ToonMenuItem("Новый участник", ToonIcons.Plus),
                             Modifier
                                 .align(Alignment.TopEnd)
-                                .floating()
+                                .floatingMenu()
                                 .padding(top = 40.dp, end = 4.dp)
                                 .testTag("meeting-reassign"),
                             width = 250.dp,
@@ -697,7 +697,7 @@ private fun AddParticipant(
 }
 
 /** Laid out at its full height but taking none: a menu over the turns after it, not pushing them down. */
-private fun Modifier.floating(): Modifier =
+internal fun Modifier.floatingMenu(): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
         layout(placeable.width, 0) { placeable.place(0, 0) }

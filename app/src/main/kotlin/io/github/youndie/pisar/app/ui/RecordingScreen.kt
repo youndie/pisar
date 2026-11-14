@@ -278,33 +278,17 @@ fun ControlMessage.Source.label(): String = if (id == SystemSource.id) "Весь
  */
 @Composable
 private fun EmptyLibrary(actions: RecordingActions) {
-    BoxWithConstraints(Modifier.testTag("Library_Empty"), contentAlignment = Alignment.Center) {
-        // The design's sizes are taken from the whole pane; this box is inside the screen's 24 dp.
-        val card = minOf(420.dp, maxWidth + 48.dp - 80.dp)
-        val tall = maxHeight + 48.dp >= 560.dp
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToonTitleCard(
-                variant = ToonTitleCardVariant.Empty,
-                title = "Пока тихо",
-                sub = "Здесь появятся созвоны",
-                width = card,
-                height = if (tall) 250.dp else 200.dp,
-            )
-            // The design's note: 15 px at weight 500, a 1.5 line, Cyrillic in the kit's backing face.
-            ToonText(
-                "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся на этом Mac.",
-                ToonTypeSpec(15f, 22.5f, 500, display = false),
-                Modifier.widthIn(max = 420.dp),
-                textAlign = TextAlign.Center,
-            )
-            ToonButton(
-                "Записать созвон",
-                onClick = actions::openSetup,
-                modifier = Modifier.padding(top = 6.dp).testTag("library-record"),
-                width = 220.dp,
-            )
-        }
-    }
+    // The screen's own 24 dp is the design's padding.
+    Placeholder(
+        "Пока тихо",
+        "Здесь появятся созвоны",
+        "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся на этом Mac.",
+        Modifier.testTag("Library_Empty"),
+        button = "Записать созвон",
+        onButton = actions::openSetup,
+        buttonTag = "library-record",
+        inset = 24.dp,
+    )
 }
 
 /** The sheet's microphone: the inputs to choose from, the chosen one, its level. */

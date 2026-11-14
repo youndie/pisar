@@ -187,6 +187,7 @@ fun LibrarySidebar(
     onQuery: (String) -> Unit,
     settingsOpen: Boolean,
     onNav: (String) -> Unit,
+    speakersOpen: Boolean = false,
     modifier: Modifier = Modifier,
     selected: String? = null,
     onSelect: (String) -> Unit = {},
@@ -209,8 +210,17 @@ fun LibrarySidebar(
                 ?.let { counted(it, "созвон", "созвона", "созвонов") } ?: "",
         modifier = modifier,
         recording = recording,
-        nav = listOf(ToonSidebarNav(NAV_SETTINGS, "Настройки", ToonIcons.Settings)),
-        selectedNav = if (settingsOpen) NAV_SETTINGS else null,
+        nav =
+            listOf(
+                ToonSidebarNav(NAV_SPEAKERS, "Голоса", ToonIcons.Person),
+                ToonSidebarNav(NAV_SETTINGS, "Настройки", ToonIcons.Settings),
+            ),
+        selectedNav =
+            when {
+                speakersOpen -> NAV_SPEAKERS
+                settingsOpen -> NAV_SETTINGS
+                else -> null
+            },
         onNav = onNav,
         placeholder = "Поиск по созвонам",
         emptyTitle = if (none) "Ничего не нашлось" else "Созвонов пока нет",
