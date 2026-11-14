@@ -140,8 +140,91 @@ public final class CoreAudioCapture: CaptureBackend {
             if stats.callbacks == 0 {
                 // Which half is dead: a tap-only aggregate tells the tap from the output sub-device.
                 self.diagnose("tap-only aggregate: \(Self.probeTapOnly(tapUID: tapUID))")
+                // Off the IO queue, so the call tap's own callbacks are not held up behind the probes.
+                DispatchQueue.global().async { self.probeMatrix(outputUID: outputUID) }
             }
         }
+    }
+
+    /// Runs only after the call tap gave no callback in 3 s, so the recording is already lost: tries the
+    /// variants that differ from a known-working tap (AudioCap: not private, an explicit UUID; one per
+    /// process), then the same with the microphone stopped, one second each, and logs each (B-03).
+    private func probeMatrix(outputUID: String) {
+        let own = [getpid(), getppid()].compactMap { HAL.processObject(pid: $0) }
+        let playing = listAudioProcesses().filter { $0.runningOutput && !own.contains($0.object) }.map(\.object)
+        func global() -> CATapDescription {
+            let d = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
+            d.uuid = UUID()
+            return d
+        }
+        func perProcess() -> CATapDescription {
+            let d = CATapDescription(stereoMixdownOfProcesses: playing)
+            d.uuid = UUID()
+            return d
+        }
+        func round(_ label: String) {
+            diagnose("\(label) global, public, own uuid, with output: \(Self.probe(global(), outputUID: outputUID))")
+            diagnose("\(label) global, public, own uuid, tap only: \(Self.probe(global(), outputUID: nil))")
+            let privateTap = global()
+            privateTap.isPrivate = true
+            diagnose("\(label) global, private, with output: \(Self.probe(privateTap, outputUID: outputUID))")
+            diagnose("\(label) \(playing.count) playing processes, with output: \(Self.probe(perProcess(), outputUID: outputUID))")
+        }
+        round("probe, microphone on:")
+        if let engine {
+            engine.stop()
+            Thread.sleep(forTimeInterval: 0.5)
+            round("probe, microphone off:")
+            diagnose("microphone stopped; call tap now: \(ioQueue.sync { tapStats.map { "\($0)" } ?? "gone" })")
+        }
+    }
+
+    /// A tap of [description] in an aggregate (with the output device as its clock, or alone), run for one
+    /// second: whether it was created, started, how often it called back and its peak.
+    static func probe(_ description: CATapDescription, outputUID: String?) -> String {
+        description.muteBehavior = .unmuted
+        var tap = AudioObjectID(kAudioObjectUnknown)
+        let made = AudioHardwareCreateProcessTap(description, &tap)
+        guard made == noErr else { return "tap not created: \(made)" }
+        defer { AudioHardwareDestroyProcessTap(tap) }
+        var composition: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "pisar probe",
+            kAudioAggregateDeviceUIDKey: "io.github.youndie.pisar.probe.\(UUID().uuidString)",
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceTapListKey: [[kAudioSubTapDriftCompensationKey: true, kAudioSubTapUIDKey: description.uuid.uuidString]],
+        ]
+        if let outputUID {
+            composition[kAudioAggregateDeviceMainSubDeviceKey] = outputUID
+            composition[kAudioAggregateDeviceSubDeviceListKey] = [[kAudioSubDeviceUIDKey: outputUID]]
+        }
+        return run(composition)
+    }
+
+    private static func run(_ composition: [String: Any]) -> String {
+        var device = AudioObjectID(kAudioObjectUnknown)
+        let created = AudioHardwareCreateAggregateDevice(composition as CFDictionary, &device)
+        guard created == noErr else { return "aggregate not created: \(created)" }
+        defer { AudioHardwareDestroyAggregateDevice(device) }
+        let queue = DispatchQueue(label: "pisar.companion.probe")
+        let counts = ProbeCounts()
+        var proc: AudioDeviceIOProcID?
+        let made = AudioDeviceCreateIOProcIDWithBlock(&proc, device, queue) { _, input, _, _, _ in
+            counts.callbacks += 1
+            for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)) {
+                guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+                for i in 0..<(Int(buffer.mDataByteSize) / MemoryLayout<Float>.size) { counts.peak = max(counts.peak, abs(data[i])) }
+            }
+        }
+        guard made == noErr, let proc else { return "no IO proc: \(made)" }
+        let started = AudioDeviceStart(device, proc)
+        Thread.sleep(forTimeInterval: 0.3)
+        let running = (try? HAL.scalar(device, kAudioDevicePropertyDeviceIsRunning, initial: UInt32(0))) ?? 99
+        Thread.sleep(forTimeInterval: 0.7)
+        AudioDeviceStop(device, proc)
+        AudioDeviceDestroyIOProcID(device, proc)
+        return queue.sync { "start \(started), running \(running), callbacks in 1 s \(counts.callbacks), peak \(counts.peak)" }
     }
 
     /// A second aggregate holding the tap alone, run for one second off the IO queue: its callback count

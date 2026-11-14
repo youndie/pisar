@@ -102,6 +102,11 @@ its executable bit ([app §8](app.md)).
   running, the tap-only probe silent too. A tap's aggregate, unlike a plain one, did not start with the
   main thread blocked, so the companion now reads stdin on a thread of its own and runs the main run
   loop (`main.swift`).
+  The fourth run, with the run loop, was the same. When the call tap has given no callback in 3 s,
+  the companion now also runs a matrix of one-second probes — a public global tap with its own UUID as
+  AudioCap makes it (`insidegui/AudioCap@6f609e8!/AudioCap/ProcessTap/ProcessTap.swift`), with and without
+  the output device, a private one, one over the processes playing — then stops the microphone's
+  engine and runs them again.
 
 * **The JSON keys it writes are sorted**, the app's are in declaration order. Neither reads by order;
   the recorded fixtures pin each side's bytes.
