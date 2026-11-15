@@ -86,7 +86,7 @@ The module runs on JVM 25: toon-core is published for it (research §1.4).
 |---|---|---|
 | `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |
 | `PISAR_MODELS` | the data directory's `models` | the model packages; a directory that already holds them, such as a cache |
-| `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, Contents/app/resources/pisar-companion, run from its executable copy in the data directory's `bin` (§3b) |
+| `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, Contents/app/resources/pisar-companion, run in place in `make app`'s bundle, from its executable copy in the data directory's `bin` otherwise (§3b, §8) |
 
 A binary that is not there is the companion's refusal `no_companion`, which the screen shows as
 `Recording_StartFailed`.
@@ -140,7 +140,8 @@ runtime (`includeAllModules`, until the module list is measured) and the compani
 | Signing identity | the Gradle property `pisar.sign.identity` | a `Developer ID Application: …` name; signs the app and, by `signCompanion`, the companion with the hardened runtime and a timestamp |
 | Notarization | `PISAR_NOTARY_APPLE_ID`, `PISAR_NOTARY_PASSWORD` (an app-specific password), `PISAR_NOTARY_TEAM_ID` | `./gradlew :app:notarizeDmg -Ppisar.sign.identity=…` submits the signed `.dmg` |
 | Installing, and updating | `make install`, `app/macos/install.sh`; `PISAR_INSTALL_DIR` (default `/Applications`) | `make app`, then the installed bundle swapped for the new one by two renames; refuses while `pisar` runs, and refuses a build that does not satisfy the installed app's designated requirement unless `PISAR_INSTALL_ANYWAY=1`; the data directory is not touched |
-| Signing for this Mac | `make app`, `app/macos/sign-for-this-mac.sh`; `PISAR_SIGN_IDENTITY` | an `Apple Development` identity, by default the one that expires last; the runtime, the companion and the app, inside out, each with its entitlements and the hardened runtime; no timestamp, no notarization |
+| Signing for this Mac | `make app`, `app/macos/sign-for-this-mac.sh`; `PISAR_SIGN_IDENTITY` | an `Apple Development` identity, by default the one that expires last; the runtime, the companion and the app, inside out, each with its entitlements and the hardened runtime; no timestamp, no notarization; before signing, the bundle made writable for its owner and the companion executable |
+| An image for testers | `make dmg`, `app/macos/make-dmg.sh`, `app/macos/dmg/install-ru.txt` | `make app`'s bundle, a link to `/Applications` and the install note («Как установить.txt»), as app/build/dist/pisar-<version>-<sha>.dmg (about 157 MB); not notarized |
 
 Without the property the bundle is ad-hoc signed and `signCompanion` is skipped: it runs on the Mac
 that built it and cannot be notarized.
@@ -156,6 +157,17 @@ the same name, and an ad-hoc build satisfies neither its predecessor's nor the s
 own signing cannot take this identity: it puts `Developer ID Application: ` in front of any name that
 lacks it (`compose-gradle-plugin-1.12.1.jar!/org/jetbrains/compose/desktop/application/internal/validation/ValidatedMacOSSigningSettings.class`).
 
+**The image for testers is `make dmg`'s** (2026-11-15: the owner hands it to people who try the app on
+their own Macs). It carries the same `Apple Development` signature, so Gatekeeper, which assesses an app
+that arrived quarantined, refuses it there: `spctl --assess` says `rejected`, before and after the
+quarantine is cleared. The note in the image asks for `xattr -dr com.apple.quarantine
+/Applications/pisar.app` once, or for «Всё равно открыть» in System Settings. Checked here on 2026-11-15:
+the bundle copied out of the mounted image and quarantined whole verifies, the command clears every file
+without an error, and the bundle then starts with an empty data directory and its companion answers
+`protocol 0.2`. Not checked: a Mac that has never seen the bundle, and the System Settings route, whose
+effect on files inside the bundle was not observed. The note also says where a meeting's folder is, for a
+tester asked to send one.
+
 ## 8. Quirks
 
 * **appframe's title bar takes its colours from `MaterialTheme` only.** The app builds one from
@@ -167,10 +179,13 @@ lacks it (`compose-gradle-plugin-1.12.1.jar!/org/jetbrains/compose/desktop/appli
   close.
 * **The models are loaded for each recording and let go after it.** They take 1.9 GB while they work; a
   menu-bar app that holds that between calls is one the owner quits. Loading costs about 2 s a recording.
-* **The bundle's companion is not executable.** Compose copies the app's resources into the bundle
-  after jpackage and drops the executable bit on the way: the file comes out `rw-r--r--`, and a signed
-  bundle cannot be changed in place. The app copies it to the data directory's `bin`, makes the copy
-  executable and runs that; the signature is inside the binary and goes with it, and the copy is made
-  again when the bundled file's SHA-256 changes.
+* **Compose drops the bundle's companion's executable bit.** It copies the app's resources into the
+  bundle after jpackage, and the file comes out `rw-r--r--`. `make app` sets the bit before it signs, so
+  its bundle runs the companion in place. A bundle without the bit (`make package`'s) cannot be changed
+  once signed, so the app copies the companion to the data directory's `bin`, makes the copy executable
+  and runs that; the signature is inside the binary and goes with it, and the copy is made again when the
+  bundled file's SHA-256 changes. The copy keeps the bundle's quarantine flag (the JDK's `Files.copy`
+  clones the file, extended attributes and all; seen on 2026-11-15), which is why a bundle given to
+  someone else should not depend on it.
 * **The kit's buttons animate on their own clock.** A UI test drives `mainClock` by hand
   (`autoAdvance = false`), as toon-ui's own sample test does, or it never goes idle.
