@@ -35,6 +35,10 @@ id=${2:-$(latest)}
 [ -n "$id" ] || { echo "no Apple Development identity in the keychain; pass one" >&2; exit 1; }
 echo "signing with $id"
 
+# The runtime's legal files come read-only, and `xattr -dr com.apple.quarantine` — what the install
+# note asks of a person the image was sent to — cannot clear a file its owner cannot write.
+chmod -R u+w "$app"
+
 sign() { codesign --force --options runtime --timestamp=none --entitlements "$here/$1" --sign "$id" "$2"; }
 
 find "$app/Contents/runtime" -type f | while read -r f; do
@@ -42,7 +46,11 @@ find "$app/Contents/runtime" -type f | while read -r f; do
 done
 sign runtime-entitlements.plist "$app/Contents/runtime"
 companion="$app/Contents/app/resources/pisar-companion"
-[ -f "$companion" ] && sign companion-entitlements.plist "$companion"
+# Compose drops the companion's executable bit; set before the app is sealed, it lets the app run the
+# companion where it is. The copy BundledCompanion makes otherwise inherits the bundle's quarantine
+# (the JDK copies by clonefile, extended attributes and all), and on a Mac the image was sent to that
+# copy is a quarantined executable outside the bundle its owner allowed.
+[ -f "$companion" ] && chmod 755 "$companion" && sign companion-entitlements.plist "$companion"
 sign entitlements.plist "$app"
 
 codesign --verify --deep --strict "$app"
