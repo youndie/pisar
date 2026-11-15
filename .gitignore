@@ -5,3 +5,5 @@ build/
 .build/
 .idea/
 *.iml
+.kotlin/
+__pycache__/
