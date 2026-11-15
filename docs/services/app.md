@@ -27,7 +27,7 @@ recording only in memory until stop.
 writes a call to a directory of its own ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and
 the recording phase's state holder, which turns the companion's `silent` into `Recording_Silent` and
 discards a call that never had a level ([B-15](../backlog/B-15-silence-is-reported-not-recorded.md));
-and the [`Recording` screen](../screens/screen-recording.md) with plain controls, its three entries —
+and the [`Recording` screen](../screens/screen-recording.md), drawn to the design since B-47 and B-53, with its three entries —
 the title bar's button, the menu bar item, the empty screen — and the last source the menu bar's quick
 start takes ([B-16](../backlog/B-16-start-and-stop-from-the-app.md)), with the sheet's microphone and its
 level, both levels while recording, and the title and participants edited while it runs
@@ -38,8 +38,8 @@ models asked for and installed, the pipeline, the import — with a panel showin
 ([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)); and the bundle, `pisar.app` in a
 `.dmg` carrying its companion, signed and notarized when the owner's identity is given, and `make app`, the
 bundle signed for this Mac with an `Apple Development` identity
-([B-30](../backlog/B-30-signed-notarized-build.md)). **What is target:** every other
-screen, and the drawing of this one (stage 5). **Not yet observed:** a real call recorded end to end —
+([B-30](../backlog/B-30-signed-notarized-build.md)). Every screen the design draws is drawn to it (stage 5, B-40–B-53) but
+onboarding (B-49) and the menu bar's popover (B-50); a disk image for testers is `make dmg` (§3b). **Not yet observed:** a Zoom or Google Meet call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
 ## 2. API contracts

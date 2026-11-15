@@ -24,9 +24,10 @@ The documentation is layered; links run top to bottom.
 | API | `api/` | the two contracts: the MCP tools and the companion protocol | the modules on both sides |
 | Service | `services/` | the modules of this repository: what each owns, how it is built | this repository |
 
-**`main` describes what exists.** On 2026-11-13 that is the research, the backlog and stage 1's
-capture — the companion, its protocol, the recorder and the `Recording` screen with plain controls —
-and stage 2's transcription with speakers, stage 3's store and search, and stage 4's MCP tools. A
+**`main` describes what exists.** On 2026-11-15 that is the research, the backlog and the product built
+to the end (research D17): capture, transcription with speakers and voice profiles, the store with search
+and retention, the MCP tools, the screens drawn to the design but onboarding and the menu bar's popover,
+and a disk image for testers. What is left is measured on the owner's calls (research §4). A
 feature, screen, contract or module that is not built is `status: draft` in an open pull request
 (research D11); one partly built says, at its top, what exists, what is target and what has not been
 observed in use (research D17).
@@ -75,12 +76,12 @@ machine only guards the membership.
 
 ### Research (1)
 
-- [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D12, eight risks, the fate of the brief's twelve leads
+- [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D17, eight risks, the fate of the brief's twelve leads
 
 ### Services (5/5)
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
-- [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, the `Recording` screen
+- [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, processing, playback, the screens, the bundle and the testers' image
 - [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and TitaNet small; the models' manifest and store
 - [x] [store](services/store.md) — one SQLite file: meetings, participants, speakers and their embeddings, segments, audio files, the search index
 - [x] [mcp](services/mcp.md) — the MCP server on loopback and its five read-only tools
@@ -100,11 +101,11 @@ Six of the seven the brief lists:
 
 Five of seven:
 
-- [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, with plain controls until stage 5
-- [x] [screen-settings](screens/screen-settings.md) — the MCP part: off, and on with the address, the token and the snippet; the other three states are target
-- [x] [screen-library](screens/screen-library.md) — the window and its sidebar; `Empty` drawn to the design, the other four states target
-- [x] [screen-meeting](screens/screen-meeting.md) — one meeting beside the library; `Content` drawn to the design, nine states target
-- [x] [screen-speakers](screens/screen-speakers.md) — the people and their voice profiles; four of five states drawn, the naming sheet target
+- [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, drawn to the design
+- [x] [screen-settings](screens/screen-settings.md) — sound, models, storage, MCP and the look, four of five states drawn; `PermissionMissing` target
+- [x] [screen-library](screens/screen-library.md) — the window and its sidebar: meetings by day, the pinned recording, search; all five states drawn
+- [x] [screen-meeting](screens/screen-meeting.md) — one meeting beside the library: the transcript, find, processing, the player, the speakers; the voice banners target
+- [x] [screen-speakers](screens/screen-speakers.md) — the people and their voice profiles, and the sheet that names a voice
 
 ### API (2)
 

@@ -34,7 +34,7 @@ and ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)) the microphone chosen
 live level, both channels' live levels in the panel, and the title and participants edited in the
 panel. Since [B-47](../backlog/B-47-recording-drawn.md) the panel — `Recording`, `Silent`, `Stopping` — is drawn
 as the design draws it, with the kit's meters and chips, and the recording is pinned in the library.
-**What is target:** the setup sheet's drawing, two columns over the window ([B-53](../backlog/B-53-setup-sheet.md)). The drawing comes from the design, frozen
+Since [B-53](../backlog/B-53-setup-sheet.md) the setup sheet is drawn too, two columns over the window. The drawing comes from the design, frozen
 in `reference/design/project/` with one reference PNG per artboard
 ([B-28](../backlog/B-28-freeze-design-and-references.md)); the `design:` block names the Ink & Gouache
 light one at 1280 × 800 for each state, and the other two themes and 960 × 600 lie beside it. **Not
@@ -174,8 +174,9 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
 - **StartFailed** ──▶ the sheet again («Попробовать снова»), the window («Отмена»), or the system's
   privacy pane («Открыть настройки»)
 - stop, or the companion gone ──▶ the finished recording ──▶ the empty screen («Закрыть»)
-- target: **Silent** ──▶ `Settings_PermissionMissing`; stop ──▶ `Meeting_Processing`;
-  another meeting in the library ──▶ that meeting, with `Library_Recording` pinned on top
+- another meeting in the library ──▶ that meeting, with the recording pinned on top (`Library_Recording`);
+  a click on the pinned row ──▶ the panel again
+- target: **Silent** ──▶ `Settings_PermissionMissing` (B-49); stop ──▶ `Meeting_Processing`
 
 ## 6. Quirks
 

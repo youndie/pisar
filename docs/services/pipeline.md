@@ -30,8 +30,9 @@ manifest and the store, and a command that times one recording
 ([B-17](../backlog/B-17-transcription-pipeline.md)); diarization of the call with pyannote and
 TitaNet small (WeSpeaker until B-06), the clusters one person was split into merged back by their own
 embeddings, the echo rule, speakers on segments and an embedding per voice
-([B-18](../backlog/B-18-diarization-and-voice-matching.md)). **What is target:** voice matching, the
-third stage of `PipelineStage` (B-19). **Not yet observed:** a recording made by the app on a real call (B-03).
+([B-18](../backlog/B-18-diarization-and-voice-matching.md)). Voice matching (B-19) is
+the store's, on import: the pipeline never reports `PipelineStage.VoiceMatching`, and the processing
+panel's line for it still reads «появится с профилями голосов» (B-56). **Not yet observed:** a recording made by the app on a real call (B-03).
 
 ## 2. API contracts
 

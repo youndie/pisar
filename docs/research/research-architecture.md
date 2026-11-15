@@ -840,7 +840,7 @@ nothing here is open any more.
 | Offer to record when a call starts | **no, manual start only** | the companion's events, the menu bar |
 | Thresholds in RQ1–RQ9 | **as proposed, frozen**; RQ1 gains a run with a Bluetooth headset (D12) | every measurement |
 | The stand for RQ3 and RQ8 | **MacBook Air M1 (MacBookAir10,1), 16 GB, macOS 27.0.1** | RQ3, RQ8 |
-| Licence, and whether the repository is public | **private while stage 0 runs**; the licence is chosen when it closes | the repository |
+| Licence, and whether the repository is public | **private while stage 0 runs**; the licence is chosen when it closes. *2026-11-15:* still private until the testers' trial; what opening it takes is audited in [B-57](../backlog/B-57-open-the-repository.md) | the repository |
 | Where the nine desktop components are built | **all nine, and the hover rule, in toon-ui**; see D14 | stage 5 |
 | Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |
@@ -852,6 +852,17 @@ nothing here is open any more.
 ---
 
 ## 4. What happens next
+
+**Where it stands, 2026-11-15.** Stages 1 to 5 are built, and stage 6 as far as the owner scoped it (B-30) (D17): the companion and the recorder, transcription
+with speakers and voice profiles, the store with search and retention, the MCP tools, every screen the
+design draws but onboarding and the menu bar's popover, and a signed, not notarized, disk image for the
+owner's testers (`make dmg`). The pipeline's models are Parakeet TDT 0.6B v3, pyannote segmentation 3.0 and
+TitaNet small (§1.2, consequence 7, amended by B-06), and a processed recording is kept as Ogg Opus
+(B-55). What is left is measured in use: RQ1, RQ3, RQ4, RQ6 and RQ9 need the owner's Zoom and Meet calls
+(B-03, B-05, B-06, B-08, B-11, then B-25), and RQ2 and B-31 the permission prompts on a fresh user account
+(B-04). The backlog's open items list who each waits for.
+
+*What follows is the plan as written on 2026-11-12, kept as it was.*
 
 The order of work and the acceptance criteria live in [the backlog](../../backlog.md). Stage 0
 closes before stage 1 opens, the repository skeleton excepted.

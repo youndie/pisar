@@ -37,7 +37,7 @@ stages with their bars — and a failed one shows the reason, a retry and its lo
 ([B-42](../backlog/B-42-meeting-processing.md)). The player plays the meeting's call and microphone mixed, from the bar or from a
 turn, and a meeting whose audio went says when and why ([B-44](../backlog/B-44-meeting-playback.md)).
 An expected participant is added from the header, and a turn is given to someone else
-(B-45). **What is target:** filtering by a person, the voice banners (B-51), naming voices (B-52). ⌘F finds in the open meeting, Enter and Shift+Enter
+(B-45). A voice is named from its turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). **What is target:** filtering by a person, the voice banners (B-51). ⌘F finds in the open meeting, Enter and Shift+Enter
 step through the matches, Escape closes it ([B-43](../backlog/B-43-meeting-find.md)). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 

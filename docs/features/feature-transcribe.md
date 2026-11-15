@@ -19,7 +19,8 @@ recording directory into `transcript.json`, with Parakeet TDT 0.6B v3 on this Ma
 on two public meetings; the models install from a manifest. The segments carry speakers since B-18
 ([feature-speakers](feature-speakers.md)). The app runs it on every recording it stores, installs the
 models when the owner agrees, shows the stages and imports the result into the store
-([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)). **Target:** known voices (B-19); `Meeting_Processing` drawn (stage 5). **Not yet observed:** the owner's calls — RQ3's
+([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md)). Known voices are named on import (B-19), `Meeting_Processing` is drawn (B-42), and once imported the recording is
+kept as Ogg Opus (B-55). **Not yet observed:** the owner's calls — RQ3's
 word error rate and the mixed Russian–English case are B-05.
 
 ## 1. Overview

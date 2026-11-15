@@ -20,8 +20,9 @@ and each voice an embedding to be matched later; the microphone's echo of the ca
 public meetings 81–94 % of the call segments' time goes to the right speaker
 (`docs/research/rq4/b18/README.md`).
 Naming a voice makes a voice profile, and a later meeting's voice that matches it is named by itself,
-marked so the owner can undo it ([B-19](../backlog/B-19-voice-profiles.md)). **Target:** the naming
-screens, `Speakers_*` and `Meeting_AutoNamed` (stage 5).
+marked so the owner can undo it ([B-19](../backlog/B-19-voice-profiles.md)). The people screen
+(`Speakers_*`, B-46) and the naming sheet (B-52) are drawn. **Target:** `Meeting_AutoNamed`, the banner over
+a transcript a profile named (B-51).
 **Not yet observed:** the owner's meetings — RQ4's rate is B-06 — and a call heard through loudspeakers,
 which only the owner can record (B-03).
 

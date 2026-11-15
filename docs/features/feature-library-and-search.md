@@ -15,9 +15,9 @@ tags: [store]
 
 **What exists:** meetings are kept in one SQLite file with their speakers and segments
 ([B-20](../backlog/B-20-schema-and-store.md)), and a phrase is found across them in any of its forms
-([B-21](../backlog/B-21-full-text-search.md)). **Target:** the app importing what it processes (B-36);
-the library and meeting screens (stage 5); the MCP tools that serve this to agents (B-23); retention
-(B-22). **Not yet observed:** the owner's queries — RQ9's twenty are B-11's, measured in use (research
+([B-21](../backlog/B-21-full-text-search.md)). The app imports what it processes ([B-36](../backlog/B-36-the-app-transcribes-what-it-records.md));
+the library and meeting screens show it (B-40, B-41), the MCP tools serve it to agents (B-23), and audio
+is deletable and expires (B-22). **Not yet observed:** the owner's queries — RQ9's twenty are B-11's, measured in use (research
 D17).
 
 ## 1. Overview
@@ -44,7 +44,7 @@ form the words took — Russian is inflected, and a search for "перенос �
 ## 3. Flow
 
 1. A recording is processed (feature-transcribe, feature-speakers).
-2. *Target (B-36):* the app imports it; until then the store is used by its tests and by B-23 to come.
+2. The app imports it (B-36, `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt`).
 3. On import, each segment's words are stemmed — Russian or English by their script — into the index.
 4. A search stems its words the same way and asks the index for segments holding all of them.
 

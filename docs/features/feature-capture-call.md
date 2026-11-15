@@ -20,10 +20,12 @@ tags: [capture]
 to a directory (B-14), silence reported and an unheard call not stored (B-15), the `Recording`
 screen with its three entries (B-16), and the microphone's choice, both live levels and a recording
 named while it runs ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)), all exercised through a companion over pipes and the real
-companion's source list. **Not yet observed:** a real call recorded end to end. Capture asks for the
+companion's source list. **Not yet observed:** a Zoom or Google Meet call recorded end to end; a 116-minute podcast played on this
+Mac went through the app end to end on 2026-11-14 ([B-06](../backlog/B-06-rq4-diarization-and-names.md)). Capture asks for the
 audio-capture and microphone permissions, which only the owner grants, and is measured in use as RQ1
-([B-03](../backlog/B-03-rq1-capture.md), research D17). **Target:** the design's drawing (stage 5), the
-participants' suggestions, `Library_Recording` and `Meeting_Processing`.
+([B-03](../backlog/B-03-rq1-capture.md), research D17). The panel and the setup sheet are drawn to the design
+(B-47, B-53), the recording is pinned in the library (`Library_Recording`, B-41), and what it records is
+processed (`Meeting_Processing`, B-36, B-42). **Target:** suggestions from known participants on the setup sheet.
 
 ## 1. Overview
 
@@ -156,11 +158,11 @@ has run on a real call (B-03).
 * *Target:* the menu bar shows `MenuBar_Recording`
 
 ### Scenario: The user reads another meeting while recording
-* *Target:* the library and its meetings are not built.
 * **Given:** a recording is running
 * **When:** the user opens another meeting in the library
 * **Then:** the library is in `Library_Recording`: the running recording is its first row, with the
   timer, and a click on it returns to the recording panel
+* **Automated:** `LibraryRecordingLight` — the pinned row drawn (`app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt`); the click back to the panel has no test
 
 ### Scenario: The companion dies during a call
 * **Given:** a recording is running
