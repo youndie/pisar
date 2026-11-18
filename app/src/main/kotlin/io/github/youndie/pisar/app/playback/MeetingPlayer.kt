@@ -135,7 +135,14 @@ class MeetingPlayer(
             try {
                 val frames = 2048
                 // The frames up to [until], or every frame there is.
-                val last = if (until.isFinite()) ((until - from) * rate).roundToLong().coerceAtLeast(0) else Long.MAX_VALUE
+                val last =
+                    if (until.isFinite()) {
+                        ((until - from) * rate).roundToLong().coerceAtLeast(
+                            0,
+                        )
+                    } else {
+                        Long.MAX_VALUE
+                    }
                 var played = 0L
                 while (!playback.stopped && played < last) {
                     val chunks = mixed.map { s -> Chunk(s.readUpTo(frames * s.format.frameSize), s.format.channels) }

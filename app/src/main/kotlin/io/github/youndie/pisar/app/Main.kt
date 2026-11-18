@@ -635,7 +635,13 @@ fun main() {
                                             }
                                         },
                                         onPause = player::pause,
-                                        onSeek = { at -> if (id != null && clip != null) player.seek(id, clip.from + at) },
+                                        onSeek = { at ->
+                                            if (id != null &&
+                                                clip != null
+                                            ) {
+                                                player.seek(id, clip.from + at)
+                                            }
+                                        },
                                     )
                                 },
                                 top = 0.dp,

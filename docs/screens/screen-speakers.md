@@ -27,8 +27,10 @@ The people the app knows: who was in the meetings, who has a voice profile it re
 **What exists** ([B-46](../backlog/B-46-speakers-screen.md)): the list — the owner, then everyone a voice
 or a turn is named after, newest first, with their voice profile, their meetings and the last one — the
 placeholder when nobody is known, and a row's menu that merges two people or deletes a profile, each
-behind the kit's dialog. The naming sheet opens from a turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). **What
-is target:** finding a person in the list; in the sheet, playing the fragment and «Тот же голос, что и…».
+behind the kit's dialog. The naming sheet opens from a turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). It plays
+the first 15 s of the voice's longest turn. It keeps to the window, its lines are cut at three, its body
+scrolls, and Escape skips ([B-58](../backlog/B-58-naming-sheet-long-lines-and-fragment.md)). **What is
+target:** finding a person in the list; in the sheet, «Тот же голос, что и…».
 
 ## 0a. Code anchors
 
@@ -39,6 +41,7 @@ is target:** finding a person in the list; in the sheet, playing the fragment an
 | Merging and deleting profiles | `store/src/main/kotlin/io/github/youndie/pisar/store/MeetingStore.kt` |
 | The rows and their counts | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/PeopleTest.kt` |
 | A merge, in the store | `store/src/test/kotlin/io/github/youndie/pisar/store/ProfilesTest.kt` |
+| The naming sheet: its page, the fragment, the window it keeps to | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/NamingSheet.kt`, `app/src/test/kotlin/io/github/youndie/pisar/app/ui/NamingTest.kt` |
 | Every state in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
 
 ## 0. Entry point and visibility

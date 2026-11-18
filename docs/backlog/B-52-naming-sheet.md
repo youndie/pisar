@@ -42,8 +42,8 @@ Split from [B-45](B-45-meeting-speakers.md) on 2026-11-14.
 - **The store** gains `candidates` (every profile with its cosine to the voice) and `mergeVoices` (one
   voice's segments to another, the voice gone), with `EditTest`; `NamingTest` holds the page.
 - **Not built:** «Тот же голос, что и…» is drawn inert — choosing the other voice needs a step the design
-  does not draw, though the store can merge; the fragment's play is not wired; the banner's «Дать имена»
-  entry is B-51's.
+  does not draw, though the store can merge; the fragment's play is not wired (wired since
+  [B-58](B-58-naming-sheet-long-lines-and-fragment.md)); the banner's «Дать имена» entry is B-51's.
 
 **Parity**, `Speakers_Naming` at 1280 × 800: 7.39 / 7.13 / 8.24 (light / night / Bright Cel). What is left:
 the banner under the scrim (B-51), the chosen candidate's plate is a rounded fill rather than the design's

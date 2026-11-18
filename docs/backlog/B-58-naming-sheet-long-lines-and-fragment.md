@@ -1,7 +1,7 @@
 ---
 id: B-58
 title: "«Кто это?» holds a long line on screen and plays the voice's fragment"
-status: wip
+status: done
 priority: P1
 size: S
 stage: stage-5-ui
@@ -39,3 +39,32 @@ The owner's live test, 2026-11-18, naming a voice from a processed meeting:
   `app/src/main/kotlin/io/github/youndie/pisar/app/playback/MeetingPlayer.kt`,
   `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt`,
   `app/src/test/kotlin/io/github/youndie/pisar/app/ui/NamingTest.kt`.
+
+## Done, 2026-11-18
+
+- **The window.** `NamingOver` leaves 24 dp under a sheet. The sheet's body (the voice, its lines, the
+  candidates) takes what is left between the head and the buttons, and scrolls. Each line is cut at three
+  with an ellipsis. Escape skips, from anywhere in the sheet.
+- **The fragment.** `namingPage` picks the voice's longest turn, its first 15 s (`NAMING_CLIP_SECONDS`).
+  The sheet plays it on the meeting's player with `MeetingPlayer.play(…, until)`, which stops at that
+  second. The button turns to pause, and the clock («0:04 / 0:12») and the slider follow the player
+  while it is inside the fragment. A paused fragment goes on where it stopped, and a finished one starts
+  again. Closing the sheet, by a name, «Пропустить» or Escape, stops it.
+- **Held by:**
+  - `NamingTest`:
+    - the fragment's choice;
+    - the buttons' foot and height at 960 × 600 with a page-long line and twelve people;
+    - Escape;
+    - play and pause.
+  - `MeetingPlayerTest.a fragment plays from its second to its end and stops there`.
+  - The fixture `Speakers_Naming_LongLine_InkGouacheLight` at 960 × 600.
+
+  The goldens of `Speakers_Naming` were recorded again, because the slider now reads 4 of 12 seconds
+  where it was a fixed 0.3.
+- **Mutation.**
+  - Without the end second, the player writes past it: `[22, 33, 44, 55]` for `[22, 33]`.
+  - Without the body's weight, the scroll takes the whole sheet and squeezes the buttons to height 0.
+  - Without weight or scroll, the same.
+
+  The first check, the buttons' foot alone, missed this. The height assertion was added for it.
+- **Not checked live:** the fragment through the speakers on a real meeting, which needs the owner.

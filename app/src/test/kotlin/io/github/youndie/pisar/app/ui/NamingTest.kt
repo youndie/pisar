@@ -90,6 +90,7 @@ class NamingTest {
                 val node = onNodeWithTag(tag).fetchSemanticsNode()
                 val foot = node.positionInRoot.y + node.size.height
                 assertTrue(foot <= 600f, "$tag ends at $foot, past the window's 600")
+                assertTrue(node.size.height >= 40, "$tag is squeezed to ${node.size.height}")
             }
             onNodeWithTag("Speakers_Naming").performKeyInput { pressKey(Key.Escape) }
             assertEquals(1, skipped)

@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (14)
+## Open (13)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -61,7 +61,6 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-58](docs/backlog/B-58-naming-sheet-long-lines-and-fragment.md) `[~]` | «Кто это?» holds a long line on screen and plays the voice's fragment | P1 | S | B-52 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
@@ -69,7 +68,7 @@ measurement that caused it.
 | [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 | [B-57](docs/backlog/B-57-open-the-repository.md) `[?]` | The repository can be made public: what stands in the way, audited | P3 | S | - |
 
-## Closed (44)
+## Closed (45)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -131,6 +130,7 @@ measurement that caused it.
 - [B-48](docs/backlog/B-48-settings-drawn.md) `[x]` - Settings drawn to the design: Default, ModelDownloading, McpOff, McpOn, PermissionMissing
 - [B-52](docs/backlog/B-52-naming-sheet.md) `[x]` - Speakers_Naming: the sheet that names a voice
 - [B-53](docs/backlog/B-53-setup-sheet.md) `[x]` - Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed
+- [B-58](docs/backlog/B-58-naming-sheet-long-lines-and-fragment.md) `[x]` - «Кто это?» holds a long line on screen and plays the voice's fragment
 
 **jpackage, signing, notarization, updates**
 
