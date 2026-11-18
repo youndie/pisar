@@ -2,6 +2,7 @@ package io.github.youndie.pisar.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,14 +15,25 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.youndie.pisar.store.Profile
@@ -53,6 +65,14 @@ class NamingCandidate(
     val note: String,
 )
 
+/** The voice's fragment to hear, [from] to [until] seconds into the meeting (B-58). */
+data class NamingClip(
+    val from: Double,
+    val until: Double,
+) {
+    val length: Double get() = until - from
+}
+
 /** What the sheet shows of a voice. */
 class NamingPage(
     val voice: MeetingPerson,
@@ -60,13 +80,17 @@ class NamingPage(
     val quotes: List<Pair<String, String>>,
     val expected: List<NamingCandidate>,
     val known: List<NamingCandidate>,
-    val fragment: String = "0:00 / 0:00",
+    val clip: NamingClip? = null,
 )
+
+/** How much of the voice's longest turn the sheet plays: enough to know a voice by. */
+const val NAMING_CLIP_SECONDS = 15.0
 
 /**
  * The voice's page from the meeting and the store: its turns' count and time, three of its lines, the
  * expected who never spoke, and the [known] people nearest first, the first marked «похожий голос» when
- * it is at least [near].
+ * it is at least [near]. The fragment is the first [NAMING_CLIP_SECONDS] of its longest turn: a short turn
+ * rarely carries a voice (B-58).
  */
 fun namingPage(
     page: MeetingPage,
@@ -77,6 +101,11 @@ fun namingPage(
     val voice = page.people.first { it.id == voiceId }
     val turns = page.turns.filter { it.speaker.id == voiceId }
     val lines = turns.flatMap { t -> t.paragraphs.map { timecode(t.seconds) to it } }
+    val clip =
+        turns
+            .map { t -> t.seconds to end(t, page) }
+            .maxByOrNull { (from, until) -> until - from }
+            ?.let { (from, until) -> NamingClip(from, minOf(until, from + NAMING_CLIP_SECONDS)) }
     val expected =
         page.people
             .filter {
@@ -90,8 +119,15 @@ fun namingPage(
         known.mapIndexed { i, (p, cos) ->
             NamingCandidate(p.name, p.name.take(1), i % 8, i % 3, if (i == 0 && cos >= near) "похожий голос" else "")
         },
+        clip,
     )
 }
+
+/** Where [turn] ends: at the next turn, or at the meeting's end. */
+private fun end(
+    turn: MeetingTurn,
+    page: MeetingPage,
+): Double = page.turns.firstOrNull { it.seconds > turn.seconds }?.seconds ?: page.durationSeconds
 
 /** How long the voice speaks: from each of its turns to the next turn, «3 мин 10 с». */
 private fun spoken(
@@ -100,10 +136,8 @@ private fun spoken(
 ): String {
     val total =
         turns
-            .sumOf { t ->
-                val next = page.turns.firstOrNull { it.seconds > t.seconds }?.seconds ?: page.durationSeconds
-                next - t.seconds
-            }.toLong()
+            .sumOf { t -> end(t, page) - t.seconds }
+            .toLong()
     return if (total >= 60) "${total / 60} мин ${total % 60} с" else "$total с"
 }
 
@@ -116,11 +150,22 @@ private val NOTE = ToonTypeSpec(13f, 18f, 600, display = false)
 private val QUOTE = ToonTypeSpec(15f, 22.5f, 400, display = false)
 private val CLOCK = ToonTypeSpec(14f, 20f, 700, display = false)
 
+/** The fragment's clock, «0:04 / 0:12». */
+private fun clipClock(seconds: Double): String {
+    val s = seconds.toLong().coerceAtLeast(0)
+    return "${s / 60}:%02d".format(s % 60)
+}
+
+/** How many lines of one of the voice's turns the sheet shows: a sample, not the transcript (B-58). */
+private const val QUOTE_LINES = 3
+
 /**
  * The sheet over the window under the design's scrim, 760 dp wide at most and 120 narrower than the
- * window, 6 dp above the title bar's foot — the place `PisarWindow` gives it. [onName] gives the voice a
- * name; [onSame] says it is another voice of the meeting, and without it that button is inert; [onSkip]
- * leaves it.
+ * window, 6 dp above the title bar's foot — the place `PisarWindow` gives it. Held to the window, its
+ * body scrolls between the head and the buttons (B-58). [onName] gives the voice a name; [onSame] says it
+ * is another voice of the meeting, and without it that button is inert; [onSkip] leaves it, as Escape
+ * does. The fragment plays with [onPlay] and [onPause], [clipAt] seconds into it, and [onSeek] moves
+ * there.
  */
 @Composable
 fun NamingSheet(
@@ -131,18 +176,37 @@ fun NamingSheet(
     onName: (String) -> Unit = {},
     onSame: (() -> Unit)? = null,
     onSkip: () -> Unit = {},
+    clipPlaying: Boolean = false,
+    clipAt: Double = 0.0,
     onPlay: () -> Unit = {},
+    onPause: () -> Unit = {},
+    onSeek: (Double) -> Unit = {},
 ) {
     val c = Toon.colors
     var pick by remember(page) { mutableStateOf(chosen) }
     var typed by remember(page) { mutableStateOf("") }
     val col = (width - 56.dp - 32.dp) / 2
-    ToonPanel(modifier.width(width).testTag("Speakers_Naming"), seed = 9) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    ToonPanel(
+        modifier
+            .width(width)
+            .testTag("Speakers_Naming")
+            .focusRequester(focus)
+            .focusable()
+            .onPreviewKeyEvent { e ->
+                (e.type == KeyEventType.KeyDown && e.key == Key.Escape).also { if (it) onSkip() }
+            },
+        seed = 9,
+    ) {
         Column(
             Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Row(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).testTag("naming-body"),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+            ) {
                 Column(Modifier.width(col), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     ToonText("Кто это?", HEAD)
                     Row(
@@ -165,21 +229,33 @@ fun NamingSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        val clip = page.clip
+                        val length = clip?.length?.coerceAtLeast(0.1) ?: 1.0
                         ToonIconButton(
-                            ToonIcons.Play,
-                            "Послушать",
-                            onClick = onPlay,
+                            if (clipPlaying) ToonIcons.Pause else ToonIcons.Play,
+                            if (clipPlaying) "Пауза" else "Послушать",
+                            onClick = { if (clipPlaying) onPause() else onPlay() },
+                            modifier = Modifier.testTag("naming-play"),
                             variant = ToonIconButtonVariant.Filled,
                             toggle = false,
+                            enabled = clip != null,
                         )
-                        ToonSlider(0.3f, {}, width = col - 48.dp - 10.dp - 90.dp - 10.dp)
-                        ToonText(page.fragment, CLOCK, maxLines = 1)
+                        ToonSlider(
+                            (clipAt / length).toFloat().coerceIn(0f, 1f),
+                            { onSeek(it * length) },
+                            width = col - 48.dp - 10.dp - 90.dp - 10.dp,
+                        )
+                        ToonText(
+                            "${clipClock(clipAt)} / ${clipClock(clip?.length ?: 0.0)}",
+                            CLOCK,
+                            maxLines = 1,
+                        )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         page.quotes.forEach { (t, line) ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ToonText(t, SMALL, Modifier.width(48.dp).padding(top = 2.dp), color = c.textMuted)
-                                ToonText(line, QUOTE)
+                                ToonText(line, QUOTE, maxLines = QUOTE_LINES, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -263,6 +339,9 @@ fun NamingSheet(
     }
 }
 
+/** What a sheet leaves free under it when it is as tall as the window allows. */
+private val SHEET_BOTTOM = 24.dp
+
 /** The sheet over [content]: the window under the scrim, the sheet where `PisarWindow` puts it. */
 @Composable
 fun NamingOver(
@@ -274,6 +353,7 @@ fun NamingOver(
     BoxWithConstraints(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(c.ink.copy(alpha = 0.45f)))
         val w = minOf(760.dp, maxWidth - 120.dp)
-        Box(Modifier.align(Alignment.TopCenter).padding(top = top)) { sheet(w) }
+        // The bottom margin holds a tall sheet inside the window, its buttons on screen (B-58).
+        Box(Modifier.align(Alignment.TopCenter).padding(top = top, bottom = SHEET_BOTTOM)) { sheet(w) }
     }
 }

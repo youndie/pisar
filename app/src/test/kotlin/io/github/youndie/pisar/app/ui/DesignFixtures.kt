@@ -889,7 +889,7 @@ private val namingSample =
             NamingCandidate("Анна Ким", "А", 7, 0, ""),
             NamingCandidate("Олег Пак", "О", 1, 1, ""),
         ),
-        "0:04 / 0:12",
+        NamingClip(252.0, 264.0),
     )
 
 @Composable
@@ -897,7 +897,7 @@ private fun NamingIn(theme: ToonTokens) =
     ToonTheme(theme, reduceMotion = true) {
         Box(Modifier.fillMaxSize()) {
             LibraryIn(theme, "ru")
-            NamingOver({ w -> NamingSheet(namingSample, w) })
+            NamingOver({ w -> NamingSheet(namingSample, w, clipAt = 4.0) })
         }
     }
 
@@ -912,6 +912,32 @@ fun SpeakersNamingNight() = NamingIn(ToonThemes.InkGouacheNight)
 @ViddikScreenshot(group = "Speakers", name = "Naming_BrightCel", width = 1280, height = 800)
 @Composable
 fun SpeakersNamingCel() = NamingIn(ToonThemes.BrightCel)
+
+// B-58: a voice whose one line runs to a page, with a dozen known people, in the smallest window: three
+// lines of it, the body scrolled, the buttons in the window.
+private val namingLong =
+    NamingPage(
+        MeetingPerson("v2", "Голос 2", "2", ToonSpeakerKind.Unnamed),
+        "1 реплика · 9 мин 0 с",
+        listOf(
+            "00:00" to
+                List(60) { "Давайте пройдём по регрессу ещё раз, с самого начала и по каждому пункту." }
+                    .joinToString(" "),
+        ),
+        emptyList(),
+        List(12) { NamingCandidate("Участник ${it + 1}", "У", it % 8, it % 3, "") },
+        NamingClip(0.0, 15.0),
+    )
+
+@ViddikScreenshot(group = "Speakers", name = "Naming_LongLine_InkGouacheLight", width = 960, height = 600)
+@Composable
+fun SpeakersNamingLongLine() =
+    ToonTheme(ToonThemes.InkGouacheLight, reduceMotion = true) {
+        Box(Modifier.fillMaxSize()) {
+            LibraryIn(ToonThemes.InkGouacheLight, "ru")
+            NamingOver({ w -> NamingSheet(namingLong, w) })
+        }
+    }
 
 // B-53: the setup sheet over the Russian meeting, as the design's Recording page lays it, at both sizes
 // in the three themes. The microphone is the design's.

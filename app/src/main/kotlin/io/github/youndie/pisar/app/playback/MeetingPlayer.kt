@@ -47,19 +47,23 @@ class MeetingPlayer(
 
     @Volatile private var run: Playback? = null
 
-    /** Plays [files] of [meetingId] from [from] seconds; whatever played before stops. */
+    /**
+     * Plays [files] of [meetingId] from [from] seconds to [until], or to their end; whatever played before
+     * stops. [until] is a voice's fragment in «Кто это?» (B-58).
+     */
     @Synchronized
     fun play(
         meetingId: String,
         files: List<File>,
         from: Double,
+        until: Double = Double.POSITIVE_INFINITY,
     ) {
         stop()
         if (files.isEmpty()) return
         mutable.value = PlayerState(meetingId, playing = true, seconds = from)
         val playback = Playback()
         playback.thread =
-            Thread({ playOut(playback, meetingId, files, from) }, "pisar-player").apply { isDaemon = true }
+            Thread({ playOut(playback, meetingId, files, from, until) }, "pisar-player").apply { isDaemon = true }
         run = playback
         playback.thread.start()
     }
@@ -101,6 +105,7 @@ class MeetingPlayer(
         meetingId: String,
         files: List<File>,
         from: Double,
+        until: Double,
     ) {
         /** Only the playback still current speaks for the player: a stopped one says nothing more. */
         fun report(value: PlayerState) {
@@ -129,13 +134,17 @@ class MeetingPlayer(
             sink.start()
             try {
                 val frames = 2048
+                // The frames up to [until], or every frame there is.
+                val last = if (until.isFinite()) ((until - from) * rate).roundToLong().coerceAtLeast(0) else Long.MAX_VALUE
                 var played = 0L
-                while (!playback.stopped) {
+                while (!playback.stopped && played < last) {
                     val chunks = mixed.map { s -> Chunk(s.readUpTo(frames * s.format.frameSize), s.format.channels) }
                     if (chunks.all { it.bytes.isEmpty() }) break
                     val pcm = mix(chunks, channels)
-                    sink.write(pcm, 0, pcm.size)
-                    played += pcm.size / (2 * channels)
+                    val left = last - played
+                    val size = if (left >= pcm.size / (2 * channels)) pcm.size else (left * 2 * channels).toInt()
+                    sink.write(pcm, 0, size)
+                    played += size / (2 * channels)
                     report(PlayerState(meetingId, playing = true, seconds = from + played / rate))
                 }
                 if (!playback.stopped) sink.drain()

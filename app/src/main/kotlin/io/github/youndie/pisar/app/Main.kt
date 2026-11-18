@@ -594,13 +594,24 @@ fun main() {
                         peopleDialog?.let { PeopleDialogView(it, onCancel = { peopleDialog = null }) }
                         naming?.let { sheet ->
                             val id = open
+                            // The voice's fragment plays on the meeting's own player (B-58): the sheet reads
+                            // where it is while it is inside the fragment, and stops it when it closes.
+                            val clip = sheet.clip
+                            val inClip =
+                                id != null && clip != null && heard.meetingId == id &&
+                                    heard.seconds >= clip.from && heard.seconds <= clip.until
+                            val clipAt = if (inClip) heard.seconds - clip.from else 0.0
+                            val close = {
+                                if (inClip && heard.playing) player.pause()
+                                naming = null
+                            }
                             NamingOver(
                                 { w ->
                                     NamingSheet(
                                         sheet,
                                         w,
                                         onName = { name ->
-                                            naming = null
+                                            close()
                                             if (id != null) {
                                                 scope.launch(Dispatchers.IO) {
                                                     store.nameSpeaker(id, sheet.voice.id, name)
@@ -608,7 +619,23 @@ fun main() {
                                                 }
                                             }
                                         },
-                                        onSkip = { naming = null },
+                                        onSkip = close,
+                                        clipPlaying = inClip && heard.playing,
+                                        clipAt = clipAt,
+                                        onPlay = {
+                                            if (id != null && clip != null) {
+                                                // A paused fragment goes on where it stopped; a finished one starts again.
+                                                val at = if (clipAt < clip.length - 0.25) clipAt else 0.0
+                                                player.play(
+                                                    id,
+                                                    store.audio(id).map { it.file }.filter { it.isFile },
+                                                    clip.from + at,
+                                                    clip.until,
+                                                )
+                                            }
+                                        },
+                                        onPause = player::pause,
+                                        onSeek = { at -> if (id != null && clip != null) player.seek(id, clip.from + at) },
                                     )
                                 },
                                 top = 0.dp,

@@ -113,6 +113,21 @@ class MeetingPlayerTest {
     }
 
     @Test
+    fun `a fragment plays from its second to its end and stops there`() {
+        val sink = Sink()
+        val player =
+            MeetingPlayer(
+                open = { f -> if (f.name == "call.wav") wav(2f, 1, 1, 2, 3, 4, 5) else wav(2f, 1, 10, 20, 30, 40, 50) },
+                line = { sink.line },
+            )
+        player.play("m", listOf(File("call.wav"), File("mic.wav")), from = 0.5, until = 1.5)
+        assertTrue(sink.closed.await(5, TimeUnit.SECONDS))
+        assertEquals(listOf(22, 33), samples(sink.written.toByteArray()))
+        val end = generateSequence { player.state.value }.take(200).onEach { Thread.sleep(10) }.first { !it.playing }
+        assertEquals(1.5, end.seconds)
+    }
+
+    @Test
     fun `an Ogg Opus recording opens at the second asked and is not skipped into again`() {
         val sink = Sink()
         val asked = mutableListOf<Double>()
