@@ -1,16 +1,26 @@
 package io.github.youndie.pisar.app.ui
 
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.Segment
 import io.github.youndie.pisar.store.Speaker
 import io.github.youndie.toon.component.ToonSpeakerKind
+import io.github.youndie.toon.theme.ToonTheme
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A stored meeting as the meeting view shows it (B-40). */
+/** A stored meeting as the meeting view shows it (B-40), and renamed in its header (B-59). */
+@OptIn(ExperimentalTestApi::class)
 class MeetingViewTest {
     private val id = "20261112-073000-aaaa0001"
     private val meeting =
@@ -114,5 +124,27 @@ class MeetingViewTest {
                 moscow,
             ),
         )
+    }
+
+    @Test
+    fun `the title is renamed in the header, trimmed, and Escape or a blank title keeps the old one`() {
+        val titles = mutableListOf<String>()
+        runComposeUiTest {
+            setContent { ToonTheme { MeetingView(page, edit = MeetingEdit(onRetitle = { titles += it })) } }
+
+            fun rename(
+                text: String,
+                key: Key,
+            ) {
+                onNodeWithTag("meeting-title").performClick()
+                onNodeWithTag("meeting-title-edit").performTextReplacement(text)
+                onNodeWithTag("meeting-title-edit").performKeyInput { pressKey(key) }
+                onNodeWithTag("meeting-title").assertExists()
+            }
+            rename("Другое", Key.Escape)
+            rename("   ", Key.Enter)
+            rename("  Ретро спринта 47 ", Key.Enter)
+        }
+        assertEquals(listOf("Ретро спринта 47"), titles)
     }
 }

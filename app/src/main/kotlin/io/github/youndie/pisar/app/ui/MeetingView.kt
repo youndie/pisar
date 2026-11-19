@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,8 +31,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -66,6 +82,8 @@ import io.github.youndie.toon.icon.ToonIcon
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
+import io.github.youndie.toon.theme.backed
+import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeSpec
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -180,10 +198,99 @@ class MeetingEdit(
     val onReassigning: (Int?) -> Unit = {},
     val onReassign: (Int, String) -> Unit = { _, _ -> },
     val onNameVoice: (String) -> Unit = {},
+    /** The meeting's new title (B-59). */
+    val onRetitle: (String) -> Unit = {},
 )
 
 /** The names a turn can be given to: everyone of the header but the owner. */
 internal fun MeetingPage.reassignable(): List<String> = people.filter { it.kind != ToonSpeakerKind.Me }.map { it.name }
+
+/**
+ * The meeting's [title] in the header, renamed in place (B-59): a click on it or on its pencil makes it a
+ * field; Enter or a click away gives the trimmed text to [onRetitle] when it is not blank and differs,
+ * Escape leaves the title as it was.
+ */
+@Composable
+private fun MeetingTitle(
+    title: String,
+    onRetitle: (String) -> Unit,
+) {
+    val c = Toon.colors
+    var editing by remember(title) { mutableStateOf(false) }
+    // The new title, shown until the store's comes back with it.
+    var shown by remember(title) { mutableStateOf(title) }
+    if (!editing) {
+        Row(
+            Modifier
+                .testTag("meeting-title")
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable { editing = true },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ToonText(
+                shown,
+                TITLE,
+                Modifier.weight(1f, fill = false).wrapContentHeight(unbounded = true),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            ToonIcon(ToonIcons.Edit, contentDescription = "Переименовать", size = 20.dp, color = c.textMuted)
+        }
+        return
+    }
+    var typed by remember(title) { mutableStateOf(TextFieldValue(shown, TextRange(0, shown.length))) }
+    val focus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+
+    fun done(keep: Boolean) {
+        if (!editing) return
+        editing = false
+        val clean = typed.text.trim()
+        if (keep && clean.isNotEmpty() && clean != shown) {
+            shown = clean
+            onRetitle(clean)
+        }
+    }
+    val backed = TITLE.backed(shown)
+    BasicTextField(
+        value = typed,
+        onValueChange = { v: TextFieldValue -> typed = v },
+        Modifier
+            .fillMaxWidth()
+            .testTag("meeting-title-edit")
+            .focusRequester(focus)
+            .onFocusChanged {
+                if (focused && !it.isFocused) done(keep = true)
+                focused = it.isFocused
+            }.onPreviewKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (e.key) {
+                    Key.Enter, Key.NumPadEnter -> {
+                        done(keep = true)
+                        true
+                    }
+
+                    Key.Escape -> {
+                        done(keep = false)
+                        true
+                    }
+
+                    else -> {
+                        false
+                    }
+                }
+            },
+        singleLine = true,
+        textStyle = TITLE.textStyle.copy(color = c.text),
+        cursorBrush = SolidColor(c.text),
+        // The title's Cyrillic in the kit's backing face while it is as it was, as the recording panel does (B-39).
+        visualTransformation = { t: AnnotatedString ->
+            TransformedText(if (t.text == shown) backed else t, OffsetMapping.Identity)
+        },
+    )
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+}
 
 /** What the meeting view shows. */
 class MeetingPage(
@@ -313,13 +420,7 @@ fun MeetingView(
             ) {
                 // The design's row is 36 dp, or the find field's 40; the title is held to 36 and centred.
                 Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.CenterStart) {
-                    ToonText(
-                        page.title,
-                        TITLE,
-                        Modifier.wrapContentHeight(unbounded = true),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    MeetingTitle(page.title, edit.onRetitle)
                 }
                 if (find != null) {
                     ToonSearchField(

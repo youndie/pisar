@@ -278,6 +278,20 @@ public class MeetingStore private constructor(
     }
 
     /**
+     * The meeting's new [title], trimmed (B-59); a blank one is refused. `meta.json` keeps the title the
+     * recording started with: the store's is the one that stands, since no import replaces a meeting.
+     */
+    @Synchronized
+    public fun retitle(
+        meetingId: String,
+        title: String,
+    ) {
+        val clean = title.trim()
+        if (clean.isEmpty()) return
+        update("UPDATE meetings SET title = ? WHERE id = ?", clean, meetingId)
+    }
+
+    /**
      * `Meeting_AddParticipant`: [name] joins the meeting's expected others, after them; a name already
      * there is not added twice (B-45).
      */

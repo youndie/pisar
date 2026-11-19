@@ -35,6 +35,16 @@ class EditTest {
     }
 
     @Test
+    fun `a meeting takes a new title, trimmed, the search finds it under it, and a blank one is refused`() {
+        val id = meeting()
+        store.retitle(id, "  Ретро спринта 47 ")
+        assertEquals("Ретро спринта 47", store.meeting(id)?.title)
+        assertEquals(listOf("Ретро спринта 47"), store.search("три").map { it.meetingTitle }.distinct())
+        store.retitle(id, "   ")
+        assertEquals("Ретро спринта 47", store.meeting(id)?.title)
+    }
+
+    @Test
     fun `an added participant comes after the expected ones, once`() {
         val id = meeting()
         store.addParticipant(id, " Лена ")

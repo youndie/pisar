@@ -554,6 +554,13 @@ fun main() {
                                                 },
                                                 reassigning = reassigning,
                                                 onReassigning = { reassigning = it },
+                                                onRetitle = { title ->
+                                                    scope.launch(Dispatchers.IO) {
+                                                        store.retitle(id, title)
+                                                        // The list and the open meeting read it again.
+                                                        meetings = store.meetings()
+                                                    }
+                                                },
                                                 onNameVoice = { voice ->
                                                     scope.launch(Dispatchers.IO) {
                                                         naming =

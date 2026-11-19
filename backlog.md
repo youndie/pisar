@@ -50,7 +50,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (13)
+## Open (14)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-59](docs/backlog/B-59-rename-a-meeting.md) `[~]` | A saved meeting can be renamed | P2 | S | - |
 | [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 | [B-57](docs/backlog/B-57-open-the-repository.md) `[?]` | The repository can be made public: what stands in the way, audited | P3 | S | - |
 
