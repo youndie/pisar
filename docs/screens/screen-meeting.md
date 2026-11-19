@@ -37,7 +37,9 @@ stages with their bars — and a failed one shows the reason, a retry and its lo
 ([B-42](../backlog/B-42-meeting-processing.md)). The player plays the meeting's call and microphone mixed, from the bar or from a
 turn, and a meeting whose audio went says when and why ([B-44](../backlog/B-44-meeting-playback.md)).
 An expected participant is added from the header, and a turn is given to someone else
-(B-45). A voice is named from its turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). **What is target:** filtering by a person, the voice banners (B-51). ⌘F finds in the open meeting, Enter and Shift+Enter
+(B-45). A voice is named from its turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). The title
+is renamed in place: a click on it or its pencil, then Enter or a click away. Escape leaves it as it was
+([B-59](../backlog/B-59-rename-a-meeting.md)). The pencil is not in the design. **What is target:** filtering by a person, the voice banners (B-51). ⌘F finds in the open meeting, Enter and Shift+Enter
 step through the matches, Escape closes it ([B-43](../backlog/B-43-meeting-find.md)). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 
@@ -51,7 +53,8 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 | The player: the recordings mixed, from a second | `app/src/main/kotlin/io/github/youndie/pisar/app/playback/MeetingPlayer.kt` |
 | Mixing, skipping, rates, seeking | `app/src/test/kotlin/io/github/youndie/pisar/app/playback/MeetingPlayerTest.kt` |
 | Matches counted and stepped through | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingFindTest.kt` |
-| Turns, people and facts from a stored meeting | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
+| Turns, people and facts from a stored meeting; the title renamed | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
+| A title changed in the store | `store/src/test/kotlin/io/github/youndie/pisar/store/EditTest.kt` |
 | The design's sample as fixtures draw it | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignSample.kt` |
 | `Meeting_Content` at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
 

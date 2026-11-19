@@ -1,7 +1,7 @@
 ---
 id: B-59
 title: "A saved meeting can be renamed"
-status: wip
+status: done
 priority: P2
 size: S
 stage: stage-5-ui
@@ -36,3 +36,24 @@ meeting view draws the title as plain text.
   `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt`,
   `store/src/test/kotlin/io/github/youndie/pisar/store/EditTest.kt`,
   `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt`.
+
+## Done, 2026-11-19
+
+- **The store.** `MeetingStore.retitle`: the title trimmed, a blank one refused. The search finds the
+  meeting under the new title (`EditTest`).
+- **The header.** `MeetingTitle` draws the title with the kit's pencil (`ToonIcons.Edit`, the recording
+  panel's) and the hand over it.
+  - A click makes it a field with the title selected. Enter or a click away hands it on; Escape does
+    not.
+  - The new title shows at once. The app writes it to the store and reads the list again, so the
+    sidebar, the search and the MCP tools have it.
+  - The test: `MeetingViewTest.the title is renamed in the header, trimmed, and Escape or a blank title
+    keeps the old one`.
+- **Mutation.**
+  - Without the blank check, the store keeps «» (`EditTest` red).
+  - With Escape keeping the text, the view hands on «Другое» (`MeetingViewTest` red).
+- **Goldens.** 85 were recorded again, every fixture that draws the meeting's header: `Meeting_*`, the
+  library's with a meeting open, and the sheets over a meeting. The change in each is the pencil,
+  96–700 px. `Meeting_Content` and the 960 × 600 find were looked at. The design has no pencil, so this
+  is a departure from it, a small one.
+- **Not checked:** a click away from the field, which has no test, and the rename live in the app.
