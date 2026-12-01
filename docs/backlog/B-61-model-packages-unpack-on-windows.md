@@ -1,7 +1,7 @@
 ---
 id: B-61
 title: "A model package unpacks on Windows: the system's tar is found, not assumed at /usr/bin/tar"
-status: open
+status: wip
 priority: P1
 size: S
 stage: stage-7-windows
