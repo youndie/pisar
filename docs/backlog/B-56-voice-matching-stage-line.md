@@ -1,7 +1,7 @@
 ---
 id: B-56
 title: "The processing panel's voice-matching line says what happens now that profiles exist"
-status: open
+status: wip
 priority: P3
 size: S
 stage: stage-5-ui

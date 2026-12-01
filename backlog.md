@@ -66,7 +66,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
+| [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[~]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 | [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[ ]` | The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows | P3 | S | - |
 | [B-72](docs/backlog/B-72-the-kits-search-hint-on-windows.md) `[ ]` | The library's search hint is the kit's «⌘K», on Windows too | P3 | S | - |
 | [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[ ]` | Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop | P3 | S | - |
