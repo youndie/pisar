@@ -1,7 +1,7 @@
 ---
 id: B-63
 title: "The app's tests hold on Windows: a path with a drive, and no executable bit"
-status: open
+status: wip
 priority: P1
 size: XS
 stage: stage-7-windows
