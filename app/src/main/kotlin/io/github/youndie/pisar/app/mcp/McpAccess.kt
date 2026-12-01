@@ -9,11 +9,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.AclEntry
+import java.nio.file.attribute.AclEntryPermission
+import java.nio.file.attribute.AclEntryType
+import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.SecureRandom
 import java.time.Instant
 import java.util.Base64
+import java.util.EnumSet
 
 /** Whether agents can reach the meetings, as `Settings` shows it. */
 sealed interface McpState {
@@ -116,13 +122,7 @@ class McpAccess(
     /** Written beside its place readable by its owner alone, then moved over it in one step. */
     private fun write(token: String) {
         directory.mkdirs()
-        val temp =
-            Files.createTempFile(
-                directory.toPath(),
-                ".mcp-token",
-                ".tmp",
-                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")),
-            )
+        val temp = Files.createTempFile(directory.toPath(), ".mcp-token", ".tmp", ownerOnly(directory.toPath()))
         Files.writeString(temp, token + "\n")
         Files.move(temp, tokenFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
     }
@@ -132,6 +132,47 @@ class McpAccess(
             32,
         ).also { SecureRandom().nextBytes(it) }.let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
 }
+
+/**
+ * A new file readable by the user the app runs as and by nobody else, through the view [directory]'s file
+ * system has (B-62): POSIX `rw-------` on macOS; on Windows an ACL of one allow entry, that user's. An
+ * ACL given when the file is created replaces what the directory would pass down, so nothing is inherited.
+ */
+internal fun ownerOnly(directory: Path): FileAttribute<*> {
+    val fs = directory.fileSystem
+    if ("posix" in fs.supportedFileAttributeViews()) {
+        return PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"))
+    }
+    val user = fs.userPrincipalLookupService.lookupPrincipalByName(System.getProperty("user.name"))
+    val entry =
+        AclEntry
+            .newBuilder()
+            .setType(AclEntryType.ALLOW)
+            .setPrincipal(user)
+            .setPermissions(OWNER_ACCESS)
+            .build()
+    return object : FileAttribute<List<AclEntry>> {
+        override fun name() = "acl:acl"
+
+        override fun value() = listOf(entry)
+    }
+}
+
+/** Read and replace the file, and its ACL; no execute. */
+private val OWNER_ACCESS: Set<AclEntryPermission> =
+    EnumSet.of(
+        AclEntryPermission.READ_DATA,
+        AclEntryPermission.WRITE_DATA,
+        AclEntryPermission.APPEND_DATA,
+        AclEntryPermission.READ_ATTRIBUTES,
+        AclEntryPermission.WRITE_ATTRIBUTES,
+        AclEntryPermission.READ_NAMED_ATTRS,
+        AclEntryPermission.WRITE_NAMED_ATTRS,
+        AclEntryPermission.READ_ACL,
+        AclEntryPermission.WRITE_ACL,
+        AclEntryPermission.DELETE,
+        AclEntryPermission.SYNCHRONIZE,
+    )
 
 /** What the owner pastes into a client (`Settings_McpOn`). */
 object McpSnippets {

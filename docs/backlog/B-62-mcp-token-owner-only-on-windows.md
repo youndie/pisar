@@ -1,7 +1,7 @@
 ---
 id: B-62
 title: "The MCP token is its owner's alone on Windows too"
-status: open
+status: done
 priority: P1
 size: S
 stage: stage-7-windows
@@ -30,3 +30,24 @@ McpOn walk. In the app, the Settings switch for MCP cannot be turned on.
   current user's, and no inherited ones.
 - Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt`,
   `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt`.
+
+## Done, 2026-12-01
+
+- **The fix.** `ownerOnly(directory)` in `McpAccess.kt` gives `rw-------` where the file system offers the
+  `posix` view. Otherwise it gives an `acl:acl` attribute of one `ALLOW` entry: the user the app runs as
+  (`user.name` through the file system's principal lookup), with read, write, delete and the ACL's own
+  read and write, and no execute. The token's temporary file is created with it and then moved over
+  `mcp-token`, so the token is never in a file anyone else can read.
+- **Read on Windows 11 first.** An ACL given at creation replaces what the directory passes down:
+  `icacls` shows `youndie:(R,W,D,WDAC)` and no `(I)` entry.
+- **The test.** `McpAccessTest.the token and being on outlive the app, and the token is the owner's alone
+  to read` checks `rw-------` on POSIX. On Windows it checks that the ACL is exactly one allow entry, the
+  test's user; `getAcl` lists inherited entries too. `McpAccessTest` (6) and `SettingsScreenTest` (3) are
+  green on Windows. `ktlintCheck` is green.
+- **Mutation.** With the file created without the attribute, the token inherits five entries from the
+  temp directory (SYSTEM, Administrators, ALL APPLICATION PACKAGES, a capability SID, the user), and
+  the test fails on them.
+- **On macOS** the attribute is the same `rw-------` as before. CI's `build` job runs `McpAccessTest`
+  there.
+- **Not checked:** turning MCP on in the running app on Windows by hand. `SettingsScreenTest` walks
+  McpOff → McpOn → McpOff through the same `McpAccess`.
