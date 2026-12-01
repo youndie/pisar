@@ -91,6 +91,11 @@ The screenshot goldens are one set per OS family ([B-64](../backlog/B-64-screens
 `src/test/snapshots/` on macOS, `src/test/snapshots-windows/` on Windows, chosen by the OS the build
 runs on. A screen change re-records both (`viddikRecord` on each system); the set it leaves alone stays
 red, and that tells its author.
+On Windows a pixel within 4 levels of its golden, per channel, counts as the golden's
+(`channelTolerance`, [B-65](../backlog/B-65-ci-on-windows.md)): the CI runner and the machine that recorded
+the set draw InkGouache's paper texture up to 4 levels apart. Changes to text or layout move pixels by
+48–220 levels and still fail. CI's `windows` job runs `gradlew.bat build`, the companion's build and tests
+among it.
 
 | Setting | Default | What for |
 |---|---|---|
