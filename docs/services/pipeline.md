@@ -31,8 +31,8 @@ manifest and the store, and a command that times one recording
 TitaNet small (WeSpeaker until B-06), the clusters one person was split into merged back by their own
 embeddings, the echo rule, speakers on segments and an embedding per voice
 ([B-18](../backlog/B-18-diarization-and-voice-matching.md)). Voice matching (B-19) is
-the store's, on import: the pipeline never reports `PipelineStage.VoiceMatching`, and the processing
-panel's line for it still reads «появится с профилями голосов» (B-56). **Not yet observed:** a recording made by the app on a real call (B-03).
+the store's, on import: the pipeline never reports `PipelineStage.VoiceMatching`; the app's processor
+reports it while the store imports the meeting (B-56). **Not yet observed:** a recording made by the app on a real call (B-03).
 
 ## 2. API contracts
 
