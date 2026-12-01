@@ -1,7 +1,7 @@
 ---
 id: B-66
 title: "companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2"
-status: open
+status: wip
 priority: P2
 size: XL
 stage: stage-7-windows

@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-66](docs/backlog/B-66-companion-windows.md) `[ ]` | companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2 | P2 | XL | - |
+| [B-66](docs/backlog/B-66-companion-windows.md) `[~]` | companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2 | P2 | XL | - |
 | [B-67](docs/backlog/B-67-pipeline-on-windows.md) `[ ]` | The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA% | P2 | M | B-61 |
 | [B-68](docs/backlog/B-68-the-app-records-through-companion-windows.md) `[ ]` | The app records through companion-windows: built with the app, found, launched | P2 | M | B-60, B-66 |
 | [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[ ]` | The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist | P2 | S | - |
