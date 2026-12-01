@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
@@ -86,6 +87,7 @@ import io.github.youndie.pisar.app.ui.SpeakersView
 import io.github.youndie.pisar.app.ui.StorageInfo
 import io.github.youndie.pisar.app.ui.WindowBody
 import io.github.youndie.pisar.app.ui.WindowLayout
+import io.github.youndie.pisar.app.ui.WindowShortcut
 import io.github.youndie.pisar.app.ui.audioDeletedLine
 import io.github.youndie.pisar.app.ui.copyToClipboard
 import io.github.youndie.pisar.app.ui.downloadLine
@@ -104,6 +106,7 @@ import io.github.youndie.pisar.app.ui.pinnedRecording
 import io.github.youndie.pisar.app.ui.recordingPage
 import io.github.youndie.pisar.app.ui.stagesAt
 import io.github.youndie.pisar.app.ui.storageLines
+import io.github.youndie.pisar.app.ui.windowShortcut
 import io.github.youndie.pisar.pipeline.ModelStore
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
@@ -358,13 +361,33 @@ fun main() {
                     // ToonTitleBar the fixtures draw) ends them 20 dp before it.
                     actions = { RecordButton(state, actions, Modifier.padding(end = TITLE_ACTIONS_END)) },
                     onPreviewKeyEvent = { e ->
-                        val cmdF =
-                            e.type == KeyEventType.KeyDown && e.key == Key.F && (e.isMetaPressed || e.isCtrlPressed)
-                        if (cmdF && page != null) {
-                            findQuery = findQuery ?: ""
-                            scope.launch { findFocus.requestFocus() }
+                        when (
+                            windowShortcut(
+                                e.key,
+                                down = e.type == KeyEventType.KeyDown,
+                                command = e.isMetaPressed || e.isCtrlPressed,
+                                shift = e.isShiftPressed,
+                            )
+                        ) {
+                            WindowShortcut.Find -> {
+                                if (page != null) {
+                                    findQuery = findQuery ?: ""
+                                    scope.launch { findFocus.requestFocus() }
+                                }
+                                true
+                            }
+
+                            // The recording panel's «Остановить · ⌘⇧R» (B-73).
+                            WindowShortcut.Stop -> {
+                                val live = state is RecordingState.Recording || state is RecordingState.Silent
+                                if (live) actions.stop()
+                                live
+                            }
+
+                            null -> {
+                                false
+                            }
                         }
-                        cmdF
                     },
                 ) {
                     LaunchedEffect(window) {
