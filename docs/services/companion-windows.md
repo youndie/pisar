@@ -24,7 +24,8 @@ the app that started it; touch the network.
 **What exists:** the protocol, the session, the sources and inputs, capture through WASAPI, and the
 executable, tested against `protocol/fixtures/` and over real pipes. A live capture on Windows 11 is
 recorded in B-66: the system's sound and one application's sound, the microphone, and the isolation of
-an application source. **Not yet:** the app launching it ([B-68](../backlog/B-68-the-app-records-through-companion-windows.md)).
+an application source. The app builds, bundles and launches it ([B-68](../backlog/B-68-the-app-records-through-companion-windows.md)):
+a recording through the app's `Recorder` became a meeting with its transcript.
 
 ## 2. API contracts
 
@@ -84,8 +85,12 @@ never waits on the pipe. Audio frames wait until `started` is out, so the app re
 
 ## 5. Infrastructure and deploy
 
-Built by CMake; [B-68](../backlog/B-68-the-app-records-through-companion-windows.md) makes the app's
-Gradle build run it and carry the executable in the bundle's resources.
+On Windows the app's Gradle build makes it ([B-68](../backlog/B-68-the-app-records-through-companion-windows.md)).
+`:app:configureCompanionWindows` and `:app:buildCompanionWindows` run CMake into
+`<Gradle home>/caches/pisar/companion-windows`, a short path, and build from clean.
+`:app:companionWindowsResources` puts `pisar-companion.exe` in `bundle-resources/windows-x64`, which
+`prepareAppResources` takes on Windows. `:app:testCompanionWindows` runs `companion-tests.exe` and is part
+of `check`. `:app:test` builds the companion first and names it to `RealCompanionTest` in `pisar.companion`.
 
 ## 8. Quirks
 

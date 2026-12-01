@@ -41,6 +41,64 @@ class RealCompanionTest {
         assertEquals(SystemSource.id, listed.first().id)
     }
 
+    /**
+     * `PISAR_LIVE_CAPTURE=<seconds>` [`PISAR_LIVE_SOURCE`, `PISAR_LIVE_EXPECT`]: a recording through the
+     * app's [Recorder] and the real companion, as the window's «Записать» starts it, then through the
+     * app's processing when the models are installed (`PISAR_MODELS`). It prints what it got (B-68).
+     */
+    @Test
+    fun `a live recording through the real companion becomes a meeting`() {
+        val seconds = System.getenv("PISAR_LIVE_CAPTURE")?.toDoubleOrNull() ?: return
+        if (!binary.canExecute()) return
+        val root = Files.createTempDirectory("pisar-live").toFile()
+        val log = root.resolve("logs/companion.log")
+        val recording =
+            Recorder(root, { OsCompanionProcess(binary, log) })
+                .start(System.getenv("PISAR_LIVE_SOURCE") ?: "system", "live")
+        Thread.sleep((seconds * 1000).toLong())
+        val end = recording.stop()
+        println("    end: $end")
+        root.deleteOnExit()
+        kotlin.test.assertTrue(end.stored, "the call never had a level: $end")
+        kotlin.test.assertTrue(end.callFrames > 0 && end.microphoneFrames > 0, "$end")
+        val models =
+            io.github.youndie.pisar.pipeline.ModelStore(
+                System.getenv("PISAR_MODELS")?.let(::File) ?: return,
+            )
+        if (!io.github.youndie.pisar.app.processing.SherpaEngines.required
+                .all(models::isInstalled)
+        ) {
+            return
+        }
+        io.github.youndie.pisar.store.MeetingStore.open(root.resolve("pisar.db")).use { store ->
+            io.github.youndie.pisar.app.processing.Processor(models, store).use { processor ->
+                processor.process(end.directory)
+                val deadline = System.nanoTime() + 300_000_000_000
+                while (processor.state.value !is io.github.youndie.pisar.app.processing.ProcessingState.Done &&
+                    processor.state.value !is io.github.youndie.pisar.app.processing.ProcessingState.Failed
+                ) {
+                    if (System.nanoTime() > deadline) kotlin.test.fail("still ${processor.state.value}")
+                    Thread.sleep(100)
+                }
+                val done = processor.state.value
+                println("    processing: $done")
+                val id =
+                    kotlin.test
+                        .assertIs<io.github.youndie.pisar.app.processing.ProcessingState.Done>(
+                            done,
+                        ).meetingId
+                // The microphone is the owner's room: its words are not printed, only how many segments came.
+                val segments = store.segments(id)
+                println("    ${segments.size} segments, voices ${segments.map { it.speakerId }.distinct()}")
+                System.getenv("PISAR_LIVE_EXPECT")?.let { expected ->
+                    val found = segments.filter { expected.lowercase() in it.text.lowercase() }
+                    found.forEach { println("    [${it.speakerId}] ${it.text}") }
+                    kotlin.test.assertTrue(found.isNotEmpty(), "no segment says «$expected»")
+                }
+            }
+        }
+    }
+
     @Test
     fun `the sheet's inputs come from the real companion`() {
         if (!binary.canExecute()) return
