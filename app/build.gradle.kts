@@ -37,6 +37,14 @@ dependencies {
 val signIdentity = providers.gradleProperty("pisar.sign.identity")
 val companionPackage = rootProject.layout.projectDirectory.dir("companion-macos")
 
+// The Swift companion builds against the macOS SDK and nowhere else (B-60): on another OS the app's
+// resources carry no companion, and AppPaths reports it missing.
+val onMac =
+    providers
+        .systemProperty("os.name")
+        .get()
+        .startsWith("Mac")
+
 val buildCompanion =
     tasks.register<Exec>("buildCompanion") {
         description = "Builds the capture companion for the bundle"
@@ -129,7 +137,9 @@ compose.desktop {
     }
 }
 
-tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionResources, signCompanion) }
+if (onMac) {
+    tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionResources, signCompanion) }
+}
 
 // Screenshots of the designed states (B-27): a fixture per state a screen document ticks and names in its
 // `design:` block, named as that state's reference; `check` verifies them against goldens recorded on

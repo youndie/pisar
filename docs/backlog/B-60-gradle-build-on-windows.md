@@ -1,7 +1,7 @@
 ---
 id: B-60
 title: "The Gradle build runs on Windows: a wrapper script, and the companion's tasks only where Swift is"
-status: open
+status: done
 priority: P1
 size: S
 stage: stage-7-windows
@@ -34,3 +34,20 @@ opens, draws the empty library and creates the store.
 - AC: on macOS, `make build` and `./gradlew :app:createDistributable` still build and bundle the
   companion.
 - Anchors: `gradlew.bat`, `app/build.gradle.kts`, `.gitattributes`.
+
+## Done, 2026-12-01
+
+- **The wrapper.** `gradlew.bat` is what `./gradlew wrapper` writes at 9.8.2, the pinned version.
+  The same run rewrote `gradlew`, the wrapper jar and two properties (`retries`, `retryBackOffMs`);
+  those were put back, since nothing here needs them. `.gitattributes` keeps `gradlew` and `*.sh` at
+  LF and `*.bat` at CRLF, whatever a clone's `core.autocrlf` is.
+- **The companion's tasks.** `prepareAppResources` depends on them only when `os.name` starts with
+  `Mac`. The tasks stay registered and run when asked by name.
+- **Checked on Windows 11, Temurin 25, from PowerShell:**
+  - `gradlew.bat :app:run` with no task excluded opened the window (`pisar`) and logged the
+    companion as missing.
+  - `gradlew.bat build --continue` compiled all four modules and ran every test suite. It reports the
+    17 failures B-61 to B-64 own and the 150 golden mismatches of B-64, and nothing else.
+- **On macOS:** CI's `build` job runs `make build`, the companion with it. `./gradlew
+  :app:createDistributable` with the companion bundled was not run here (no Mac), and no CI job runs
+  it.

@@ -82,6 +82,11 @@ it needs the system's permissions (B-03, research D17).
 `./gradlew :app:run` opens the window; `make build` builds and tests every module and the companion.
 The module runs on JVM 25: toon-core is published for it (research §1.4).
 
+On Windows the wrapper is `gradlew.bat`, and `gradlew.bat :app:run` opens the window too
+([B-60](../backlog/B-60-gradle-build-on-windows.md)). The companion's tasks (`buildCompanion`,
+`companionResources`, `signCompanion`) feed `prepareAppResources` on macOS only, since SwiftPM
+builds against the macOS SDK; elsewhere the app runs with no companion and logs it as missing.
+
 | Setting | Default | What for |
 |---|---|---|
 | `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |

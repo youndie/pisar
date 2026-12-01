@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (23)
+## Open (22)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-60](docs/backlog/B-60-gradle-build-on-windows.md) `[ ]` | The Gradle build runs on Windows: a wrapper script, and the companion's tasks only where Swift is | P1 | S | - |
 | [B-61](docs/backlog/B-61-model-packages-unpack-on-windows.md) `[ ]` | A model package unpacks on Windows: the system's tar is found, not assumed at /usr/bin/tar | P1 | S | - |
 | [B-62](docs/backlog/B-62-mcp-token-owner-only-on-windows.md) `[ ]` | The MCP token is its owner's alone on Windows too | P1 | S | - |
 | [B-63](docs/backlog/B-63-app-tests-hold-on-windows.md) `[ ]` | The app's tests hold on Windows: a path with a drive, and no executable bit | P1 | XS | - |
@@ -79,7 +78,7 @@ measurement that caused it.
 | [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[ ]` | An MSI installs pisar on Windows, and the installed app records a call | P2 | M | B-67, B-68, B-69 |
 | [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 
-## Closed (47)
+## Closed (48)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -148,6 +147,10 @@ measurement that caused it.
 
 - [B-30](docs/backlog/B-30-signed-notarized-build.md) `[x]` - A build signed for this Mac installs and records here
 - [B-57](docs/backlog/B-57-open-the-repository.md) `[x]` - The repository can be made public: what stands in the way, audited
+
+**Windows: the build and the tests, CI, a companion over WASAPI, the pipeline, the MSI**
+
+- [B-60](docs/backlog/B-60-gradle-build-on-windows.md) `[x]` - The Gradle build runs on Windows: a wrapper script, and the companion's tasks only where Swift is
 
 <!-- END INDEX -->
 
