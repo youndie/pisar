@@ -68,7 +68,7 @@ measurement that caused it.
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 | [B-68](docs/backlog/B-68-the-app-records-through-companion-windows.md) `[ ]` | The app records through companion-windows: built with the app, found, launched | P2 | M | B-60, B-66 |
-| [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[ ]` | The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist | P2 | S | - |
+| [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[~]` | The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist | P2 | S | - |
 | [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[ ]` | An MSI installs pisar on Windows, and the installed app records a call | P2 | M | B-67, B-68, B-69 |
 | [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 | [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[ ]` | The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows | P3 | S | - |

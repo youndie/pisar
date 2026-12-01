@@ -1,7 +1,7 @@
 ---
 id: B-69
 title: "The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist"
-status: open
+status: wip
 priority: P2
 size: S
 stage: stage-7-windows
