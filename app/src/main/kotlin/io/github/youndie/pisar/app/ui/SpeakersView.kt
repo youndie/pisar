@@ -221,7 +221,13 @@ fun SpeakersView(
                 )
             }
             // Finding a person is not wired yet; the field is the design's.
-            ToonSearchField("", {}, placeholder = "Найти участника", keyHint = "⌘F", width = 280.dp)
+            ToonSearchField(
+                "",
+                {},
+                placeholder = "Найти участника",
+                keyHint = LocalHost.current.keys("⌘F"),
+                width = 280.dp,
+            )
         }
         ToonDivider(Modifier.offset(x = 18.dp, y = 94.dp), width = w - 36.dp)
         val list = rememberLazyListState()

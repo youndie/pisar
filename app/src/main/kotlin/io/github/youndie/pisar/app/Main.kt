@@ -49,6 +49,7 @@ import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.ControllerActions
+import io.github.youndie.pisar.app.ui.Host
 import io.github.youndie.pisar.app.ui.LibrarySidebar
 import io.github.youndie.pisar.app.ui.LookFile
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
@@ -673,10 +674,24 @@ private val TITLE_ACTIONS_END = 20.dp
 /** The kit's themes in the order Settings offers them. */
 private val LOOK_TOKENS = listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)
 
-/** The system's privacy pane where screen and system audio recording is allowed, which a refused start needs. */
+/**
+ * The system's privacy pane a refused start needs: on macOS where screen and system audio recording is
+ * allowed; on Windows the microphone's, the one permission capture asks for there (B-69).
+ */
 private fun openPrivacy() {
     runCatching {
-        ProcessBuilder("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture").start()
+        when (Host.current) {
+            Host.Windows -> {
+                ProcessBuilder("cmd", "/c", "start", "", "ms-settings:privacy-microphone").start()
+            }
+
+            Host.Mac -> {
+                ProcessBuilder(
+                    "open",
+                    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+                ).start()
+            }
+        }
     }.onFailure { System.err.println("pisar: cannot open the privacy settings: ${it.message}") }
 }
 

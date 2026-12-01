@@ -276,7 +276,7 @@ private fun Mcp(
         "MCP-сервер",
         Modifier.testTag(if (on) "settings-mcp-off" else "settings-mcp-on"),
         icon = ToonIcons.Link,
-        sub = if (on) "Включён · только на этом Mac" else "Агент сможет искать по транскриптам",
+        sub = if (on) "Включён · только ${LocalHost.current.onThisMachine}" else "Агент сможет искать по транскриптам",
         trailing = ToonListTrailing.Switch,
         on = on,
         last = true,

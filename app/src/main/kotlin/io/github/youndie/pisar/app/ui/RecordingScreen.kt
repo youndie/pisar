@@ -299,7 +299,7 @@ private fun EmptyLibrary(actions: RecordingActions) {
     Placeholder(
         "Пока тихо",
         "Здесь появятся созвоны",
-        "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся на этом Mac.",
+        "pisar записывает Zoom и Google Meet, не подключаясь к звонку. Всё остаётся ${LocalHost.current.onThisMachine}.",
         Modifier.testTag("Library_Empty"),
         button = "Записать созвон",
         onButton = actions::openSetup,
@@ -367,11 +367,12 @@ private fun RecordingPanel(
                     Modifier.weight(1f),
                 )
                 ToonButton(
-                    "Остановить · ⌘⇧R",
+                    "Остановить · ${LocalHost.current.keys("⌘⇧R")}",
                     onClick = actions::stop,
                     modifier = Modifier.testTag("panel-stop"),
                     variant = ToonButtonVariant.Outlined,
-                    width = 210.dp,
+                    // The design's 210 dp holds «⌘⇧R»; «Ctrl+Shift+R» needs more (B-69).
+                    width = if (LocalHost.current == Host.Windows) 270.dp else 210.dp,
                     loading = stopping,
                 )
             }
@@ -466,7 +467,7 @@ private fun RecordingPanel(
         }
         if (roomy) {
             ToonText(
-                "Транскрипт появится после остановки. Аудио и текст остаются на этом Mac.",
+                "Транскрипт появится после остановки. Аудио и текст остаются ${LocalHost.current.onThisMachine}.",
                 ToonTypeSpec(14f, 20f, 500, display = false),
                 Modifier.align(Alignment.BottomStart).padding(start = 32.dp, end = 32.dp, bottom = 22.dp),
                 color = c.textMuted,
@@ -535,7 +536,7 @@ private fun Ended(
         when {
             !outcome.stored -> {
                 Line("Звонок так и не прозвучал — запись не сохранена", ToonTypeScale.Title)
-                Line("Проверьте разрешение на захват звука в Системных настройках.", ToonTypeScale.Body)
+                Line(LocalHost.current.silentCallHint, ToonTypeScale.Body)
             }
 
             outcome.reason == "stopped" -> {

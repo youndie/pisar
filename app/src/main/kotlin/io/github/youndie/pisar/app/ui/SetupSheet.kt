@@ -245,7 +245,7 @@ fun SetupSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ToonIcon(ToonIcons.Warning, contentDescription = null, size = 22.dp, color = c.dangerText)
-                    ToonText(refusal(failed), WARN, Modifier.weight(1f), color = c.dangerText)
+                    ToonText(refusal(failed, LocalHost.current), WARN, Modifier.weight(1f), color = c.dangerText)
                     ToonButton(
                         "Открыть настройки",
                         onClick = { onSettings?.invoke() },
@@ -292,9 +292,12 @@ private fun ControlMessage.Source.offered(): String =
     }
 
 /** Why the start was refused, in the design's words when it was the system's permission. */
-private fun refusal(failed: RecordingState.StartFailed): String =
-    if ("permission" in failed.message.lowercase()) {
-        "Нет доступа к звуку системы: macOS не дала разрешение на запись."
+private fun refusal(
+    failed: RecordingState.StartFailed,
+    host: Host,
+): String =
+    if (isPermissionRefusal(failed.message)) {
+        host.permissionRefused
     } else {
         "Запись не началась: ${failed.message}"
     }

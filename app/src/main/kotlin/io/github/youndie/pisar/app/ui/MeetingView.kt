@@ -429,7 +429,7 @@ fun MeetingView(
                         placeholder = "Найти в созвоне",
                         modifier = find.focus?.let { Modifier.focusRequester(it) } ?: Modifier,
                         count = if (total > 0) "${find.current.mod(total) + 1} из $total" else "",
-                        keyHint = "⌘F",
+                        keyHint = LocalHost.current.keys("⌘F"),
                         onNext = find.onStep,
                         width = 300.dp,
                     )
