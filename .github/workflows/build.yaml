@@ -1,5 +1,7 @@
 # The product build, beside the documentation gate in check.yaml. macOS, because the companion is a
 # Swift package against the macOS 26 SDK; the Gradle modules build there too, one command for both.
+# Windows since B-65: the four modules, their tests and the screenshots against the Windows goldens, so a
+# change that breaks Windows is red where it breaks.
 name: build
 
 on:
@@ -18,3 +20,21 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
       - run: make build
+
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: .\gradlew.bat build
+      # The screenshots' diffs, when a golden does not hold: what the runner drew against what is committed.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: windows-screenshots
+          path: app/build/reports/screenshots/
+          if-no-files-found: ignore

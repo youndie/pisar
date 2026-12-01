@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (18)
+## Open (17)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,7 +62,6 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-65](docs/backlog/B-65-ci-on-windows.md) `[ ]` | CI builds and tests on Windows, beside the macOS build | P1 | S | B-60, B-61, B-62, B-63, B-64 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
@@ -74,7 +73,7 @@ measurement that caused it.
 | [B-72](docs/backlog/B-72-the-kits-search-hint-on-windows.md) `[ ]` | The library's search hint is the kit's «⌘K», on Windows too | P3 | S | - |
 | [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[ ]` | Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop | P3 | S | - |
 
-## Closed (55)
+## Closed (56)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -151,6 +150,7 @@ measurement that caused it.
 - [B-62](docs/backlog/B-62-mcp-token-owner-only-on-windows.md) `[x]` - The MCP token is its owner's alone on Windows too
 - [B-63](docs/backlog/B-63-app-tests-hold-on-windows.md) `[x]` - The app's tests hold on Windows: a path with a drive, and no executable bit
 - [B-64](docs/backlog/B-64-screenshot-goldens-per-os.md) `[x]` - Screenshot goldens per OS: Windows draws its own glyph edges
+- [B-65](docs/backlog/B-65-ci-on-windows.md) `[x]` - CI builds and tests on Windows, beside the macOS build
 - [B-66](docs/backlog/B-66-companion-windows.md) `[x]` - companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2
 - [B-67](docs/backlog/B-67-pipeline-on-windows.md) `[x]` - The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA%
 - [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[x]` - The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist
