@@ -47,6 +47,12 @@ on getting past Gatekeeper and on where a meeting's files live. The image is sig
 Development identity and **not notarized**, so macOS refuses it until you allow it once.
 [docs/services/app.md §3b](docs/services/app.md) says how this was checked and what was not.
 
+On Windows 10 (build 20348) or 11, `gradlew.bat :app:packageMsi` builds an MSI. It installs for the
+current user, with no administrator, into `%LOCALAPPDATA%\pisar`, and adds a Start menu entry. A newer MSI
+upgrades it in place. The meetings live in `%LOCALAPPDATA%\pisar-data`, which neither an upgrade nor an
+uninstall touches. The MSI is **not signed**, so SmartScreen warns once. Building it needs JDK 25, CMake and
+Visual Studio's C++ build tools for the capture companion.
+
 ## Build from source
 
 You need Xcode with Swift 6 and JDK 25, the toolchain the build asks for. Dependencies come from

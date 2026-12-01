@@ -146,16 +146,31 @@ compose.desktop {
     application {
         mainClass = "io.github.youndie.pisar.app.MainKt"
         nativeDistributions {
-            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg)
+            targetFormats(
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
+            )
             packageName = "pisar"
-            // jpackage on macOS refuses a first number of 0.
-            packageVersion = "1.0.0"
-            description = "Records calls on this Mac, transcribes them here, and serves them to agents"
+            // jpackage on macOS refuses a first number of 0. `pisar.packageVersion` builds another one, which
+            // is how an MSI upgrading the last is made (B-70).
+            packageVersion = providers.gradleProperty("pisar.packageVersion").getOrElse("1.0.0")
+            description = "Records calls on this computer, transcribes them here, and serves them to agents"
             vendor = "youndie"
             // The store, MCP's HTTP client and server, Lucene and the native libraries reach for modules
             // jlink would leave out; the whole runtime is carried until the list is measured.
             includeAllModules = true
             appResourcesRootDir.set(layout.buildDirectory.dir("bundle-resources"))
+            // The MSI (B-70): per user, so no administrator is needed; a Start menu entry; one upgrade code
+            // for every version, so the next MSI replaces this one in place. Not signed: there is no
+            // certificate, and SmartScreen warns once.
+            windows {
+                menuGroup = "pisar"
+                menu = true
+                shortcut = false
+                perUserInstall = true
+                dirChooser = false
+                upgradeUuid = "6f1d8a2e-5c3b-4e7a-9d41-2b8c0f7e6a53"
+            }
             macOS {
                 bundleID = "io.github.youndie.pisar"
                 minimumSystemVersion = "26.0"
