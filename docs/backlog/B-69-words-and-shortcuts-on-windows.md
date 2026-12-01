@@ -1,7 +1,7 @@
 ---
 id: B-69
 title: "The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist"
-status: wip
+status: done
 priority: P2
 size: S
 stage: stage-7-windows
@@ -42,3 +42,32 @@ hints «⌘K». In the code:
   `app/src/main/kotlin/io/github/youndie/pisar/app/ui/MeetingView.kt`,
   `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SpeakersView.kt`,
   `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt`.
+
+## Done, 2026-12-01
+
+- **`Host`** (`app/ui/Host.kt`), read once from `os.name` and provided as `LocalHost`, holds what
+  depends on the system:
+  - «на этом Mac» or «на этом компьютере» (the empty library, the recording panel, Settings' MCP line);
+  - the hints in that system's keys (`⌘F` → `Ctrl+F`, `⌘⇧R` → `Ctrl+Shift+R`);
+  - the refusal's words («Нет доступа к микрофону: Windows не дала разрешение на запись.»);
+  - what to check when a call never had a level («Проверьте, что звонок звучит на этом компьютере.»,
+    since loopback asks for no permission).
+
+  On the Mac every word is the design's as before.
+- **The refused start.** `isPermissionRefusal` also counts companion-windows' "access denied". It
+  looked only for "permission", so on Windows a refused microphone would have shown the raw message.
+- **The privacy action** opens `ms-settings:privacy-microphone` on Windows.
+- **Tests.** `HostTest` covers the keys, the refusal check, and the screens under a Windows host (no
+  "Mac", no "macOS") and under a Mac host (the design's words). Mutation: with the Windows words put
+  back to «на этом Mac», `HostTest` fails.
+- **Goldens.** On Windows 33 fixtures moved: Library_Empty, Recording_Recording/Silent/Stopping/
+  StartFailed, Settings_McpOn and Speakers_Content, every theme and size that draws them. They were
+  re-recorded into `snapshots-windows` and looked at. One defect showed: «Остановить ·
+  Ctrl+Shift+R» did not fit the design's 210 dp stop button and was cut. On Windows the button is
+  270 dp (9 goldens re-recorded again). No Mac golden changed; CI's macOS `build` verifies them.
+- **Found, recorded:**
+  - The sidebar's «⌘K» is toon-core's, with no parameter, so it reads ⌘K on Windows too
+    ([B-72](B-72-the-kits-search-hint-on-windows.md)).
+  - Neither ⌘K nor ⌘⇧R is bound to anything on any system; only ⌘F/Ctrl+F is
+    ([B-73](B-73-shortcuts-shown-and-not-bound.md)).
+- **Not checked by hand:** the privacy action opening Windows Settings in the running app.
