@@ -1,7 +1,7 @@
 ---
 id: B-67
 title: "The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA%"
-status: open
+status: wip
 priority: P2
 size: M
 stage: stage-7-windows

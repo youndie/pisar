@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-67](docs/backlog/B-67-pipeline-on-windows.md) `[ ]` | The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA% | P2 | M | B-61 |
+| [B-67](docs/backlog/B-67-pipeline-on-windows.md) `[~]` | The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA% | P2 | M | B-61 |
 | [B-68](docs/backlog/B-68-the-app-records-through-companion-windows.md) `[ ]` | The app records through companion-windows: built with the app, found, launched | P2 | M | B-60, B-66 |
 | [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[ ]` | The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist | P2 | S | - |
 | [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[ ]` | An MSI installs pisar on Windows, and the installed app records a call | P2 | M | B-67, B-68, B-69 |
