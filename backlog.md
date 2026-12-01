@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (14)
+## Open (13)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -66,11 +66,10 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[ ]` | The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows | P3 | S | - |
 | [B-72](docs/backlog/B-72-the-kits-search-hint-on-windows.md) `[ ]` | The library's search hint is the kit's «⌘K», on Windows too | P3 | S | - |
 | [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[ ]` | Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop | P3 | S | - |
 
-## Closed (59)
+## Closed (60)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -154,6 +153,7 @@ measurement that caused it.
 - [B-68](docs/backlog/B-68-the-app-records-through-companion-windows.md) `[x]` - The app records through companion-windows: built with the app, found, launched
 - [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[x]` - The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist
 - [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[x]` - An MSI installs pisar on Windows, and the installed app records a call
+- [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[x]` - The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows
 
 <!-- END INDEX -->
 
