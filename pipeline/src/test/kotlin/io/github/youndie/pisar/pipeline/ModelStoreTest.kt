@@ -46,7 +46,7 @@ class ModelStoreTest {
         src.resolve("model.onnx").writeText("weights")
         src.resolve("tokens.txt").writeText("tokens")
         val out = work.resolve("pkg.tar.bz2")
-        val tar = ProcessBuilder("/usr/bin/tar", "-cjf", out.path, "-C", src.parentFile.path, "pkg").start()
+        val tar = ProcessBuilder(systemTar().path, "-cjf", out.path, "-C", src.parentFile.path, "pkg").start()
         check(tar.waitFor() == 0)
         return out.readBytes()
     }
@@ -171,5 +171,15 @@ class ModelStoreTest {
                 ).install(model(at = url.replace("/release", "/missing")))
             }
         assertEquals("http", e.code)
+    }
+
+    @Test
+    fun `the system's tar is macOS's own, or Windows' bsdtar under SystemRoot`() {
+        assertEquals(File("/usr/bin/tar"), systemTar("Mac OS X", emptyMap()))
+        assertEquals(
+            File("D:\\Win", "System32\\tar.exe"),
+            systemTar("Windows 11", mapOf("SystemRoot" to "D:\\Win")),
+        )
+        assertEquals(File("C:\\Windows", "System32\\tar.exe"), systemTar("Windows 11", emptyMap()))
     }
 }
