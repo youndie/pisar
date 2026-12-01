@@ -97,7 +97,7 @@ call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
 | Model | Parakeet TDT 0.6B v3 int8, 487 MB, CC BY 4.0 | transcription, Russian and English (research §1.2, consequence 6) |
 | Model | pyannote segmentation 3.0 int8, a 7 MB package, MIT | where speech is and where it overlaps (diarization) |
 | Model | NVIDIA TitaNet small, 40 MB, Apache-2.0 (the NeMo toolkit's) | the voice embedding: clustering, and each voice's embedding (B-06; research §1.2, consequence 7) |
-| System | `/usr/bin/tar` | unpacking a `.tar.bz2` package |
+| System | `tar`: `/usr/bin/tar` on macOS, `%SystemRoot%System32	ar.exe` (bsdtar) on Windows ([B-61](../backlog/B-61-model-packages-unpack-on-windows.md)) | unpacking a `.tar.bz2` package |
 
 ## 8. Quirks
 

@@ -1,7 +1,7 @@
 ---
 id: B-61
 title: "A model package unpacks on Windows: the system's tar is found, not assumed at /usr/bin/tar"
-status: wip
+status: done
 priority: P1
 size: S
 stage: stage-7-windows
@@ -29,3 +29,19 @@ the app this is the first processing of a recording: the model downloads, then c
   unpacks and installs through `ModelStore`.
 - Anchors: `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Models.kt`,
   `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/ModelStoreTest.kt`.
+
+## Done, 2026-12-01
+
+- **The fix.** `systemTar(os, env)` in `Models.kt` gives `/usr/bin/tar`, or on Windows
+  `%SystemRoot%\System32\tar.exe` (`C:\Windows` when the variable is not set). It is `ModelStore`'s
+  default, and `ModelStoreTest` packs its fixtures with it. The bsdtar here is `bsdtar 3.8.9 -
+  libarchive 3.8.9 ... bz2lib/1.0.8`, and it reads and writes `-j`.
+- **The test.** `ModelStoreTest.the system's tar is macOS's own, or Windows' bsdtar under SystemRoot`
+  states the choice for both systems. All 9 cases are green on Windows 11.
+- **Mutation.** With the default back at `File("/usr/bin/tar")`, 4 of 9 fail on Windows: every case that
+  reaches the unpack.
+- **A real package.** `ModelManifest.pyannoteSegmentation` (5,992,913 bytes of `model.onnx`) was
+  installed on Windows through `ModelStore` with its defaults, from GitHub's release, called from
+  `jshell`. `isInstalled` is true, every file passed its digest, and nothing was left in the staging
+  directory.
+- **On macOS** the default is the same `/usr/bin/tar` as before. CI's `build` job runs the tests there.
