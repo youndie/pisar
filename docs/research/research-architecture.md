@@ -582,7 +582,7 @@ so the question does not arise until the SDK is moved.
 | L9 appframe: Material 3, Java 21, Compose 1.12, the 8 dp strip | Fact | §1.4 |
 | L10 toon-ui: 27 components, three themes, no hover, no release | Fact | §1.4 |
 | L11 FTS5 does not stem Russian | Fact | §1.5 |
-| L12 other systems capture through WASAPI and PipeWire | Not looked at; out of scope until a second OS is planned | — |
+| L12 other systems capture through WASAPI and PipeWire | Not looked at. Windows is planned since 2026-12-01 (D7), and its WASAPI capture is read in [B-66](../backlog/B-66-companion-windows.md); PipeWire stays out of scope | D7 |
 
 ---
 
@@ -636,6 +636,13 @@ through the shell.
 
 Why: the capture layer is the only OS-specific part, so another OS is a new companion.
 Rejected: cross-platform capture in the first version.
+
+*Amended 2026-12-01 (the owner): Windows is the second OS.* Its companion is `companion-windows`,
+over WASAPI loopback and process loopback, speaking the same protocol
+([B-66](../backlog/B-66-companion-windows.md)). A check on Windows 11 the same day found more than
+capture to be OS-specific: the native library of the runtime (§1.2 names one jar per platform), the
+data directory, the system's `tar`, the token file's permissions, the glyph edges the screenshot
+goldens hold, and the app's words about "this Mac". Stage 7 of the backlog lists each.
 
 ### D8. Existing open-source tools are donors of parts, not a base to fork
 
