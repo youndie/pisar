@@ -22,3 +22,17 @@ nothing does.
   and the goldens it moves are re-recorded on both systems.
 - Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt`,
   `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt`.
+
+## Iteration 1, 2026-12-01
+
+- **The owner chose to bind them** (2026-12-01). The design draws both hints, so binding departs from
+  nothing.
+- **⌘⇧R / Ctrl+Shift+R stops a recording.** The window's keys go through `windowShortcut`
+  (`WindowShortcut.kt`): ⌘F finds as before, and ⌘⇧R stops a recording or a silent one, nothing
+  otherwise. `WindowShortcutTest` holds the mapping. Mutation: with the shift check inverted, both tests
+  fail.
+- **⌘K waits for the kit.** It should focus the sidebar's search field, but `ToonSidebar` (toon-core
+  0.1.0.41) gives the app no way to focus it. The owner agreed to fix it in toon-ui: an optional focus
+  requester for the field. The same change makes the hint chip fit «Ctrl+K», for B-72. Next: take that
+  toon-core, add `WindowShortcut.Search` and bind it, then open the pull request.
+
