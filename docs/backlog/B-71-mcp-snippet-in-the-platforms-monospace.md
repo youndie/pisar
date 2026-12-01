@@ -1,7 +1,7 @@
 ---
 id: B-71
 title: "The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows"
-status: open
+status: done
 priority: P3
 size: S
 stage: stage-7-windows
@@ -28,3 +28,11 @@ the Mac, «…"Authorization: Bearer» / «pisar_tk_…» on Windows.
   goldens are re-recorded and the snippet wraps at the same word on both systems.
 - Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt`,
   `app/src/test/snapshots/`, `app/src/test/snapshots-windows/`.
+
+## Decided, 2026-12-01
+
+The owner kept the platform's monospace. The text in question is Latin only: the MCP address, the token
+and the `claude mcp add …` snippet. Each system's wrap reads as it should, and each set of goldens records
+its own (`Settings_McpOn` in `app/src/test/snapshots/` and in `app/src/test/snapshots-windows/`). No code
+changes; nothing to re-record.
+
