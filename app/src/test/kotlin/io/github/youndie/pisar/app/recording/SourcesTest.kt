@@ -65,7 +65,8 @@ class SourcesTest {
             AppPaths.fromEnvironment(emptyMap(), home, app, os = "Windows 11").data,
         )
         assertEquals(devCompanion, defaults.companion)
-        val set = AppPaths.fromEnvironment(mapOf("PISAR_DATA" to "/d", "PISAR_COMPANION" to "/c"), home, app)
+        val overrides = mapOf("PISAR_DATA" to "/d", "PISAR_COMPANION" to "/c")
+        val set = AppPaths.fromEnvironment(overrides, home, app, os = "Mac OS X")
         assertEquals(AppPaths(File("/d"), File("/c")), set)
     }
 
@@ -73,13 +74,34 @@ class SourcesTest {
     fun `inside a bundle the companion is the one its resources carry`() {
         val resources = root.resolve("resources").apply { mkdirs() }
         val bundled = resources.resolve("pisar-companion").apply { writeText("#!/bin/sh\n") }
-        val paths = AppPaths.fromEnvironment(emptyMap(), File("/Users/someone"), File("/work/pisar/app"), resources)
+        val home = File("/Users/someone")
+        val app = File("/work/pisar/app")
+        val paths = AppPaths.fromEnvironment(emptyMap(), home, app, resources, os = "Mac OS X")
         assertEquals(bundled, paths.companion)
         // Resources with no companion in them fall back to the development build.
         val empty = root.resolve("empty").apply { mkdirs() }
+        assertEquals(devCompanion, AppPaths.fromEnvironment(emptyMap(), home, app, empty, os = "Mac OS X").companion)
+    }
+
+    @Test
+    fun `on Windows the companion is pisar-companion exe, bundled or built under Gradle's home`() {
+        val resources = root.resolve("resources-windows").apply { mkdirs() }
+        val bundled = resources.resolve("pisar-companion.exe").apply { writeText("MZ") }
+        val home = File("C:\\Users\\someone")
+        val app = File("C:\\work\\pisar\\app")
+        assertEquals(bundled, AppPaths.fromEnvironment(emptyMap(), home, app, resources, os = "Windows 11").companion)
+        val empty = root.resolve("empty-windows").apply { mkdirs() }
+        // Built from the same parts as the code builds it, so the test holds wherever it runs: on macOS a
+        // File joins "C:\Users\someone" and ".gradle" with a slash (B-68, the first macOS run).
+        val built = "caches/pisar/companion-windows/Release/pisar-companion.exe"
         assertEquals(
-            devCompanion,
-            AppPaths.fromEnvironment(emptyMap(), File("/Users/someone"), File("/work/pisar/app"), empty).companion,
+            home.resolve(".gradle").resolve(built),
+            AppPaths.fromEnvironment(emptyMap(), home, app, empty, os = "Windows 11").companion,
+        )
+        val gradleHome = mapOf("GRADLE_USER_HOME" to "D:\\g")
+        assertEquals(
+            File("D:\\g").resolve(built),
+            AppPaths.fromEnvironment(gradleHome, home, app, empty, os = "Windows 11").companion,
         )
     }
 }
