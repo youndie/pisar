@@ -231,6 +231,8 @@ fun LibrarySidebar(
             },
         onNav = onNav,
         placeholder = "Поиск по созвонам",
+        // The kit's default is the Mac's «⌘K»; on Windows it reads Ctrl+K (B-72).
+        keyHint = LocalHost.current.keys("⌘K"),
         emptyTitle = if (none) "Ничего не нашлось" else "Созвонов пока нет",
         emptyText =
             if (none) {
