@@ -54,14 +54,15 @@ class SourcesTest {
         val app = File("/work/pisar/app")
         val defaults = AppPaths.fromEnvironment(emptyMap(), home, app, os = "Mac OS X")
         assertEquals(File("/Users/someone/Library/Application Support/pisar"), defaults.data)
-        // On Windows the per-user local application data, where LOCALAPPDATA says it is (B-67).
+        // On Windows the per-user local application data, where LOCALAPPDATA says it is (B-67), beside, never
+        // in, the folder the MSI installs the app into and deletes on upgrade (B-70).
         val local = mapOf("LOCALAPPDATA" to "D:\\Profiles\\someone\\AppData\\Local")
         assertEquals(
-            File("D:\\Profiles\\someone\\AppData\\Local", "pisar"),
+            File("D:\\Profiles\\someone\\AppData\\Local", "pisar-data"),
             AppPaths.fromEnvironment(local, home, app, os = "Windows 11").data,
         )
         assertEquals(
-            File("/Users/someone/AppData/Local/pisar"),
+            File("/Users/someone/AppData/Local/pisar-data"),
             AppPaths.fromEnvironment(emptyMap(), home, app, os = "Windows 11").data,
         )
         assertEquals(devCompanion, defaults.companion)
