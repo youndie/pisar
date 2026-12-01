@@ -6,6 +6,7 @@ status: active
 owner: unassigned
 involved_services:
   - companion-macos
+  - companion-windows
   - app
 client_entries:
   - screen-recording
@@ -88,6 +89,7 @@ Both processes are local and one starts the other; there is no credential betwee
 | Service | Code |
 |---|---|
 | companion-macos | `companion-macos/Sources/Companion/` — capture and the companion's end of the protocol |
+| companion-windows | `companion-windows/src/` — the same on Windows, through WASAPI ([B-66](../backlog/B-66-companion-windows.md)) |
 | app | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/` — the companion's lifecycle, the recorder, the screen's states |
 | app | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` — the `Recording` screen |
 | app | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` — the window and the menu bar |
