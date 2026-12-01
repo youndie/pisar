@@ -371,7 +371,8 @@ private fun RecordingPanel(
                     onClick = actions::stop,
                     modifier = Modifier.testTag("panel-stop"),
                     variant = ToonButtonVariant.Outlined,
-                    width = 210.dp,
+                    // The design's 210 dp holds «⌘⇧R»; «Ctrl+Shift+R» needs more (B-69).
+                    width = if (LocalHost.current == Host.Windows) 270.dp else 210.dp,
                     loading = stopping,
                 )
             }
