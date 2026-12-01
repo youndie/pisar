@@ -1,6 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "The portfolio's configuration, extended by name rather than copied: sborka's `default.json` (the Monday batch, the kotlin / kotlinx / sborka / ci-actions groups, majors to a human).",
+    "The harness preset is second on purpose: package rules are concatenated in the order the presets are named, and its automerge rule has to come after the base preset's `majors get a human`. Its precondition holds here: build.yaml and check.yaml's `check` job both run on `pull_request`, and no workflow publishes."
+  ],
   "extends": [
-    "config:recommended"
+    "github>youndie/sborka",
+    "github>youndie/sborka:automerge-harness"
   ]
 }
