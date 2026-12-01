@@ -1,0 +1,5 @@
+# The wrapper scripts keep the line endings their shells need, whatever core.autocrlf says.
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
