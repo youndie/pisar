@@ -1,7 +1,7 @@
 ---
 id: B-66
 title: "companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2"
-status: open
+status: done
 priority: P2
 size: XL
 stage: stage-7-windows
@@ -47,3 +47,49 @@ on Windows today: `companion-macos` is Core Audio process taps in Swift.
   `app:` source captures it alone.
 - Anchors: `companion-windows/`, `docs/api/endpoint-companion-protocol.md`,
   `docs/services/companion-windows.md`, `protocol/fixtures/`.
+
+## Done, 2026-12-01
+
+- **The module.** `companion-windows/`, C++20, CMake, MSVC 14.51 (Visual Studio Build Tools 2026),
+  Windows SDK 10.0.26100, the runtime linked in. No third-party code: the JSON of a control frame is a
+  small writer and reader of its own, keys sorted as Swift's `.sortedKeys` writes them.
+- **The protocol, against the fixtures.** The encoder writes `protocol/fixtures/companion-to-app.bin`
+  byte for byte, so the app's `WireProtocolTest` already reads what this companion writes. The reader
+  decodes `app-to-companion.bin` into the app's six messages. A stream split at every byte, a frame of
+  length 0, one above 16 MiB, an unknown kind, samples that do not make whole frames, an unknown field
+  and escaped text are each a test.
+- **The session**, case for case with companion-macos' `CompanionSessionTests` (hello, sources, start
+  and stop, a failed start, busy, a bad source, silent then sound, stdin closing, inputs, the monitor's
+  levels, monitor and recording exclusive, a failed monitor). Plus: a refused microphone sends
+  `permissionDenied` after `capture_failed` (Windows tells, macOS cannot), and an unknown type is an
+  error with its id. The meters' and the silence watcher's tests are ported as they are.
+- **The executable on real pipes**: hello, sources and inputs answered and exit 0 when stdin closes; a
+  monitor ends with `stopped` after its last frame. 37 tests, green.
+- **Live, on Windows 11 (this machine), 2026-12-01:**
+  - `listSources` gave `system`, `app:Discord.exe` («Discord»), `app:Wow.exe` («World of Warcraft»),
+    and `app:powershell.exe` while a tone played. `listInputs` gave the one headset microphone, marked
+    as the default.
+  - `start system` for 10 s, five times: the microphone 10.01–10.03 s of audio over 10.00–10.02 s of host
+    time, never a gap; the call 9.97–10.01 s, with one gap of 7–16 ms in two of the five. The indices
+    cover the host time in every run (`liveCaptureOnRequest`, `PISAR_LIVE_CAPTURE=10`).
+  - **Isolation**, with a 1 kHz tone played by `powershell.exe` and nothing else playing it (Goertzel at
+    1 kHz over two seconds of the call channel). `app:powershell.exe`: rms 0.259, energy at 1 kHz 1.000.
+    `app:Wow.exe`: rms 0.013, at 1 kHz 0.000. `system`: rms 0.259, at 1 kHz 1.000. A tone from a process
+    was used instead of a browser playing a video: it is measurable, a video is not. The AC's browser
+    case is the same path (`app:<exe>` with its process tree).
+- **Found on the way, fixed here:**
+  - **Two instances.** With two `powershell.exe` roots, the lowest pid was taken, and it was silent.
+    `rootOf` now prefers the root whose tree is playing (`ofTwoInstancesTheOnePlayingIsCaptured`; with
+    that preference removed, the test fails).
+  - **A slow reader cost audio silently.** With the test's 4 KB pipe read every 5 ms, the call channel
+    lost 1.7 s of 10 with no gap in its indices. Two changes. Frames go out through a writer thread, as
+    companion-macos' serial queue does, so a capture thread never waits on the pipe. And a packet that
+    starts more than 2 ms after the last one ended advances the counter by the time lost: the engine's
+    discontinuity flag was not set for those drops.
+  - **`started` before audio.** WASAPI's threads deliver as soon as the clients start, so audio waits
+    on a lock until `started` is out.
+  - **MSBuild and long paths.** In this repository's path, MSBuild's FileTracker could not write its logs:
+    the compiler check failed, and once an incremental build kept a stale object of `main.cpp` after
+    `Session.h` changed. Builds go to a short directory, from clean (`companion-windows.md` §8).
+- **Not covered:** the app launching it and the Gradle build making it (B-68); a real call through Zoom
+  or Meet on Windows, which is the owner's to make; Windows on ARM.

@@ -5,9 +5,11 @@ type: api_endpoints
 status: active
 services:
   - companion-macos
+  - companion-windows
   - app
 contract_source:
   - "companion-macos: Companion WireFrame, ControlMessage, AudioFrame"
+  - "companion-windows: pisar::WireFrame, ControlMessage, AudioFrame (src/protocol/Protocol.h)"
   - "app: io.github.youndie.pisar.app.companion WireFrame, ControlMessage, AudioFrame"
   - "protocol/fixtures/ — the recorded frames both ends are tested against"
 ---
@@ -15,8 +17,9 @@ contract_source:
 # API: the companion protocol
 
 The protocol between the app and the capture companion (research D2, D7): the app speaks it to
-whatever captures audio on the machine. On macOS that is `companion-macos`; another OS is another
-companion speaking the same frames.
+whatever captures audio on the machine. On macOS that is `companion-macos`, on Windows
+`companion-windows` ([B-66](../backlog/B-66-companion-windows.md)); each writes the same bytes for the
+same messages, which `protocol/fixtures/companion-to-app.bin` holds both to.
 
 **What exists:** the wire format, both ends' encoders and decoders, and the recorded frames each end is
 tested against ([B-12](../backlog/B-12-companion-protocol.md)); the companion's session, which answers
@@ -105,6 +108,9 @@ the meeting, never closes up.
 | The app's client: requests by `id`, the reader thread, the close reason | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` |
 | The app and the real companion binary over its pipes | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RealCompanionTest.kt` |
 | The app asking a companion of its own for the sources, before a recording | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` |
+| Windows companion: frames, messages, the reader | `companion-windows/src/protocol/` |
+| Windows companion: the answers to each message | `companion-windows/src/session/Session.cpp` |
+| Windows companion: its tests, the fixtures and the executable on real pipes among them | `companion-windows/tests/Tests.cpp` |
 | The app asking for the inputs and monitoring the sheet's microphone, each from a companion of its own | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
 
 ## Request and response bodies
@@ -141,3 +147,6 @@ a change on one side that the other cannot read fails the other side's test.
   audio frames it already receives, so no second stream runs beside them.
 * **A source is a live thing.** It is a set of processes playing sound now (research §1.1); a source
   listed a minute ago may be gone at `start`.
+* **On Windows an application is its executable** (`app:chrome.exe`; `bundleId` carries the
+  executable's name), and a denied microphone is known: `capture_failed`, then `permissionDenied` with
+  `Microphone` ([companion-windows](../services/companion-windows.md), §8).

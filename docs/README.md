@@ -78,9 +78,10 @@ machine only guards the membership.
 
 - [x] [research-architecture](research/research-architecture.md) — what was verified and against what (capture, the runtime and models, MCP, the kit and the shell, search), decisions D1–D17, eight risks, the fate of the brief's twelve leads
 
-### Services (5/5)
+### Services (6/6)
 
 - [x] [companion-macos](services/companion-macos.md) — the Swift capture process: the source list, the tap of the call, the microphone, the silence events
+- [x] [companion-windows](services/companion-windows.md) — the C++ capture process for Windows: WASAPI process loopback and the microphone, over the same protocol
 - [x] [app](services/app.md) — the Compose Desktop app: the window and the menu bar, the recorder, processing, playback, the screens, the bundle and the testers' image
 - [x] [pipeline](services/pipeline.md) — a recording to a transcript with speakers: Parakeet v3, pyannote and TitaNet small; the models' manifest and store
 - [x] [store](services/store.md) — one SQLite file: meetings, participants, speakers and their embeddings, segments, audio files, the search index
