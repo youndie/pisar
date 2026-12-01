@@ -157,5 +157,10 @@ viddik {
     // family verifies against its own set (B-64). The Mac's stay in viddik's default, src/test/snapshots.
     if (providers.systemProperty("os.name").get().startsWith("Windows")) {
         snapshotsDir.set("src/test/snapshots-windows")
+        // Two Windows machines draw InkGouache's paper texture a few levels apart: the CI runner and the
+        // machine that recorded the set differed in 97 fixtures by a channel delta of 3 or 4 of 255, and in
+        // nothing else (B-65). A pixel within 4 of its golden counts as the same; every real change seen so
+        // far moved pixels by 48 to 220.
+        channelTolerance.set(4)
     }
 }
