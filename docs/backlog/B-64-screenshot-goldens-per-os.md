@@ -1,7 +1,7 @@
 ---
 id: B-64
 title: "Screenshot goldens per OS: Windows draws its own glyph edges"
-status: wip
+status: done
 priority: P1
 size: M
 stage: stage-7-windows
@@ -34,3 +34,22 @@ most 16 pixels past a delta of 96.
 - AC: the Windows set's diffs against the Mac's are looked at, and the pull request says which
   fixtures were opened and what differed.
 - Anchors: `app/build.gradle.kts`, `app/src/test/snapshots-windows/`, `docs/services/app.md`.
+
+## Done, 2026-12-01
+
+- **The switch.** `viddik { snapshotsDir }` is `src/test/snapshots-windows` when `os.name` starts with
+  `Windows`; on macOS it stays viddik's default, `src/test/snapshots`. `viddikRecord` on Windows 11
+  wrote 150 goldens there (23 MB). No Mac golden changed.
+- **Verified:** `viddikVerify` on Windows, 152 of 152 green (two shards of 76).
+- **Looked at.** Every Windows golden was compared with its Mac twin, pixel by pixel:
+  - 0.5–4.3 % of the pixels differ per fixture, at most a channel delta of 220.
+  - A filter for text that moved, not just anti-aliased (8 × 8 blocks more than half changed by a delta
+    over 48), flagged dense bold text in most fixtures. Opened side by side (`Library_Content`,
+    `Settings_McpOn`'s retention row, the title strip's texture), it is the same layout with different
+    edges, and the texture's grain at low deltas.
+  - **One real difference:** `Settings_McpOn` sets the MCP address, token and snippet in
+    `FontFamily.Monospace`, the platform's face. On Windows it is narrower, and the snippet wraps at
+    another word. Recorded as [B-71](B-71-mcp-snippet-in-the-platforms-monospace.md), which is the
+    owner's to decide. The Windows golden records what Windows draws today.
+- **Not done:** the Windows set is recorded on this machine. Whether a GitHub Windows runner draws the
+  same pixels is [B-65](B-65-ci-on-windows.md)'s first run.
