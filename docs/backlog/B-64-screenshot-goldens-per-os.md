@@ -1,7 +1,7 @@
 ---
 id: B-64
 title: "Screenshot goldens per OS: Windows draws its own glyph edges"
-status: open
+status: wip
 priority: P1
 size: M
 stage: stage-7-windows
