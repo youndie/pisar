@@ -12,6 +12,9 @@ import kotlin.test.assertTrue
 class SourcesTest {
     private val root: File = Files.createTempDirectory("pisar-sources").toFile()
 
+    /** The development build beside `/work/pisar/app`, made absolute as `AppPaths` makes it: on Windows with a drive. */
+    private val devCompanion = File("/work/pisar").absoluteFile.resolve("companion-macos/.build/debug/pisar-companion")
+
     @Test
     fun `the source list is asked of a companion of its own, which is closed after`() {
         val companion = FakeCompanion(emptyList(), sources = listOf(SystemSource, zoom))
@@ -51,7 +54,7 @@ class SourcesTest {
         val app = File("/work/pisar/app")
         val defaults = AppPaths.fromEnvironment(emptyMap(), home, app)
         assertEquals(File("/Users/someone/Library/Application Support/pisar"), defaults.data)
-        assertEquals(File("/work/pisar/companion-macos/.build/debug/pisar-companion"), defaults.companion)
+        assertEquals(devCompanion, defaults.companion)
         val set = AppPaths.fromEnvironment(mapOf("PISAR_DATA" to "/d", "PISAR_COMPANION" to "/c"), home, app)
         assertEquals(AppPaths(File("/d"), File("/c")), set)
     }
@@ -65,7 +68,7 @@ class SourcesTest {
         // Resources with no companion in them fall back to the development build.
         val empty = root.resolve("empty").apply { mkdirs() }
         assertEquals(
-            File("/work/pisar/companion-macos/.build/debug/pisar-companion"),
+            devCompanion,
             AppPaths.fromEnvironment(emptyMap(), File("/Users/someone"), File("/work/pisar/app"), empty).companion,
         )
     }
