@@ -1,7 +1,7 @@
 ---
 id: B-73
 title: "Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop"
-status: wip
+status: done
 priority: P3
 size: S
 stage: stage-5-ui
@@ -35,4 +35,19 @@ nothing does.
   0.1.0.41) gives the app no way to focus it. The owner agreed to fix it in toon-ui: an optional focus
   requester for the field. The same change makes the hint chip fit «Ctrl+K», for B-72. Next: take that
   toon-core, add `WindowShortcut.Search` and bind it, then open the pull request.
+
+## Done, 2026-12-01
+
+- **⌘K / Ctrl+K** focuses the library's search field. toon-core 0.1.0.52 (toon-ui#79, B-100) lets the
+  app hand `ToonSidebar` a `searchFocus`. `LibrarySidebar` passes it through, and the window requests it
+  on `WindowShortcut.Search`.
+- **⌘⇧R / Ctrl+Shift+R** stops a recording, as in iteration 1.
+- **Held by:**
+  - `WindowShortcutTest`: the three shortcuts, and what is none of them.
+  - `LibrarySidebarTest.the search field takes the focus the window asks for on command K`.
+- **Mutation:**
+  - with the shift check inverted, `WindowShortcutTest` fails;
+  - without the pass-through of `searchFocus`, `LibrarySidebarTest` fails.
+- **Not exercised end to end:** a real key press in the running window. The window's `onPreviewKeyEvent`
+  routes through `windowShortcut` like ⌘F, which this item did not change. No golden moves.
 
