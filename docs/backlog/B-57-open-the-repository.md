@@ -1,7 +1,7 @@
 ---
 id: B-57
 title: "The repository can be made public: what stands in the way, audited"
-status: question
+status: done
 priority: P3
 size: S
 stage: stage-6-ship
@@ -109,6 +109,11 @@ The owner chose MIT.
 
 What is left is the opening itself: a public repository on GitHub, with `main` pushed. The owner says
 when.
+
+## Opened, 2026-12-01
+
+`youndie/pisar` on GitHub, public, with `main` alone pushed (`e549ca9`). GitHub reads the licence as
+MIT. The first `check` run is green.
 
 ## The question
 
