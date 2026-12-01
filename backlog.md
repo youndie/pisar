@@ -30,6 +30,7 @@ since research D17 the stages are built in order without waiting for the researc
 | `stage-4-mcp` | The tools, auth, client setup | RQ6's questions answered through the shipped tools |
 | `stage-5-ui` | The screens per the design, with parity against the references | Every designed state has a passing screenshot test |
 | `stage-6-ship` | jpackage, signing, notarization, updates | A notarized build installs and records on a clean Mac |
+| `stage-7-windows` | Windows: the build and the tests, CI, a companion over WASAPI, the pipeline, the MSI | An MSI installs on a Windows machine and records a call, and CI builds and tests on Windows |
 
 ## Kill criteria
 
@@ -50,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (12)
+## Open (23)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -61,10 +62,21 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
+| [B-60](docs/backlog/B-60-gradle-build-on-windows.md) `[ ]` | The Gradle build runs on Windows: a wrapper script, and the companion's tasks only where Swift is | P1 | S | - |
+| [B-61](docs/backlog/B-61-model-packages-unpack-on-windows.md) `[ ]` | A model package unpacks on Windows: the system's tar is found, not assumed at /usr/bin/tar | P1 | S | - |
+| [B-62](docs/backlog/B-62-mcp-token-owner-only-on-windows.md) `[ ]` | The MCP token is its owner's alone on Windows too | P1 | S | - |
+| [B-63](docs/backlog/B-63-app-tests-hold-on-windows.md) `[ ]` | The app's tests hold on Windows: a path with a drive, and no executable bit | P1 | XS | - |
+| [B-64](docs/backlog/B-64-screenshot-goldens-per-os.md) `[ ]` | Screenshot goldens per OS: Windows draws its own glyph edges | P1 | M | - |
+| [B-65](docs/backlog/B-65-ci-on-windows.md) `[ ]` | CI builds and tests on Windows, beside the macOS build | P1 | S | B-60, B-61, B-62, B-63, B-64 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-66](docs/backlog/B-66-companion-windows.md) `[ ]` | companion-windows: WASAPI captures an application's sound or all of it, and the microphone, over protocol 0.2 | P2 | XL | - |
+| [B-67](docs/backlog/B-67-pipeline-on-windows.md) `[ ]` | The pipeline runs on Windows: sherpa-onnx's win-x64 library, and the data under %LOCALAPPDATA% | P2 | M | B-61 |
+| [B-68](docs/backlog/B-68-the-app-records-through-companion-windows.md) `[ ]` | The app records through companion-windows: built with the app, found, launched | P2 | M | B-60, B-66 |
+| [B-69](docs/backlog/B-69-words-and-shortcuts-on-windows.md) `[ ]` | The app's words and shortcuts on Windows: no «этот Mac», Ctrl for ⌘, and the settings that exist | P2 | S | - |
+| [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[ ]` | An MSI installs pisar on Windows, and the installed app records a call | P2 | M | B-67, B-68, B-69 |
 | [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[ ]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 
 ## Closed (47)
@@ -174,7 +186,15 @@ where they exist.
 its capture path. RQ7 is blocked by nothing, and it is the cheapest result that can stop the
 project, so it runs first.
 
+**Windows is the second OS (the owner, 2026-12-01).** A check on Windows 11 found the four Kotlin
+modules building there, the tests failing only where they assume macOS, and nothing to capture or
+transcribe with. The owner chose to port the product, not only the build: stage 7 holds it, from the
+wrapper script ([B-60](docs/backlog/B-60-gradle-build-on-windows.md)) to an MSI that records a call
+([B-70](docs/backlog/B-70-msi-installs-and-records.md)). The capture is a second companion speaking
+the same protocol, as research D7 planned ([B-66](docs/backlog/B-66-companion-windows.md)). Linux
+stays out.
+
 **Not in this backlog, by the brief.** Summaries or any LLM inside the app; joining a call;
-cloud processing, accounts, sync, telemetry; Windows and Linux beyond the capture interface; live
+cloud processing, accounts, sync, telemetry; Linux beyond the capture interface; live
 captions; editing the transcript text, translation, video, calendar, a mobile client; write tools
 over MCP; a stdio MCP binary; documenting toon-ui or appframe themselves.
