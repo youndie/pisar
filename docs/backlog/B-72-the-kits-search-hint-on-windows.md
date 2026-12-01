@@ -1,7 +1,7 @@
 ---
 id: B-72
 title: "The library's search hint is the kit's «⌘K», on Windows too"
-status: open
+status: wip
 priority: P3
 size: S
 stage: stage-7-windows
