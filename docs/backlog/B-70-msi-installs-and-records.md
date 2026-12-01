@@ -1,7 +1,7 @@
 ---
 id: B-70
 title: "An MSI installs pisar on Windows, and the installed app records a call"
-status: open
+status: wip
 priority: P2
 size: M
 stage: stage-7-windows
