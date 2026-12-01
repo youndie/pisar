@@ -145,6 +145,20 @@ public class ModelException(
 ) : Exception(message)
 
 /**
+ * The system's `tar`, which reads bzip2 on both systems (B-61): `/usr/bin/tar` on macOS, and on Windows
+ * the bsdtar that Windows 10 1803 and later carry in `System32`.
+ */
+public fun systemTar(
+    os: String = System.getProperty("os.name"),
+    env: Map<String, String> = System.getenv(),
+): File =
+    if (os.startsWith("Windows")) {
+        File(env["SystemRoot"] ?: "C:\\Windows", "System32\\tar.exe")
+    } else {
+        File("/usr/bin/tar")
+    }
+
+/**
  * The models under [root], one directory per package. [install] downloads a package and checks its size
  * and, where stated, its digest; unpacks it with the system's `tar` beside the target; checks every file
  * it must hold against its digest; and moves it into place in one step — a package is whole or absent.
@@ -152,7 +166,7 @@ public class ModelException(
 public class ModelStore(
     public val root: File,
     private val http: HttpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build(),
-    private val tar: File = File("/usr/bin/tar"),
+    private val tar: File = systemTar(),
 ) {
     public fun directory(model: ModelPackage): File = root.resolve(model.directory)
 
