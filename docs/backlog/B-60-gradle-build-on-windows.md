@@ -1,7 +1,7 @@
 ---
 id: B-60
 title: "The Gradle build runs on Windows: a wrapper script, and the companion's tasks only where Swift is"
-status: open
+status: wip
 priority: P1
 size: S
 stage: stage-7-windows
