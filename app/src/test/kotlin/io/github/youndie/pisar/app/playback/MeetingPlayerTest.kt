@@ -211,10 +211,21 @@ class MeetingPlayerTest {
                 open = { wav(1000f, 1, *IntArray(4_000_000) { 1 }) },
                 line = { SlowLine().also { lines += it }.line },
             )
+
+        // Each playback is waited for until it writes: on a slow machine the first one could still be
+        // building its stream when the second began, stop before it had a line, and leave lines[0] to the
+        // second one (CI, 2026-12-01).
+        fun writing(n: Int) {
+            val deadline = System.nanoTime() + 10_000_000_000
+            while (!(lines.size > n && lines[n].writes.get() > 0)) {
+                check(System.nanoTime() < deadline) { "playback $n never wrote" }
+                Thread.sleep(5)
+            }
+        }
         player.play("m", listOf(File("call.wav")), from = 0.0)
-        Thread.sleep(100)
+        writing(0)
         player.play("m", listOf(File("call.wav")), from = 50.0)
-        Thread.sleep(100)
+        writing(1)
         val before = lines[0].writes.get()
         Thread.sleep(200)
         assertEquals(before, lines[0].writes.get(), "the first playback still writes")
