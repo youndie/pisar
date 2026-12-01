@@ -1,7 +1,7 @@
 ---
 id: B-63
 title: "The app's tests hold on Windows: a path with a drive, and no executable bit"
-status: open
+status: done
 priority: P1
 size: XS
 stage: stage-7-windows
@@ -29,3 +29,17 @@ Found on 2026-12-01: three `app` tests fail on Windows for what they assume, not
   executable-bit case still runs on macOS.
 - Anchors: `app/src/test/kotlin/io/github/youndie/pisar/app/recording/SourcesTest.kt`,
   `app/src/test/kotlin/io/github/youndie/pisar/app/BundledCompanionTest.kt`.
+
+## Done, 2026-12-01
+
+- **`SourcesTest`.** The expected development companion is `File("/work/pisar").absoluteFile.resolve(...)`,
+  which is what `AppPaths` makes of it: `/work/pisar/...` on macOS, `C:\work\pisar\...` on Windows. 5 of 5
+  are green on Windows.
+- **`BundledCompanionTest`.** The three cases about the copy (lost bit, regained bit, updated bundle)
+  begin with `assumeAnExecutableBit()`, a JUnit assumption on the `posix` view. On Windows they are
+  reported as skipped with "no executable bit on this file system" (3 of 4 skipped; the case "an
+  executable companion is run where it is" runs). On macOS all four run, as before.
+- **Mutation.** With `AppPaths` resolving the development build from `workingDirectory.parentFile`, not
+  made absolute, both `SourcesTest` cases fail on Windows. `BundledCompanion`'s mutations only show where
+  the bit exists, which is CI's macOS job.
+- `ktlintCheck` is green.
