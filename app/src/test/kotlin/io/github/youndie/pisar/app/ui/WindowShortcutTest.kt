@@ -8,8 +8,9 @@ import kotlin.test.assertNull
 /** The window's shortcuts, the ones the screens show (B-73). */
 class WindowShortcutTest {
     @Test
-    fun `command F finds and command shift R stops, on the key going down`() {
+    fun `command F finds, command K searches and command shift R stops, on the key going down`() {
         assertEquals(WindowShortcut.Find, windowShortcut(Key.F, down = true, command = true, shift = false))
+        assertEquals(WindowShortcut.Search, windowShortcut(Key.K, down = true, command = true, shift = false))
         assertEquals(WindowShortcut.Stop, windowShortcut(Key.R, down = true, command = true, shift = true))
     }
 
@@ -19,6 +20,7 @@ class WindowShortcutTest {
         assertNull(windowShortcut(Key.R, down = true, command = true, shift = false))
         assertNull(windowShortcut(Key.F, down = true, command = true, shift = true))
         assertNull(windowShortcut(Key.R, down = false, command = true, shift = true))
-        assertNull(windowShortcut(Key.K, down = true, command = true, shift = false))
+        assertNull(windowShortcut(Key.K, down = true, command = true, shift = true))
+        assertNull(windowShortcut(Key.J, down = true, command = true, shift = false))
     }
 }

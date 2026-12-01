@@ -217,6 +217,8 @@ fun main() {
         var findQuery by remember { mutableStateOf<String?>(null) }
         var findAt by remember { mutableStateOf(0) }
         val findFocus = remember { FocusRequester() }
+        // The library's search field, which ⌘K / Ctrl+K focuses as its hint says (B-73).
+        val searchFocus = remember { FocusRequester() }
         LaunchedEffect(query) {
             findQuery = query.ifBlank { null }
             findAt = 0
@@ -377,6 +379,12 @@ fun main() {
                                 true
                             }
 
+                            // The sidebar's search field, whose hint reads «⌘K» (B-73).
+                            WindowShortcut.Search -> {
+                                scope.launch { searchFocus.requestFocus() }
+                                true
+                            }
+
                             // The recording panel's «Остановить · ⌘⇧R» (B-73).
                             WindowShortcut.Stop -> {
                                 val live = state is RecordingState.Recording || state is RecordingState.Silent
@@ -418,6 +426,7 @@ fun main() {
                                     width = width,
                                     query = query,
                                     onQuery = { query = it },
+                                    searchFocus = searchFocus,
                                     settingsOpen = settingsOpen,
                                     onNav = { id ->
                                         when (id) {

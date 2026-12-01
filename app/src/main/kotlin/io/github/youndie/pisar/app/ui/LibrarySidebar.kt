@@ -2,6 +2,7 @@ package io.github.youndie.pisar.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Dp
 import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.pipeline.PipelineStage
@@ -201,6 +202,8 @@ fun LibrarySidebar(
     onSelect: (String) -> Unit = {},
     recording: ToonSidebarRecording? = null,
     results: List<ToonSidebarGroup>? = null,
+    /** The search field's, which ⌘K focuses (B-73). */
+    searchFocus: FocusRequester? = null,
 ) {
     val none = results != null && results.isEmpty()
     ToonSidebar(
@@ -233,6 +236,7 @@ fun LibrarySidebar(
         placeholder = "Поиск по созвонам",
         // The kit's default is the Mac's «⌘K»; on Windows it reads Ctrl+K (B-72).
         keyHint = LocalHost.current.keys("⌘K"),
+        searchFocus = searchFocus,
         emptyTitle = if (none) "Ничего не нашлось" else "Созвонов пока нет",
         emptyText =
             if (none) {
