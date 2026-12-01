@@ -52,8 +52,18 @@ class SourcesTest {
     fun `the environment names the data and the companion, else the defaults`() {
         val home = File("/Users/someone")
         val app = File("/work/pisar/app")
-        val defaults = AppPaths.fromEnvironment(emptyMap(), home, app)
+        val defaults = AppPaths.fromEnvironment(emptyMap(), home, app, os = "Mac OS X")
         assertEquals(File("/Users/someone/Library/Application Support/pisar"), defaults.data)
+        // On Windows the per-user local application data, where LOCALAPPDATA says it is (B-67).
+        val local = mapOf("LOCALAPPDATA" to "D:\\Profiles\\someone\\AppData\\Local")
+        assertEquals(
+            File("D:\\Profiles\\someone\\AppData\\Local", "pisar"),
+            AppPaths.fromEnvironment(local, home, app, os = "Windows 11").data,
+        )
+        assertEquals(
+            File("/Users/someone/AppData/Local/pisar"),
+            AppPaths.fromEnvironment(emptyMap(), home, app, os = "Windows 11").data,
+        )
         assertEquals(devCompanion, defaults.companion)
         val set = AppPaths.fromEnvironment(mapOf("PISAR_DATA" to "/d", "PISAR_COMPANION" to "/c"), home, app)
         assertEquals(AppPaths(File("/d"), File("/c")), set)
