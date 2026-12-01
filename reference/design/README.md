@@ -11,6 +11,8 @@ from the live project.
 | `project/` | the project, unchanged: 7 screen pages, 9 + 27 component files, 14 screen assemblies, the engines, the sample data, the textures, the brief in `uploads/` and the designer's README with the coverage table | the owner's download of 2026-11-13, *Meeting Content Stage 1 Review.zip*, 74 files, sha256 `edd2bc6824e77e6df4a2e382e3a49287b2c1128f486b028a6d6ea398c52a96b0` |
 | `vendor/unpkg.com/` | the three scripts `project/support.js` loads: React and ReactDOM 18.3.1 (UMD), Babel standalone 7.29.0 | unpkg, 2026-11-13, with the owner's permission; each matches the SRI hash `support.js` gives for it |
 | `fonts/` | the seven faces toon-core draws with, and their OFL licences | `toon-core-desktop-0.1.0.13.jar!/composeResources/io.github.youndie.toon.resources/`, the build the app pins |
+| `LICENSE-toon-ui` | the licence of the toon-ui files in `project/`: the `Toon*.dc.html` components, `toon-engine.js`, `toon-kit.js` and `assets/textures/`. They are the kit's, MIT, from [youndie/toon-ui](https://github.com/youndie/toon-ui) | toon-ui's `LICENSE` |
+| `vendor/unpkg.com/@babel/standalone@7.29.0/LICENSE` | Babel's MIT licence, which the minified `babel.min.js` does not carry | `https://unpkg.com/@babel/standalone@7.29.0/LICENSE`, 2026-12-01 |
 | `departures/pisar-base.css` | the project's `pisar-base.css` without its Cyrillic faces — research D16 | written here |
 | `references/` | one PNG per artboard, 189, named as the coverage table names them | `scripts/design-references.mjs` |
 | `references.json` | each reference's size and sha256, the Chrome that drew them and the clock | the same |

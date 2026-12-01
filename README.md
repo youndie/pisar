@@ -10,7 +10,7 @@ name.
 
 ## Status
 
-The product is built and is being tried on real calls. That trial is how the research questions are
+The product is built, and testers have tried it on real calls. Use is how the research questions are
 answered ([research D17](docs/research/research-architecture.md)): whether capture is reliable, how good
 Russian transcription is, whether a speaker is named right, and whether an agent can answer "who
 decided what" from the transcript alone. Three of those answers could still stop the project. Each open
@@ -92,6 +92,11 @@ each layer links into the code:
 
 ## Licence
 
-None yet. The repository is private and no licence has been chosen.
-`pipeline/src/main/java/org/concentus/` is a vendored copy of Concentus, a Java port of libopus, under
-its own BSD-3-Clause licence (`pipeline/src/main/resources/META-INF/concentus/LICENSE`).
+MIT, in [LICENSE](LICENSE). What is vendored keeps its own licence:
+
+- `pipeline/src/main/java/org/concentus/`: Concentus, a Java port of libopus, BSD-3-Clause
+  (`pipeline/src/main/resources/META-INF/concentus/LICENSE`).
+- `reference/design/fonts/`: the faces, each with its OFL text beside it.
+- `reference/design/vendor/`: React and ReactDOM under MIT, in their headers, and Babel standalone under
+  MIT, in its `LICENSE`.
+- `reference/design/project/`: the toon-ui files under MIT (`reference/design/LICENSE-toon-ui`).

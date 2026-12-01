@@ -840,7 +840,7 @@ nothing here is open any more.
 | Offer to record when a call starts | **no, manual start only** | the companion's events, the menu bar |
 | Thresholds in RQ1–RQ9 | **as proposed, frozen**; RQ1 gains a run with a Bluetooth headset (D12) | every measurement |
 | The stand for RQ3 and RQ8 | **MacBook Air M1 (MacBookAir10,1), 16 GB, macOS 27.0.1** | RQ3, RQ8 |
-| Licence, and whether the repository is public | **private while stage 0 runs**; the licence is chosen when it closes. *2026-11-15:* still private until the testers' trial; what opening it takes is audited in [B-57](../backlog/B-57-open-the-repository.md) | the repository |
+| Licence, and whether the repository is public | **private while stage 0 runs**; the licence is chosen when it closes. *2026-11-15:* still private until the testers' trial; what opening it takes is audited in [B-57](../backlog/B-57-open-the-repository.md). *2026-12-01:* the trial is over; the licence is MIT, and the repository opens when the owner says so (B-57) | the repository |
 | Where the nine desktop components are built | **all nine, and the hover rule, in toon-ui**; see D14 | stage 5 |
 | Adopt Daisy, fork it, or build | **build**, with Daisy as a reference arm in RQ3 and RQ4; see D8 | everything |
 | What the app says about consent to being recorded | **nothing**; see D15 | onboarding, the setup sheet |

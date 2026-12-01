@@ -96,6 +96,20 @@ The testers' trial is over, and the owner asked again whether the repository can
   - this item's status.
 - **The local branch `docs/feature-capture-call`** is a superseded draft. Only `main` is pushed.
 
+## Prepared, 2026-12-01
+
+The owner chose MIT.
+
+- `LICENSE`: MIT, as in his other open libraries.
+- `reference/design/vendor/unpkg.com/@babel/standalone@7.29.0/LICENSE`: Babel's text, from unpkg at
+  that version.
+- `reference/design/LICENSE-toon-ui`: the kit's MIT licence, named in `reference/design/README.md`
+  for the files it covers.
+- The README's «Licence» and «Status», `gradle.properties` and research §3 no longer say private.
+
+What is left is the opening itself: a public repository on GitHub, with `main` pushed. The owner says
+when.
+
 ## The question
 
 When is it opened, under which licence, and do the Maven repository and the references above stay as
