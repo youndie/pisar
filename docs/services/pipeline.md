@@ -92,7 +92,7 @@ call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
 
 | Kind | Name | What for |
 |---|---|---|
-| Library | `sherpa-onnx-jvm-2.0.1.jar`, `sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar` | the runtime: recognition, later diarization (research §1.2, consequence 1) |
+| Library | `sherpa-onnx-jvm-2.0.1.jar`, and the native jar of the OS the build runs on: `sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar`, or `…-win-x64-2.0.1.jar` on Windows ([B-67](../backlog/B-67-pipeline-on-windows.md)) | the runtime: recognition, later diarization (research §1.2, consequence 1) |
 | Library | Concentus, vendored source at lostromb/concentus@3885c4e, BSD-3 | Ogg Opus encoding and decoding of a processed recording (B-55): no native code, so it runs wherever the JVM does |
 | Model | Parakeet TDT 0.6B v3 int8, 487 MB, CC BY 4.0 | transcription, Russian and English (research §1.2, consequence 6) |
 | Model | pyannote segmentation 3.0 int8, a 7 MB package, MIT | where speech is and where it overlaps (diarization) |

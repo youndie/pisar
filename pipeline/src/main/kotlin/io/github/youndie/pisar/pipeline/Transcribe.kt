@@ -13,7 +13,7 @@ public fun main(args: Array<String>) {
     val recording = File(args.firstOrNull() ?: error("usage: transcribe <recording directory> [--models <directory>]"))
     val models =
         args.indexOf("--models").takeIf { it >= 0 }?.let { File(args[it + 1]) }
-            ?: File(System.getProperty("user.home"), "Library/Application Support/pisar/models")
+            ?: defaultDataDirectory().resolve("models")
     val store = ModelStore(models)
     val model = ModelManifest.parakeetV3
     check(store.isInstalled(model)) { "${model.name} is not in $models" }

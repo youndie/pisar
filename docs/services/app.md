@@ -94,7 +94,7 @@ red, and that tells its author.
 
 | Setting | Default | What for |
 |---|---|---|
-| `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600; on Windows an ACL of the user alone, [B-62](../backlog/B-62-mcp-token-owner-only-on-windows.md)), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |
+| `PISAR_DATA` | ~/Library/Application Support/pisar; on Windows %LOCALAPPDATA%\pisar ([B-67](../backlog/B-67-pipeline-on-windows.md)) | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600; on Windows an ACL of the user alone, [B-62](../backlog/B-62-mcp-token-owner-only-on-windows.md)), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |
 | `PISAR_MODELS` | the data directory's `models` | the model packages; a directory that already holds them, such as a cache |
 | `PISAR_COMPANION` | the package's debug build, companion-macos/.build/debug/pisar-companion, beside the `app` directory `:app:run` works in | the companion binary; inside a bundle, Contents/app/resources/pisar-companion, run in place in `make app`'s bundle, from its executable copy in the data directory's `bin` otherwise (§3b, §8) |
 

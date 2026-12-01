@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app
 
+import io.github.youndie.pisar.pipeline.defaultDataDirectory
 import java.io.File
 
 /**
@@ -26,8 +27,10 @@ data class AppPaths(
             home: File = File(System.getProperty("user.home")),
             workingDirectory: File = File(System.getProperty("user.dir")),
             resources: File? = System.getProperty("compose.application.resources.dir")?.let(::File),
+            os: String = System.getProperty("os.name"),
         ): AppPaths {
-            val data = env["PISAR_DATA"]?.let(::File) ?: home.resolve("Library/Application Support/pisar")
+            // The platform's per-user application data unless PISAR_DATA says otherwise (B-67).
+            val data = env["PISAR_DATA"]?.let(::File) ?: defaultDataDirectory(os, env, home)
             return AppPaths(
                 data = data,
                 companion =

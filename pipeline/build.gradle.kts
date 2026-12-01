@@ -42,8 +42,9 @@ abstract class PinnedJar : DefaultTask() {
         MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
 }
 
-// sherpa-onnx v2.0.1 (research §1.2): the Java API and the macOS arm64 native libraries. Digests are
-// the release assets' own, as GitHub's API states them.
+// sherpa-onnx v2.0.1 (research §1.2): the Java API, and the native libraries of the OS the build runs on
+// (B-67): one build carries one OS's library, as a jpackage bundle is one OS's anyway. Digests are the
+// release assets' own, as GitHub's API states them.
 val sherpaHome = gradle.gradleUserHomeDir.resolve("caches/pisar/sherpa-onnx-2.0.1")
 val sherpaRelease = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1"
 val sherpaJvm =
@@ -52,11 +53,17 @@ val sherpaJvm =
         sha256.set("8320e2457b6e38dd624fb619d3552e11ef78ffeb394622056126b16f2fd99d12")
         jar.set(sherpaHome.resolve("sherpa-onnx-jvm-2.0.1.jar"))
     }
+val (sherpaPlatform, sherpaNativeSha256) =
+    if (providers.systemProperty("os.name").get().startsWith("Windows")) {
+        "win-x64" to "536f1c09025996a780b22f972b2e56e0e8b2064e1ceb534456ea7eba0a6ae4cd"
+    } else {
+        "osx-aarch64" to "718a4ea4799341146ef9a0cc15daa70e6622ae4a16911952604035f396703499"
+    }
 val sherpaNative =
     tasks.register<PinnedJar>("sherpaNative") {
-        url.set("$sherpaRelease/sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar")
-        sha256.set("718a4ea4799341146ef9a0cc15daa70e6622ae4a16911952604035f396703499")
-        jar.set(sherpaHome.resolve("sherpa-onnx-native-lib-osx-aarch64-2.0.1.jar"))
+        url.set("$sherpaRelease/sherpa-onnx-native-lib-$sherpaPlatform-2.0.1.jar")
+        sha256.set(sherpaNativeSha256)
+        jar.set(sherpaHome.resolve("sherpa-onnx-native-lib-$sherpaPlatform-2.0.1.jar"))
     }
 
 dependencies {
