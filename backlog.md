@@ -62,7 +62,7 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-65](docs/backlog/B-65-ci-on-windows.md) `[ ]` | CI builds and tests on Windows, beside the macOS build | P1 | S | B-60, B-61, B-62, B-63, B-64 |
+| [B-65](docs/backlog/B-65-ci-on-windows.md) `[~]` | CI builds and tests on Windows, beside the macOS build | P1 | S | B-60, B-61, B-62, B-63, B-64 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |

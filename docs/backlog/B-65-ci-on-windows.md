@@ -1,7 +1,7 @@
 ---
 id: B-65
 title: "CI builds and tests on Windows, beside the macOS build"
-status: open
+status: wip
 priority: P1
 size: S
 stage: stage-7-windows
