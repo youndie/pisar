@@ -1,7 +1,7 @@
 ---
 id: B-73
 title: "Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop"
-status: open
+status: wip
 priority: P3
 size: S
 stage: stage-5-ui
