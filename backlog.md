@@ -62,7 +62,7 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-62](docs/backlog/B-62-mcp-token-owner-only-on-windows.md) `[ ]` | The MCP token is its owner's alone on Windows too | P1 | S | - |
+| [B-62](docs/backlog/B-62-mcp-token-owner-only-on-windows.md) `[~]` | The MCP token is its owner's alone on Windows too | P1 | S | - |
 | [B-63](docs/backlog/B-63-app-tests-hold-on-windows.md) `[ ]` | The app's tests hold on Windows: a path with a drive, and no executable bit | P1 | XS | - |
 | [B-64](docs/backlog/B-64-screenshot-goldens-per-os.md) `[ ]` | Screenshot goldens per OS: Windows draws its own glyph edges | P1 | M | - |
 | [B-65](docs/backlog/B-65-ci-on-windows.md) `[ ]` | CI builds and tests on Windows, beside the macOS build | P1 | S | B-60, B-61, B-62, B-63, B-64 |
