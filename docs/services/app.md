@@ -87,6 +87,11 @@ On Windows the wrapper is `gradlew.bat`, and `gradlew.bat :app:run` opens the wi
 `companionResources`, `signCompanion`) feed `prepareAppResources` on macOS only, since SwiftPM
 builds against the macOS SDK; elsewhere the app runs with no companion and logs it as missing.
 
+The screenshot goldens are one set per OS family ([B-64](../backlog/B-64-screenshot-goldens-per-os.md)):
+`src/test/snapshots/` on macOS, `src/test/snapshots-windows/` on Windows, chosen by the OS the build
+runs on. A screen change re-records both (`viddikRecord` on each system); the set it leaves alone stays
+red, and that tells its author.
+
 | Setting | Default | What for |
 |---|---|---|
 | `PISAR_DATA` | ~/Library/Application Support/pisar | the recordings, `pisar.db`, `last-source.json`, `mcp-token` (mode 600; on Windows an ACL of the user alone, [B-62](../backlog/B-62-mcp-token-owner-only-on-windows.md)), `mcp-enabled`, `audio-retention-days`, and the companion's log in logs |

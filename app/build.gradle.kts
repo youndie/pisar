@@ -153,4 +153,9 @@ viddik {
             .asFile.path,
     )
     designStrict.set(false)
+    // A golden is what one renderer draws, and Windows anti-aliases glyphs differently from macOS: each OS
+    // family verifies against its own set (B-64). The Mac's stay in viddik's default, src/test/snapshots.
+    if (providers.systemProperty("os.name").get().startsWith("Windows")) {
+        snapshotsDir.set("src/test/snapshots-windows")
+    }
 }
