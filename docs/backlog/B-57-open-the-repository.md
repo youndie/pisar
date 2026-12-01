@@ -67,6 +67,35 @@ history. Only one path was ever deleted, `FadingEdges.kt`, so history holds noth
 Done already on 2026-11-15: the README describes the current state, and a committed `.pyc` was dropped,
 with `__pycache__/` and `.kotlin/` added to `.gitignore`.
 
+## The re-audit, 2026-12-01
+
+The testers' trial is over, and the owner asked again whether the repository can be opened.
+
+- **Since the first audit:** 5 commits (B-58, B-59 and the testers' update note), 105 files, most of them
+  goldens. No secret, no audio, no path or address in what they add.
+- **Across all 94 commits:**
+  - None of the owner's private repositories is named. The list was taken from GitHub, plus those
+    kept elsewhere.
+  - No IP address in the local network.
+  - The only e-mail is the commit author's, the same as in the open toon-ui.
+- **The home paths in the logs** are not a reason to rewrite history. The owner does not count details
+  of the machine as a leak in his open repositories (decided 2026-10-02).
+- **`reposilite.kotlin.website`** stays as the README describes it, on the same ground.
+- **Still to do before it opens:** the three items above, unchanged.
+  - toon-ui is open under MIT (`youndie/toon-ui`, `LICENSE`), so its assets need only that licence
+    and a line saying where they come from.
+  - Babel's MIT text is still missing beside `babel.min.js`.
+  - There is still no `LICENSE`.
+
+  MIT, which the owner's other open libraries use, is compatible with BSD-3 Concentus, the OFL fonts,
+  MIT Babel and the MIT kit.
+- **The text that only made sense privately:**
+  - `gradle.properties` line 1;
+  - research §3, the licence row;
+  - the README's «Licence»;
+  - this item's status.
+- **The local branch `docs/feature-capture-call`** is a superseded draft. Only `main` is pushed.
+
 ## The question
 
 When is it opened, under which licence, and do the Maven repository and the references above stay as
