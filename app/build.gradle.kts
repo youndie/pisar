@@ -94,6 +94,54 @@ val signCompanion =
         )
     }
 
+// The Windows companion (B-68): companion-windows, built by CMake and MSVC and carried in the bundle's
+// resources as the Swift one is on macOS. The build directory sits under Gradle's home, on a short path:
+// MSBuild's file tracker fails on paths near 260 characters, and it is built from clean every time it is
+// built at all, because that tracker cannot be trusted with headers on long paths (companion-windows §8).
+val onWindows =
+    providers
+        .systemProperty("os.name")
+        .get()
+        .startsWith("Windows")
+val windowsCompanionSource = rootProject.layout.projectDirectory.dir("companion-windows")
+val windowsCompanionBuild = gradle.gradleUserHomeDir.resolve("caches/pisar/companion-windows")
+val windowsCompanionExe = windowsCompanionBuild.resolve("Release/pisar-companion.exe")
+
+val configureCompanionWindows =
+    tasks.register<Exec>("configureCompanionWindows") {
+        description = "Configures the Windows companion's CMake build"
+        inputs.file(windowsCompanionSource.file("CMakeLists.txt"))
+        outputs.file(windowsCompanionBuild.resolve("CMakeCache.txt"))
+        commandLine("cmake", "-S", windowsCompanionSource.asFile.path, "-B", windowsCompanionBuild.path, "-A", "x64")
+    }
+
+val buildCompanionWindows =
+    tasks.register<Exec>("buildCompanionWindows") {
+        description = "Builds the Windows capture companion and its tests"
+        dependsOn(configureCompanionWindows)
+        inputs.dir(windowsCompanionSource.dir("src"))
+        inputs.dir(windowsCompanionSource.dir("tests"))
+        inputs.file(windowsCompanionSource.file("CMakeLists.txt"))
+        outputs.file(windowsCompanionExe)
+        outputs.file(windowsCompanionBuild.resolve("Release/companion-tests.exe"))
+        commandLine("cmake", "--build", windowsCompanionBuild.path, "--config", "Release", "--clean-first")
+    }
+
+val testCompanionWindows =
+    tasks.register<Exec>("testCompanionWindows") {
+        description = "Runs the Windows companion's tests: the fixtures, the session, the binary on real pipes"
+        dependsOn(buildCompanionWindows)
+        commandLine(windowsCompanionBuild.resolve("Release/companion-tests.exe").path)
+    }
+
+val companionWindowsResources =
+    tasks.register<Copy>("companionWindowsResources") {
+        description = "Puts the Windows companion where the bundle's resources come from"
+        dependsOn(buildCompanionWindows)
+        from(windowsCompanionExe)
+        into(layout.buildDirectory.dir("bundle-resources/windows-x64"))
+    }
+
 compose.desktop {
     application {
         mainClass = "io.github.youndie.pisar.app.MainKt"
@@ -139,6 +187,16 @@ compose.desktop {
 
 if (onMac) {
     tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionResources, signCompanion) }
+}
+
+if (onWindows) {
+    tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(companionWindowsResources) }
+    // RealCompanionTest runs against the companion of the OS the tests run on.
+    tasks.named<Test>("test") {
+        dependsOn(buildCompanionWindows)
+        systemProperty("pisar.companion", windowsCompanionExe.path)
+    }
+    tasks.named("check") { dependsOn(testCompanionWindows) }
 }
 
 // Screenshots of the designed states (B-27): a fixture per state a screen document ticks and names in its
