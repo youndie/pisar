@@ -99,7 +99,6 @@ fun stageLine(
         }
     val where =
         when {
-            stage == PipelineStage.VoiceMatching -> "появится с профилями голосов"
             stage.ordinal < state.stage.ordinal -> "готово"
             stage == state.stage -> "${(state.fraction * 100).toInt()} %"
             else -> "ждёт"

@@ -233,6 +233,9 @@ class Processor(
                         }
                     }
                 }
+            // The store matches the meeting's voices against the profiles as it imports it (B-19): that is
+            // the third stage, and the panel says so while it runs (B-56).
+            mutable.value = ProcessingState.Working(recording, PipelineStage.VoiceMatching, 0.0, waiting())
             val id = store.import(recording)
             mutable.value = ProcessingState.Done(recording, id, transcript.segments.size, transcript.voices.size)
             compress(recording, id)

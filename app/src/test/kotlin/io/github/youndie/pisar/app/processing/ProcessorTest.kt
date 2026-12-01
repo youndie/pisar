@@ -6,6 +6,7 @@ import io.github.youndie.pisar.pipeline.ModelException
 import io.github.youndie.pisar.pipeline.ModelFile
 import io.github.youndie.pisar.pipeline.ModelPackage
 import io.github.youndie.pisar.pipeline.ModelStore
+import io.github.youndie.pisar.pipeline.PipelineStage
 import io.github.youndie.pisar.pipeline.Recognized
 import io.github.youndie.pisar.pipeline.Recognizer
 import io.github.youndie.pisar.pipeline.Turn
@@ -216,6 +217,21 @@ class ProcessorTest {
         processor.installModels()
         processor.await { it is ProcessingState.Done && it.recording == second }
         assertEquals(emptyList(), processor.waiting.value)
+    }
+
+    @Test
+    fun `the voices are matched while the store imports the meeting, and the panel is told so`() {
+        installAll()
+        val processor = processor()
+        val rec = recording("20261113-100000-aaaa0009")
+        // The store's import is synchronized on it: holding it keeps the processor at the import.
+        synchronized(store) {
+            processor.process(rec)
+            val matching = processor.await { it is ProcessingState.Working && it.stage == PipelineStage.VoiceMatching }
+            assertIs<ProcessingState.Working>(matching)
+            assertEquals(emptyList(), store.meetings().map { it.id }.filter { it == rec.name })
+        }
+        processor.await { it is ProcessingState.Done && it.recording == rec }
     }
 
     @Test
