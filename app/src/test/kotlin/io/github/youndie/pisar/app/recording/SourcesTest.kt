@@ -91,13 +91,16 @@ class SourcesTest {
         val app = File("C:\\work\\pisar\\app")
         assertEquals(bundled, AppPaths.fromEnvironment(emptyMap(), home, app, resources, os = "Windows 11").companion)
         val empty = root.resolve("empty-windows").apply { mkdirs() }
+        // Built from the same parts as the code builds it, so the test holds wherever it runs: on macOS a
+        // File joins "C:\Users\someone" and ".gradle" with a slash (B-68, the first macOS run).
+        val built = "caches/pisar/companion-windows/Release/pisar-companion.exe"
         assertEquals(
-            File("C:\\Users\\someone\\.gradle\\caches\\pisar\\companion-windows\\Release\\pisar-companion.exe"),
+            home.resolve(".gradle").resolve(built),
             AppPaths.fromEnvironment(emptyMap(), home, app, empty, os = "Windows 11").companion,
         )
         val gradleHome = mapOf("GRADLE_USER_HOME" to "D:\\g")
         assertEquals(
-            File("D:\\g\\caches\\pisar\\companion-windows\\Release\\pisar-companion.exe"),
+            File("D:\\g").resolve(built),
             AppPaths.fromEnvironment(gradleHome, home, app, empty, os = "Windows 11").companion,
         )
     }
