@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (15)
+## Open (14)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -66,12 +66,11 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[~]` | The processing panel's voice-matching line says what happens now that profiles exist | P3 | S | - |
 | [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[ ]` | The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows | P3 | S | - |
 | [B-72](docs/backlog/B-72-the-kits-search-hint-on-windows.md) `[ ]` | The library's search hint is the kit's «⌘K», on Windows too | P3 | S | - |
 | [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[ ]` | Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop | P3 | S | - |
 
-## Closed (58)
+## Closed (59)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -133,6 +132,7 @@ measurement that caused it.
 - [B-48](docs/backlog/B-48-settings-drawn.md) `[x]` - Settings drawn to the design: Default, ModelDownloading, McpOff, McpOn, PermissionMissing
 - [B-52](docs/backlog/B-52-naming-sheet.md) `[x]` - Speakers_Naming: the sheet that names a voice
 - [B-53](docs/backlog/B-53-setup-sheet.md) `[x]` - Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed
+- [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[x]` - The processing panel's voice-matching line says what happens now that profiles exist
 - [B-58](docs/backlog/B-58-naming-sheet-long-lines-and-fragment.md) `[x]` - «Кто это?» holds a long line on screen and plays the voice's fragment
 - [B-59](docs/backlog/B-59-rename-a-meeting.md) `[x]` - A saved meeting can be renamed
 
