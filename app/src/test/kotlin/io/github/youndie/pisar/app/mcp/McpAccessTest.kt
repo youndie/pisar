@@ -8,6 +8,9 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.AclEntryType
+import java.nio.file.attribute.AclFileAttributeView
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
 import kotlin.test.AfterTest
@@ -27,6 +30,20 @@ class McpAccessTest {
     private val clock = { Instant.parse("2026-11-13T12:00:00Z") }
 
     private fun access() = McpAccess(data, store, port = 0, now = clock).also { opened += it }
+
+    /**
+     * `rw-------` where the file system is POSIX; on Windows the ACL is one allow entry, the user the tests
+     * run as. The ACL lists inherited entries too, so one entry means none was inherited (B-62).
+     */
+    private fun assertOwnersAlone(file: Path) {
+        if ("posix" in file.fileSystem.supportedFileAttributeViews()) {
+            assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)))
+            return
+        }
+        val acl = Files.getFileAttributeView(file, AclFileAttributeView::class.java).acl
+        val user = file.fileSystem.userPrincipalLookupService.lookupPrincipalByName(System.getProperty("user.name"))
+        assertEquals(listOf(AclEntryType.ALLOW to user), acl.map { it.type() to it.principal() })
+    }
 
     @AfterTest
     fun close() {
@@ -78,8 +95,7 @@ class McpAccessTest {
         val second = access()
         second.restore()
         assertEquals(token, assertIs<McpState.On>(second.state.value).token)
-        val mode = PosixFilePermissions.toString(Files.getPosixFilePermissions(data.resolve("mcp-token").toPath()))
-        assertEquals("rw-------", mode)
+        assertOwnersAlone(data.resolve("mcp-token").toPath())
 
         second.turnOff()
         val third = access()
