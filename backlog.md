@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (11)
+## Open (12)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -66,6 +66,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-74](docs/backlog/B-74-first-public-release.md) `[~]` | The first public release: a GitHub release with the disk image and the MSI | P2 | S | - |
 
 ## Closed (62)
 
