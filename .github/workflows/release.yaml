@@ -23,9 +23,11 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+      # Microsoft's build, not Temurin: Temurin 25 ships no jmods (JEP 493), and a runtime linked from such a
+      # JDK cannot carry jdk.jlink, which `includeAllModules` asks for. B-70 built its MSI with this JDK.
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: microsoft
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
 
