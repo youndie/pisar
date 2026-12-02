@@ -1,6 +1,6 @@
 # docs — pisar
 
-pisar (a working name) is a macOS desktop app that records calls from the local machine without
+pisar (a working name) is a desktop app for macOS and Windows that records calls from the local machine without
 joining them, transcribes and diarizes them locally, and serves the transcripts to agents over MCP.
 The documentation is layered; links run top to bottom.
 
@@ -34,6 +34,70 @@ observed in use (research D17).
 
 **Backlog** — [backlog.md](../backlog.md): the index and the decisions; the items themselves are
 one file each in [`backlog/`](backlog/), cited as `[B-03](backlog/B-03-rq1-capture.md)`.
+
+## Building and releasing
+
+Builds use JDK 25. Dependencies come from Maven Central and from a public Maven repository at
+`reposilite.kotlin.website`, which hosts the owner's libraries: the Gradle conventions, the toon-ui
+kit, and the window frame.
+
+**macOS** also needs Xcode with Swift 6, for the capture companion:
+
+```bash
+make build      # the four Kotlin modules and the Swift companion, with their tests
+make install    # build, sign with your Apple Development identity, put in /Applications
+make dmg        # a disk image of that build
+make check      # the documentation gate
+```
+
+**Windows** also needs CMake and Visual Studio's C++ build tools, for the capture companion:
+
+```bat
+gradlew.bat build
+gradlew.bat :app:packageMsi
+```
+
+### Releasing
+
+A release starts when someone pushes a tag `v<version>` that matches `version` in `gradle.properties`:
+
+1. CI builds the MSI on Windows, checks what it holds, and makes a draft release with the MSI attached
+   ([release.yaml](../.github/workflows/release.yaml)).
+2. On the owner's Mac, `make release-dmg` builds the disk image from that tag and attaches it to the
+   draft. CI cannot build this one, because the image is signed with the owner's identity.
+3. The owner publishes the draft.
+
+## How it is put together
+
+```
+ companion-macos (Swift)            app (Compose Desktop, JVM)
+ companion-windows (C++)
+ the call + the microphone  ──▶   recorder ──▶ pipeline ──▶ store ──▶ mcp
+ stdin/stdout frames              window, menu bar     (sherpa-onnx)   (SQLite)   (HTTP on loopback)
+```
+
+| Module | What it owns |
+|---|---|
+| [`companion-macos/`](services/companion-macos.md) | The Swift process that taps the call and the microphone through Core Audio, and streams both to the app |
+| [`companion-windows/`](services/companion-windows.md) | The same, over WASAPI process loopback, for Windows |
+| [`app/`](services/app.md) | The window and the menu bar item, the recorder, processing, playback, and the installers |
+| [`pipeline/`](services/pipeline.md) | Turning a recording into a transcript with speakers; the models' manifest; Ogg Opus |
+| [`store/`](services/store.md) | Meetings, speakers, voice profiles, segments, and the search index, in one SQLite file |
+| [`mcp/`](services/mcp.md) | The MCP server and its five tools |
+| `protocol/` | Recorded fixtures of the protocol between the app and a companion |
+| `reference/design/` | The frozen design, with one reference PNG per state for the screenshot tests |
+| `spikes/` | The research spikes, kept as evidence in separate builds |
+
+## Licences
+
+pisar is MIT-licensed; see [LICENSE](../LICENSE). Vendored code keeps its own licence:
+
+- `pipeline/src/main/java/org/concentus/`: Concentus, a Java port of libopus, under BSD-3-Clause
+  (`pipeline/src/main/resources/META-INF/concentus/LICENSE`).
+- `reference/design/fonts/`: the typefaces, each with its OFL text beside it.
+- `reference/design/vendor/`: React and ReactDOM under MIT, with the licence in their headers, and Babel
+  standalone under MIT, in its `LICENSE` file.
+- `reference/design/project/`: the toon-ui files, under MIT (`reference/design/LICENSE-toon-ui`).
 
 ## Conventions
 
