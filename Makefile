@@ -92,7 +92,7 @@ report: docs-report
 
 # The product build: the four Gradle modules and the Swift companion, with their tests. Not part of
 # `check`, which is the documentation gate; CI runs both (.github/workflows/build.yaml).
-.PHONY: build package app dmg install references references-check
+.PHONY: build package app dmg release-dmg install references references-check
 build:
 	./gradlew build
 	cd companion-macos && swift build && swift test
@@ -114,6 +114,11 @@ app:
 # Gatekeeper refuses it there until its owner allows it once; the note says how.
 dmg: app
 	app/macos/make-dmg.sh app/build/compose/binaries/main/app/pisar.app app/build/dist
+
+# The release's disk image (B-74): `make dmg` from the commit the tag v<version> names, attached to the
+# draft release that pushing the tag made with the MSI (.github/workflows/release.yaml).
+release-dmg:
+	scripts/release-dmg.sh
 
 # An update (B-31): `make app`, then the installed app replaced - in /Applications, or PISAR_INSTALL_DIR.
 # The data directory is not touched; a build the installed app's grants would not carry over to is

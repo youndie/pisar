@@ -1,0 +1,77 @@
+# The release (B-74). A pushed tag v<version> builds the MSI on Windows, checks what it holds, and makes a
+# draft release with it. The disk image is built on the owner's Mac and attached by `make release-dmg`,
+# because it is signed with the owner's Apple Development identity (docs/services/app.md §3b); the owner
+# publishes the draft once both are there.
+#
+# Run by hand (workflow_dispatch), it builds and checks the MSI and keeps it as the run's artifact, with no
+# release: a rehearsal before a tag.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  msi:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: The version, and the tag naming it
+        run: |
+          $version = (Select-String -Path gradle.properties -Pattern '^version=(.+)$').Matches[0].Groups[1].Value.Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "the tag is $env:GITHUB_REF_NAME, gradle.properties says $version"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - run: .\gradlew.bat :app:packageMsi
+
+      # What B-70 checked by hand: extracted without installing, the MSI holds the app, its companion and
+      # the pipeline's Windows native library.
+      - name: The MSI holds the app, the companion and the native library
+        run: |
+          $msi = Get-ChildItem app/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          $asset = "pisar-$env:VERSION-windows-x64.msi"
+          Copy-Item $msi.FullName $asset
+          $dir = Join-Path $env:RUNNER_TEMP 'msi'
+          $run = Start-Process msiexec.exe -ArgumentList "/a `"$((Resolve-Path $asset).Path)`" /qn TARGETDIR=`"$dir`"" -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "msiexec /a exited $($run.ExitCode)" }
+          foreach ($file in 'pisar.exe', 'pisar-companion.exe', 'sherpa-onnx-native-lib-win-x64-*.jar') {
+            $found = Get-ChildItem -Path $dir -Recurse -Filter $file | Select-Object -First 1
+            if (-not $found) { throw "the MSI holds no $file" }
+            "$file -> $($found.FullName.Substring($dir.Length))"
+          }
+          "ASSET=$asset" >> $env:GITHUB_ENV
+
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: msi
+          path: ${{ env.ASSET }}
+
+      - name: A draft release with the MSI
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --draft --verify-tag --title "pisar $env:VERSION" `
+              --notes "The disk image for macOS follows from the owner's Mac (make release-dmg)."
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          }
+          gh release upload $env:GITHUB_REF_NAME $env:ASSET --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }

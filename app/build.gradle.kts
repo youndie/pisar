@@ -151,9 +151,18 @@ compose.desktop {
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
             )
             packageName = "pisar"
-            // jpackage on macOS refuses a first number of 0. `pisar.packageVersion` builds another one, which
-            // is how an MSI upgrading the last is made (B-70).
-            packageVersion = providers.gradleProperty("pisar.packageVersion").getOrElse("1.0.0")
+            // jpackage on macOS refuses a first number of 0, so the installers carry the product's version
+            // with its first number one higher: 0.1.0 is 1.1.0 (B-74). It only grows, which an MSI upgrade
+            // needs (B-70). `pisar.packageVersion` builds another one.
+            packageVersion =
+                providers
+                    .gradleProperty("pisar.packageVersion")
+                    .orElse(
+                        providers.gradleProperty("version").map { product ->
+                            val (major, minor, patch) = product.split('.')
+                            "${major.toInt() + 1}.$minor.$patch"
+                        },
+                    ).get()
             description = "Records calls on this computer, transcribes them here, and serves them to agents"
             vendor = "youndie"
             // The store, MCP's HTTP client and server, Lucene and the native libraries reach for modules
