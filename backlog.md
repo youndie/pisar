@@ -51,7 +51,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (12)
+## Open (11)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -66,9 +66,8 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-74](docs/backlog/B-74-first-public-release.md) `[~]` | The first public release: a GitHub release with the disk image and the MSI | P2 | S | - |
 
-## Closed (62)
+## Closed (63)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -139,6 +138,7 @@ measurement that caused it.
 
 - [B-30](docs/backlog/B-30-signed-notarized-build.md) `[x]` - A build signed for this Mac installs and records here
 - [B-57](docs/backlog/B-57-open-the-repository.md) `[x]` - The repository can be made public: what stands in the way, audited
+- [B-74](docs/backlog/B-74-first-public-release.md) `[x]` - The first public release: a GitHub release with the disk image and the MSI
 
 **Windows: the build and the tests, CI, a companion over WASAPI, the pipeline, the MSI**
 
