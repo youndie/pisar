@@ -1,7 +1,7 @@
 ---
 id: B-74
 title: "The first public release: a GitHub release with the disk image and the MSI"
-status: wip
+status: done
 priority: P2
 size: S
 stage: stage-6-ship
@@ -34,3 +34,21 @@ hand (B-70). The README tells a visitor how to build both, not where to get them
 - AC: the README says where to download pisar and how to install and update it on each system.
 - Anchors: `.github/workflows/release.yaml`, `scripts/release-dmg.sh`, `app/build.gradle.kts`,
   `app/macos/make-dmg.sh`, `README.md`.
+
+## Done, 2026-12-02
+
+- **The rehearsal found that Temurin 25 cannot build the MSI.** It ships no jmods (JEP 493), and jlink
+  from such a JDK refuses `jdk.jlink`, which `includeAllModules` asks for: `createRuntimeImage` failed on
+  windows-2025, and the Windows host's Temurin 25.0.1 printed the same refusal. B-70's MSI had been built
+  with Microsoft's JDK 25, the host's `JAVA_HOME`, which ships them; the release job now sets that one up
+  (#20). The macOS build uses the Mac's own JDK and is not affected.
+- **`v0.1.0` was released** on 2026-12-02 from `f9a93c1`:
+  [the release](https://github.com/youndie/pisar/releases/tag/v0.1.0).
+  - `pisar-0.1.0-windows-x64.msi`, 137,953,984 bytes, built by the tag's run. Extracted with
+    `msiexec /a`, it held `pisar\pisar.exe`, `pisar\app\resources\pisar-companion.exe` and
+    `sherpa-onnx-native-lib-win-x64-2.0.1-….jar`.
+  - `pisar-0.1.0-macos-arm64.dmg`, 157,641,490 bytes, attached by `make release-dmg`. Mounted, its bundle
+    verified with `codesign --verify --deep --strict`, carried version 1.1.0 and an executable companion.
+  - `make release-dmg` refused a dirty tree before building anything.
+- **Not checked:** the released MSI installed on a Windows machine, and the released image on a Mac
+  that has never seen pisar. Both are the same builds as B-70's and B-30's paths, from the tagged commit.
