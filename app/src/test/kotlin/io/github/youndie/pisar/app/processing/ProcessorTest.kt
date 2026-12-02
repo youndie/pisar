@@ -282,7 +282,12 @@ class ProcessorTest {
         processor().process(dir)
         val id = dir.name
         val deadline = System.nanoTime() + 10_000_000_000
-        while (System.nanoTime() < deadline && store.audio(id).none { it.file.name == "call.opus" }) Thread.sleep(5)
+        // The store follows the Opus file before its WAV goes (RecordingCompression), so wait for both.
+        while (System.nanoTime() < deadline &&
+            (store.audio(id).none { it.file.name == "call.opus" } || dir.resolve("call.wav").exists())
+        ) {
+            Thread.sleep(5)
+        }
         val audio = store.audio(id).single()
         assertEquals(dir.resolve("call.opus").absolutePath, audio.file.absolutePath)
         assertEquals(dir.resolve("call.opus").length(), audio.bytes)
