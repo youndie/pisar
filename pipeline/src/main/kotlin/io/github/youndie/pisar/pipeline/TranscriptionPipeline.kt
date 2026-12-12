@@ -207,7 +207,12 @@ public class TranscriptionPipeline(
             total += pieces.last().size
         }
         if (total < rate) return null
-        val audio = FloatArray(total).also { a -> pieces.fold(0) { at, p -> p.copyInto(a, at).let { at + p.size } } }
+        val audio = FloatArray(total)
+        var at = 0
+        for (piece in pieces) {
+            piece.copyInto(audio, at)
+            at += piece.size
+        }
         return diarizer!!.embed(audio)
     }
 
