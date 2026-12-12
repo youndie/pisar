@@ -187,7 +187,13 @@ fun NamingSheet(
     var typed by remember(page) { mutableStateOf("") }
     val col = (width - 56.dp - 32.dp) / 2
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) {
+        try {
+            focus.requestFocus()
+        } catch (detached: IllegalStateException) {
+            // The field left before its first frame: there is nothing to focus.
+        }
+    }
     ToonPanel(
         modifier
             .width(width)
