@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -25,9 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import io.github.youndie.pisar.app.companion.ControlMessage
 import io.github.youndie.pisar.app.recording.Capture
@@ -334,7 +335,11 @@ private fun RecordingPanel(
 ) {
     // `PisarRecordingView` (B-47): the state and the stop button, the timer, the title (edited where it
     // stands), the app and when it started; the two meters, the people expected. Roomier above 600 dp.
-    var typed by remember { mutableStateOf(capture.title) }
+    // The caret starts where the value-based field started it: before the title.
+    val title = remember { TextFieldState(capture.title, TextRange.Zero) }
+    val retitle = rememberUpdatedState<(String) -> Unit> { actions.retitle(it) }
+    // The title's Cyrillic in the kit's backing face, as `ToonText` sets it (B-39).
+    val backed = rememberUpdatedState(TITLE_SPEC.backed(title.text.toString()))
     val c = Toon.colors
     val tag =
         when {
@@ -400,17 +405,13 @@ private fun RecordingPanel(
                 ) {
                     Box(Modifier.weight(1f, fill = false).testTag("panel-title")) {
                         BasicTextField(
-                            typed,
-                            {
-                                typed = it
-                                actions.retitle(it)
-                            },
-                            Modifier,
+                            state = title,
+                            modifier = Modifier,
                             enabled = !stopping,
-                            singleLine = true,
+                            inputTransformation = remember { ReportEdits(retitle) },
                             textStyle = TITLE_SPEC.textStyle.copy(color = c.text),
-                            // The title's Cyrillic in the kit's backing face, as `ToonText` sets it (B-39).
-                            visualTransformation = backedTitle(typed),
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            outputTransformation = remember { BackedTitle(backed) },
                         )
                     }
                     ToonIcon(ToonIcons.Edit, contentDescription = "Переименовать", size = 20.dp, color = c.textMuted)
@@ -509,13 +510,6 @@ private val TITLE_SPEC = ToonTypeSpec(26f, 31f, 400, display = true)
 /** The app the capture records, as the library names it: «Zoom» for `app:us.zoom.xos`. */
 private fun appOf(capture: Capture): String =
     sourceName(capture.source.id).takeIf { it != capture.source.id } ?: capture.source.label()
-
-/** [title] drawn with its Cyrillic in the kit's backing face; any other text as it is typed. */
-@Composable
-private fun backedTitle(title: String): VisualTransformation {
-    val backed = TITLE_SPEC.backed(title)
-    return VisualTransformation { t -> TransformedText(if (t.text == title) backed else t, OffsetMapping.Identity) }
-}
 
 /** This Mac's wall clock and zone, which a fixture stops, as it stops [LocalNanoClock]. */
 val LocalWallClock = staticCompositionLocalOf<() -> ZonedDateTime> { ZonedDateTime::now }

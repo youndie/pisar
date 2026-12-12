@@ -21,11 +21,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,11 +45,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -239,57 +238,61 @@ private fun MeetingTitle(
         }
         return
     }
-    var typed by remember(title) { mutableStateOf(TextFieldValue(shown, TextRange(0, shown.length))) }
+    val typed = remember(title) { TextFieldState(shown, TextRange(0, shown.length)) }
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
 
     fun done(keep: Boolean) {
         if (!editing) return
         editing = false
-        val clean = typed.text.trim()
+        val clean = typed.text.toString().trim()
         if (keep && clean.isNotEmpty() && clean != shown) {
             shown = clean
             onRetitle(clean)
         }
     }
-    val backed = TITLE.backed(shown)
+    // The title's Cyrillic in the kit's backing face while it is as it was, as the recording panel does (B-39).
+    val backed = rememberUpdatedState(TITLE.backed(shown))
     BasicTextField(
-        value = typed,
-        onValueChange = { v: TextFieldValue -> typed = v },
-        Modifier
-            .fillMaxWidth()
-            .testTag("meeting-title-edit")
-            .focusRequester(focus)
-            .onFocusChanged {
-                if (focused && !it.isFocused) done(keep = true)
-                focused = it.isFocused
-            }.onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
-                    Key.Enter, Key.NumPadEnter -> {
-                        done(keep = true)
-                        true
-                    }
+        state = typed,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("meeting-title-edit")
+                .focusRequester(focus)
+                .onFocusChanged {
+                    if (focused && !it.isFocused) done(keep = true)
+                    focused = it.isFocused
+                }.onPreviewKeyEvent { e ->
+                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (e.key) {
+                        Key.Enter, Key.NumPadEnter -> {
+                            done(keep = true)
+                            true
+                        }
 
-                    Key.Escape -> {
-                        done(keep = false)
-                        true
-                    }
+                        Key.Escape -> {
+                            done(keep = false)
+                            true
+                        }
 
-                    else -> {
-                        false
+                        else -> {
+                            false
+                        }
                     }
-                }
-            },
-        singleLine = true,
+                },
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = TITLE.textStyle.copy(color = c.text),
         cursorBrush = SolidColor(c.text),
-        // The title's Cyrillic in the kit's backing face while it is as it was, as the recording panel does (B-39).
-        visualTransformation = { t: AnnotatedString ->
-            TransformedText(if (t.text == shown) backed else t, OffsetMapping.Identity)
-        },
+        outputTransformation = remember { BackedTitle(backed) },
     )
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) {
+        try {
+            focus.requestFocus()
+        } catch (detached: IllegalStateException) {
+            // The field left before its first frame: there is nothing to focus.
+        }
+    }
 }
 
 /** What the meeting view shows. */
