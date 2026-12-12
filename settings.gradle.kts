@@ -14,7 +14,7 @@ pluginManagement {
 }
 
 plugins {
-    id("io.github.youndie.sborka.settings") version "0.5.0.135"
+    id("io.github.youndie.sborka.settings") version "0.5.0.142"
 }
 
 // appframe's builds after 0.3.0 are published here only, every push to its main (B-26 takes 0.3.1.47 for
