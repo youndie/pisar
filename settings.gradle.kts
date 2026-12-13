@@ -4,12 +4,15 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
-        mavenCentral()
-        gradlePluginPortal()
+        // First, and filtered: an error from any repository in front of it (Central answers GitHub
+        // runners 429) fails the plugin lookup as "was not found", with no status code, though the
+        // plugin is right here. See sborka's docs/migration.md.
         // sborka is published here only; pluginManagement is read before any settings plugin applies.
         maven("https://reposilite.kotlin.website/snapshots") {
             content { includeGroupByRegex("io\\.github\\.youndie.*") }
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
 }
 
