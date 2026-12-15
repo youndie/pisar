@@ -8,7 +8,7 @@ let out = FileHandle.standardOutput
 let writer = DispatchQueue(label: "pisar.companion.stdout")
 func log(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
 
-let session = CompanionSession(sources: liveSources, inputs: liveInputs, backend: CoreAudioCapture()) { frame in
+let session = CompanionSession(sources: liveSources, inputs: liveInputs, backend: CoreAudioCapture(), micHolders: liveMicHolders) { frame in
     writer.async {
         do { out.write(try frame.encoded()) } catch { log("could not encode \(frame): \(error)") }
     }
@@ -34,4 +34,9 @@ Thread.detachNewThread {
     writer.sync {}
     exit(0)
 }
+// Who holds a microphone, once a second; the session looks only while it records (B-76).
+let watch = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "pisar.companion.microphones"))
+watch.schedule(deadline: .now() + 1, repeating: 1)
+watch.setEventHandler { session.watchMicrophones(nowNanos: DispatchTime.now().uptimeNanoseconds) }
+watch.resume()
 RunLoop.main.run()

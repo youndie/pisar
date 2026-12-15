@@ -66,4 +66,15 @@ std::vector<ControlMessage::Source> groupSources(const std::vector<ProcessInfo>&
     return out;
 }
 
+std::set<std::uint32_t> micHolders(const std::vector<ProcessInfo>& processes, const std::set<std::uint32_t>& excluding,
+                                   std::uint32_t ourParent) {
+    std::set<std::uint32_t> out;
+    for (const auto& p : processes) {
+        if (!p.capturing || p.pid == 0 || excluding.count(p.pid)) continue;
+        if (ourParent != 0 && p.parentPid == ourParent) continue;
+        out.insert(p.pid);
+    }
+    return out;
+}
+
 }  // namespace pisar

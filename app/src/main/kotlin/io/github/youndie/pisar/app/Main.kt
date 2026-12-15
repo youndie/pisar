@@ -50,6 +50,7 @@ import io.github.youndie.pisar.app.recording.Recorder
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
 import io.github.youndie.pisar.app.storage.AudioRetention
+import io.github.youndie.pisar.app.ui.CallEndedDialog
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.Host
 import io.github.youndie.pisar.app.ui.LibrarySidebar
@@ -184,6 +185,7 @@ fun main() {
         val actions = remember { ControllerActions(controller, scope) }
         val state by controller.state.collectAsState()
         val levels by controller.levels.collectAsState()
+        val callEnded by controller.callEnded.collectAsState()
         var windowVisible by remember { mutableStateOf(true) }
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
@@ -401,6 +403,14 @@ fun main() {
                         }
                     },
                 ) {
+                    // «Созвон закончен?» (B-76): the window is usually hidden while a call runs, so it comes
+                    // forward to ask.
+                    LaunchedEffect(callEnded) {
+                        if (callEnded) {
+                            windowVisible = true
+                            bringForward(window)
+                        }
+                    }
                     LaunchedEffect(window) {
                         val min = WindowLayout.Minimum
                         window.minimumSize = Dimension(min.width.value.toInt(), min.height.value.toInt())
@@ -647,6 +657,9 @@ fun main() {
                             }
                         }
                         peopleDialog?.let { PeopleDialogView(it, onCancel = { peopleDialog = null }) }
+                        if (callEnded && running) {
+                            CallEndedDialog(onStop = actions::stop, onKeep = controller::keepRecording)
+                        }
                         naming?.let { sheet ->
                             val id = open
                             // The voice's fragment plays on the meeting's own player (B-58): the sheet reads
@@ -802,4 +815,26 @@ internal fun ToonTitleBarColors(content: @Composable () -> Unit) {
         typography = Typography(labelLarge = ToonTypeScale.Title.textStyle.copy(fontSize = 15.sp)),
         content = content,
     )
+}
+
+/**
+ * The window in front of the call application. macOS brings a background application forward only when
+ * it asks as an application; on Windows a background process may not take the foreground, so the window
+ * is put on top for a moment instead.
+ */
+private fun bringForward(window: java.awt.Window) {
+    if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.APP_REQUEST_FOREGROUND)) {
+        Desktop.getDesktop().requestForeground(true)
+    }
+    (window as? java.awt.Frame)?.let {
+        if (it.extendedState and java.awt.Frame.ICONIFIED !=
+            0
+        ) {
+            it.extendedState = java.awt.Frame.NORMAL
+        }
+    }
+    window.isAlwaysOnTop = true
+    window.toFront()
+    window.isAlwaysOnTop = false
+    window.requestFocus()
 }

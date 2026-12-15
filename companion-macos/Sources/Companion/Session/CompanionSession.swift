@@ -2,7 +2,9 @@ import Foundation
 
 /// The companion's side of the conversation (endpoint-companion-protocol): answers the app's control
 /// messages, forwards audio, and turns flat levels into `silent` and `sound`; for the setup sheet it
-/// lists the inputs and monitors one microphone as `level` events alone (protocol 0.2). It writes
+/// lists the inputs and monitors one microphone as `level` events alone (protocol 0.2). While it records,
+/// `watchMicrophones` — called about once a second by the executable — turns the other processes'
+/// hold on a microphone into `micReleased` and `micTaken` (protocol 0.3, B-76). It writes
 /// nothing itself: every frame goes to `emit`, which the executable serialises onto stdout. One
 /// capture at a time, a recording or a monitor: `stop` ends whichever runs.
 public final class CompanionSession {
@@ -17,14 +19,19 @@ public final class CompanionSession {
     private let meterLock = NSLock()
     private var watchers: [AudioFrame.Channel: SilenceWatcher] = [:]
     private let watcherLock = NSLock()
+    private let micHolders: () -> Set<Int32>
+    private var micWatcher: MicWatcher?
+    private let micLock = NSLock()
 
     public init(
         sources: @escaping () -> [ControlMessage.Source],
         inputs: @escaping () -> [ControlMessage.Input] = { [] },
         backend: CaptureBackend,
         silenceWindowSeconds: Double = 10,
+        micHolders: @escaping () -> Set<Int32> = { [] },
         emit: @escaping (WireFrame) -> Void
     ) {
+        self.micHolders = micHolders
         self.sources = sources
         self.inputs = inputs
         self.backend = backend
@@ -55,6 +62,7 @@ public final class CompanionSession {
                 recording = false
                 monitoring = false
             }
+            setMicWatcher(nil)
             emit(.control(.stopped(id: message.id ?? 0)))
         default:
             emit(.control(.error(id: message.id, code: "unknown_type", message: "unknown message type \(message.type)")))
@@ -68,6 +76,32 @@ public final class CompanionSession {
             recording = false
             monitoring = false
         }
+        setMicWatcher(nil)
+    }
+
+    /// One look at who holds a microphone, at `nowNanos` on a monotonic clock; only while recording.
+    public func watchMicrophones(nowNanos: UInt64) {
+        micLock.lock()
+        guard micWatcher != nil else {
+            micLock.unlock()
+            return
+        }
+        micLock.unlock()
+        let holders = micHolders()
+        micLock.lock()
+        let event = micWatcher?.update(holders: holders, nowNanos: nowNanos)
+        micLock.unlock()
+        switch event {
+        case .released: emit(.control(.micReleased()))
+        case .taken: emit(.control(.micTaken()))
+        case nil: break
+        }
+    }
+
+    private func setMicWatcher(_ watcher: MicWatcher?) {
+        micLock.lock()
+        micWatcher = watcher
+        micLock.unlock()
     }
 
     private func start(_ message: ControlMessage) {
@@ -92,6 +126,7 @@ public final class CompanionSession {
             return
         }
         recording = true
+        setMicWatcher(MicWatcher())
         emit(.control(.started(id: id)))
     }
 

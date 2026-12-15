@@ -72,6 +72,8 @@ class WireProtocolTest {
             ),
             WireFrame.Control(ControlMessage.monitoring(id = 5)),
             WireFrame.Control(ControlMessage.level(channel = "microphone", peak = 0.5f)),
+            WireFrame.Control(ControlMessage.micReleased()),
+            WireFrame.Control(ControlMessage.micTaken()),
         )
 
     private fun List<WireFrame>.bytes(): ByteArray = fold(ByteArray(0)) { acc, frame -> acc + frame.encoded() }

@@ -98,6 +98,8 @@ std::vector<WireFrame> companionStream() {
         ControlMessage::inputsList(4, {{"BuiltInMicrophoneDevice", "MacBook Pro Microphone", true}, {"AppleUSBAudioEngine:Jabra", "Jabra Evolve2", false}}),
         ControlMessage::monitoring(5),
         ControlMessage::level("microphone", 0.5f),
+        ControlMessage::micReleased(),
+        ControlMessage::micTaken(),
     };
 }
 
@@ -228,9 +230,9 @@ struct Recorder {
 const std::vector<ControlMessage::Input> kInputs{{"BuiltInMicrophoneDevice", "MacBook Pro Microphone", true},
                                                  {"AppleUSBAudioEngine:Jabra", "Jabra Evolve2", false}};
 
-Session session(FakeCapture& capture, Recorder& out, double window = 10) {
+Session session(FakeCapture& capture, Recorder& out, double window = 10, std::function<std::set<std::uint32_t>()> holders = {}) {
     return Session([] { return std::vector<ControlMessage::Source>{{"system", "All system sound", std::nullopt}}; }, [] { return kInputs; },
-                   capture, [&out](const WireFrame& f) { out.frames.push_back(f); }, window);
+                   capture, [&out](const WireFrame& f) { out.frames.push_back(f); }, window, std::move(holders));
 }
 
 AudioFrame audio(AudioFrame::Channel channel, double seconds, float level) {
@@ -400,6 +402,39 @@ TEST(anUnknownTypeIsAnErrorWithItsId) {
     EXPECT(out.controls().front().code == "unknown_type" && out.controls().front().id == 9);
 }
 
+TEST(aCallApplicationLettingGoOfTheMicrophoneIsReportedWhileRecording) {
+    FakeCapture c;
+    Recorder out;
+    std::set<std::uint32_t> holders{501};
+    auto s = session(c, out, 10, [&] { return holders; });
+    s.handle(ControlMessage::start(2, "system"));
+    for (std::uint64_t t = 0; t <= 12; ++t) s.watchMicrophones(t * 1'000'000'000);
+    holders.clear();
+    for (std::uint64_t t = 13; t <= 20; ++t) s.watchMicrophones(t * 1'000'000'000);
+    holders = {501};
+    s.watchMicrophones(21'000'000'000);
+    std::vector<std::string> types;
+    for (const auto& m : out.controls())
+        if (m.type.rfind("mic", 0) == 0) types.push_back(m.type);
+    EXPECT(types == (std::vector<std::string>{"micReleased", "micTaken"}));
+}
+
+TEST(theMicrophoneIsNotWatchedOutsideARecording) {
+    FakeCapture c;
+    Recorder out;
+    int asked = 0;
+    auto s = session(c, out, 10, [&] {
+        ++asked;
+        return std::set<std::uint32_t>{};
+    });
+    s.watchMicrophones(0);
+    s.handle(ControlMessage::start(2, "system"));
+    s.watchMicrophones(1'000'000'000);
+    s.handle(ControlMessage::stop(3));
+    s.watchMicrophones(2'000'000'000);
+    EXPECT(asked == 1);
+}
+
 // --- The meters ----------------------------------------------------------------------------------
 
 constexpr std::uint64_t kSecond = 1'000'000'000;
@@ -455,6 +490,68 @@ TEST(aQuietIntervalAfterALoudOneReadsQuiet) {
     EXPECT(m.update(1, 100) == 1.0f);
     EXPECT(!m.update(0, 150));
     EXPECT(m.update(0, 200) == 0.0f);
+}
+
+namespace {
+std::vector<MicWatcher::Event> run(MicWatcher& w, const std::set<std::uint32_t>& holders, std::uint64_t from, std::uint64_t to) {
+    std::vector<MicWatcher::Event> out;
+    for (auto t = from; t <= to; ++t)
+        if (auto e = w.update(holders, t * kSecond)) out.push_back(*e);
+    return out;
+}
+using Mic = MicWatcher::Event;
+}  // namespace
+
+TEST(aCallApplicationLettingGoIsReportedOnceAfterFiveSeconds) {
+    MicWatcher w(10, 5);
+    EXPECT(run(w, {501}, 0, 60).empty());
+    EXPECT(run(w, {}, 61, 65).empty());
+    EXPECT(w.update({}, 66 * kSecond) == Mic::Released);
+    EXPECT(run(w, {}, 67, 120).empty());
+}
+
+TEST(takingTheMicrophoneAgainIsReportedAndRearms) {
+    MicWatcher w(10, 5);
+    run(w, {501}, 0, 20);
+    EXPECT(run(w, {}, 21, 30) == std::vector{Mic::Released});
+    EXPECT(w.update({501}, 31 * kSecond) == Mic::Taken);
+    EXPECT(run(w, {}, 32, 40) == std::vector{Mic::Released});
+}
+
+TEST(aShortDropOutIsNotTheEnd) {
+    MicWatcher w(10, 5);
+    run(w, {501}, 0, 20);
+    EXPECT(run(w, {}, 21, 24).empty());
+    EXPECT(run(w, {501}, 25, 40).empty());
+}
+
+TEST(nobodyHoldingTheMicrophoneAsksNothing) {
+    MicWatcher w(10, 5);
+    EXPECT(run(w, {}, 0, 120).empty());
+}
+
+TEST(aProcessThatHeldItBrieflyDoesNotCount) {
+    MicWatcher w(10, 5);
+    EXPECT(run(w, {777}, 0, 8).empty());
+    EXPECT(run(w, {}, 9, 60).empty());
+}
+
+TEST(theEndWaitsForEveryHolder) {
+    MicWatcher w(10, 5);
+    run(w, {501, 502}, 0, 20);
+    EXPECT(run(w, {502}, 21, 40).empty());
+    EXPECT(run(w, {}, 41, 46) == std::vector{Mic::Released});
+}
+
+TEST(pisarsOwnProcessesNeverHoldTheMicrophoneForTheWatch) {
+    std::vector<ProcessInfo> ps{
+        {30, 1, "java.exe", false, true},                // the app
+        {31, 30, "pisar-companion.exe", false, true},    // this companion
+        {32, 30, "pisar-companion.exe", false, true},    // the sheet's monitor
+        {40, 1, "Zoom.exe", true, true},
+        {41, 1, "Spotify.exe", true, false},
+    };
+    EXPECT(micHolders(ps, {31, 30}, 30) == (std::set<std::uint32_t>{40}));
 }
 
 // --- The sources ----------------------------------------------------------------------------------

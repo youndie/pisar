@@ -62,6 +62,10 @@ it costs nothing to get right at capture and cannot be recovered afterwards.
 * Silence is reported, not recorded: after 10 s of a flat level on the call channel the user is told,
   and a recording whose call never had a level stores no meeting.
 * A recording that loses its companion ends with what was captured, and says why.
+* A recording never stops by itself. When every other application that held a microphone during it has
+  let go of it, the window comes forward and asks «Созвон закончен?»: «Остановить» stops it, «Отмена» —
+  or no answer — keeps it, and an application taking the microphone again withdraws the question
+  ([B-76](../backlog/B-76-ask-when-the-call-ends.md)).
 * A gap in capture is kept with the meeting as a gap, never closed up.
 * A meeting gets a title, by default «Созвон 12 ноя, 18:10» — the word for a call, the date and the
   time — and an optional list of the expected others. The owner is always there and is not listed:
@@ -138,6 +142,14 @@ has run on a real call (B-03).
 * **And:** no empty meeting is stored
 * **Automated:** `RecordingControllerTest.capture reports silence instead of recording nothing`
 
+### Scenario: The call ends and the app asks
+* **Given:** a recording is running, and the call application has held the microphone for 10 s or more
+* **When:** it lets go of every microphone for 5 s
+* **Then:** the window comes forward with «Созвон закончен?» over the panel; «Остановить» stops the
+  recording, «Отмена» keeps it, and the call taking the microphone again closes the question
+* **And:** nothing is stopped without an answer
+* **Automated:** `RecordingControllerTest.the call application letting go of the microphone asks, and taking it again withdraws the question`, `RecordingControllerTest.cancel keeps recording, and stopping closes the question`, `companion-macos/Tests/CompanionTests/MicWatcherTests.swift`, `companion-windows/tests/Tests.cpp` — `aCallApplicationLettingGoOfTheMicrophoneIsReportedWhileRecording`; leaving a real Zoom or Meet call is not observed
+
 ### Scenario: No application is playing sound
 * **Given:** no application is playing sound
 * **When:** the user opens the setup sheet
@@ -193,6 +205,9 @@ item that will observe it.
   the application by bundle id takes its helpers in (D13); if it did not, the tap would be silent with
   every permission granted — indistinguishable, from the app's side, from the quirk above. Observed in
   [B-03](../backlog/B-03-rq1-capture.md).
+* **The end of a call is read off the microphone.** A call application that keeps it after the call
+  never asks; one that lets go of it on mute asks mid-call, and «Отмена» answers that. Observed in
+  [B-76](../backlog/B-76-ask-when-the-call-ends.md).
 * **Without headphones the microphone channel also holds the remote voices.** Capture does nothing
   about it; whether anything can is [B-06](../backlog/B-06-rq4-diarization-and-names.md).
 * **The capture path itself is not final.** If RQ1 falls back to ScreenCaptureKit, the permission is

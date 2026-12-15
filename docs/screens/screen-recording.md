@@ -51,6 +51,7 @@ permissions (B-03, research D17).
 | The inputs and the sheet's microphone monitor | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
 | The levels: the meter of every 100 ms, and the bar's decibels | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Levels.kt` |
 | The microphone, the levels and the panel's edits through the controller | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingLevelsTest.kt` |
+| «Созвон закончен?» over the panel | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/CallEndedDialog.kt` |
 | The three entries: the title bar's button, the menu bar, the window | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
 | Each state reached by clicks on the real content | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` |
 | Each state and transition of the controller | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingControllerTest.kt` |
@@ -91,6 +92,7 @@ take over — saying whether the meeting was stored, and why it ended if it was 
 | `listSources` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 | `listInputs`, `monitor`, event `level` | the companion protocol, 0.2 | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 | `start`, `stop` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
+| events `micReleased`, `micTaken` | the companion protocol, 0.3 | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 | events `silent`, `sound` | the companion protocol | [endpoint-companion-protocol](../api/endpoint-companion-protocol.md) |
 
 ## 3. Initialisation
@@ -162,6 +164,10 @@ its left column, the title and the participants its right.
 - **Stop** («Остановить»): `stop`; **Stopping**, then the finished recording; event `recordStop`.
 - **On `silent` for the call:** **Silent**; event `captureSilent`; `sound` brings **Recording** back.
   A silent microphone changes nothing.
+- **On `micReleased`** ([B-76](../backlog/B-76-ask-when-the-call-ends.md)): the window is shown and brought to the front, and the kit's
+  dialog «Созвон закончен?» lies over the panel (tag `Recording_CallEnded`; the design has no artboard
+  for it, the fixtures `Recording_CallEnded_*` hold it): «Остановить» is stop, «Отмена» closes it and the
+  recording goes on. `micTaken`, a stop, or the recording ending otherwise closes it too.
 
 ### 4.3. The menu bar
 

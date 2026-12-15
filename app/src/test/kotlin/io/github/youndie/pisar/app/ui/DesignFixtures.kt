@@ -619,41 +619,62 @@ private fun RecordingWindowIn(
     theme: ToonTokens,
     state: RecordingState,
     levels: Levels,
+    callEnded: Boolean = false,
 ) = CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }, LocalWallClock provides wallAt) {
     ToonTheme(theme, reduceMotion = true) {
-        ToonStage(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize()) {
-                ToonTitleBar("", trafficSlots = true) { RecordButton(state, Recording) }
-                WindowBody(
-                    sidebar = { width ->
-                        LibrarySidebar(
-                            DesignSample.library,
-                            width,
-                            "",
-                            {},
-                            settingsOpen = false,
-                            onNav = {},
-                            selected = PINNED_RECORDING,
-                            recording =
-                                pinnedRecording(
-                                    if (state ==
-                                        RecordingState.Stopping
-                                    ) {
-                                        RecordingState.Recording(capture())
-                                    } else {
-                                        state
-                                    },
-                                ),
-                        )
-                    },
-                    panelSeed = RECORDING_PANEL,
-                ) { RecordingScreen(state, Recording, levels = levels, stoppingCapture = capture()) }
+        Box(Modifier.fillMaxSize()) {
+            ToonStage(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize()) {
+                    ToonTitleBar("", trafficSlots = true) { RecordButton(state, Recording) }
+                    WindowBody(
+                        sidebar = { width ->
+                            LibrarySidebar(
+                                DesignSample.library,
+                                width,
+                                "",
+                                {},
+                                settingsOpen = false,
+                                onNav = {},
+                                selected = PINNED_RECORDING,
+                                recording =
+                                    pinnedRecording(
+                                        if (state ==
+                                            RecordingState.Stopping
+                                        ) {
+                                            RecordingState.Recording(capture())
+                                        } else {
+                                            state
+                                        },
+                                    ),
+                            )
+                        },
+                        panelSeed = RECORDING_PANEL,
+                    ) { RecordingScreen(state, Recording, levels = levels, stoppingCapture = capture()) }
+                }
             }
+            if (callEnded) CallEndedDialog(onStop = {}, onKeep = {})
         }
     }
 }
 
 private fun silentLevels() = Levels(call = 0f, microphone = 0.0631f)
+
+// «Созвон закончен?» (B-76) over a running recording. Not in the design: the kit's dialog, as the people
+// screen's are.
+@ViddikScreenshot(group = "Recording", name = "CallEnded_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingCallEndedLight() =
+    RecordingWindowIn(ToonThemes.InkGouacheLight, RecordingState.Recording(capture()), silentLevels(), callEnded = true)
+
+@ViddikScreenshot(group = "Recording", name = "CallEnded_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun RecordingCallEndedNight() =
+    RecordingWindowIn(ToonThemes.InkGouacheNight, RecordingState.Recording(capture()), silentLevels(), callEnded = true)
+
+@ViddikScreenshot(group = "Recording", name = "CallEnded_BrightCel", width = 1280, height = 800)
+@Composable
+fun RecordingCallEndedCel() =
+    RecordingWindowIn(ToonThemes.BrightCel, RecordingState.Recording(capture()), silentLevels(), callEnded = true)
 
 @ViddikScreenshot(group = "Recording", name = "Recording_InkGouacheLight", width = 1280, height = 800)
 @Composable

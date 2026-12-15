@@ -38,3 +38,15 @@ private func process(_ pid: Int32, _ bundle: String, playing: Bool = true) -> Au
     #expect(CaptureSource(wire: "zoom") == nil)
     #expect(CaptureSource.app("us.zoom.xos").wire == "app:us.zoom.xos")
 }
+
+@Test func pisarsOwnProcessesNeverHoldTheMicrophoneForTheWatch() {
+    let processes = [
+        AudioProcessInfo(object: 1, pid: 100, bundleID: "", runningOutput: false, runningInput: true),           // this companion
+        AudioProcessInfo(object: 2, pid: 90, bundleID: "io.github.youndie.pisar", runningOutput: false, runningInput: true), // the app
+        AudioProcessInfo(object: 3, pid: 101, bundleID: "", runningOutput: false, runningInput: true),           // the sheet's monitor
+        AudioProcessInfo(object: 4, pid: 501, bundleID: "us.zoom.xos", runningOutput: true, runningInput: true),
+        AudioProcessInfo(object: 5, pid: 502, bundleID: "com.apple.Music", runningOutput: true, runningInput: false),
+    ]
+    let parents: [Int32: Int32] = [100: 90, 101: 90, 501: 1, 502: 1]
+    #expect(micHolders(processes, excluding: [100, 90], parent: { parents[$0] }, ourParent: 90) == [501])
+}

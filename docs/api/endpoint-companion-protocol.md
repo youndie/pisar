@@ -27,7 +27,8 @@ every message and streams capture, and the executable that runs it on stdin and 
 ([B-13](../backlog/B-13-companion-capture.md)); the app launching it as a child process and recording
 through it ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and version 0.2, the inputs, a
 monitor of one microphone and its `level` for the setup sheet
-([B-35](../backlog/B-35-the-panel-shows-and-edits.md)). **Not yet observed:** capture on a
+([B-35](../backlog/B-35-the-panel-shows-and-edits.md)); and version 0.3, `micReleased` and `micTaken`
+while a recording runs ([B-76](../backlog/B-76-ask-when-the-call-ends.md)). **Not yet observed:** capture on a
 real call — it asks for the system's permission, and is measured in use (B-03, research D17).
 
 ## Transport
@@ -73,7 +74,7 @@ the meeting, never closes up.
 
 | `type` | Direction | Fields | Meaning |
 |---|---|---|---|
-| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version, `0.2` since B-35. Majors differ: the app shows both and stops; nothing else is sent |
+| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version, `0.3` since B-76. Majors differ: the app shows both and stops; nothing else is sent |
 | `listSources` | app → companion | `id` | Which sources can be recorded now |
 | `sources` | companion → app | `id`, `sources`: `[{id, name, bundleId?}]` | The applications playing sound now, and `system`, all system sound |
 | `start` | app → companion | `id`, `source` (`system` or `app:<bundle id>`), `microphone` (`default` or a device UID) | Begin capturing the source and the microphone |
@@ -88,6 +89,8 @@ the meeting, never closes up.
 | `error` | companion → app | `id?`, `code`, `message` | A request failed (`id`) or capture broke (no `id`) |
 | `silent` | companion → app | `channel`, `flatSinceNanos` | The channel's level has been flat for 10 s (D12's reading: reported within one IO cycle) |
 | `sound` | companion → app | `channel` | A channel reported silent has a level again |
+| `micReleased` | companion → app | — | During a recording, every other process that held a microphone for 10 s or more has let go of every microphone for 5 s: the call has probably ended. Once, until `micTaken` (0.3) |
+| `micTaken` | companion → app | — | After `micReleased`, a process holds a microphone again (0.3) |
 | `deviceChanged` | companion → app | `which` (`input` / `output`) | The default device changed under the recording |
 | `permissionDenied` | companion → app | `permission` (`microphone`) | A permission is known to be missing |
 
@@ -110,6 +113,7 @@ the meeting, never closes up.
 | The app asking a companion of its own for the sources, before a recording | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` |
 | Windows companion: frames, messages, the reader | `companion-windows/src/protocol/` |
 | Windows companion: the answers to each message | `companion-windows/src/session/Session.cpp` |
+| Companion: who holds a microphone, and the watch that turns it into `micReleased` and `micTaken` | `companion-macos/Sources/Companion/Capture/MicWatcher.swift`, `companion-macos/Sources/Companion/Capture/Sources.swift`, `companion-windows/src/capture/Wasapi.cpp`, `companion-windows/src/session/Session.h` |
 | Windows companion: its tests, the fixtures and the executable on real pipes among them | `companion-windows/tests/Tests.cpp` |
 | The app asking for the inputs and monitoring the sheet's microphone, each from a companion of its own | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
 
@@ -128,6 +132,7 @@ a change on one side that the other cannot read fails the other side's test.
 | `start` while a capture runs, with a source it cannot read, or capture that cannot be created | `error` with the request's `id`: `busy`, `bad_source`, `capture_failed` |
 | `start` or `monitor` while the other runs — one capture per companion | `error` with the request's `id`: `busy` |
 | `monitor` with a microphone that cannot be opened | `error` with the request's `id`: `capture_failed` |
+| A 0.2 companion | never sends `micReleased`: majors match, and the app simply never asks whether the call ended |
 | `listInputs` or `monitor` sent to a 0.1 companion | `error` with `unknown_type`; the app offers the default microphone alone and shows no level |
 | `start` for an application that is not playing | no check that it plays: the tap is by bundle id with process restore on. Whether the system creates it for an application that is not running — `started`, then `silent` — or refuses it — `capture_failed` — is not observed (B-03) |
 | Capture that breaks while running | `error` without an `id`, then `stopped` is never sent |
@@ -143,6 +148,13 @@ a change on one side that the other cannot read fails the other side's test.
   is expected on the first setup sheet, not on the first `start`. Whether a denied microphone fails the
   monitor (`capture_failed`, and no level on the sheet) or delivers silence (a level that stays at the
   bottom) is not observed (B-03).
+* **`micReleased` is a guess about the call, not a fact.** A call application holds the microphone for
+  the whole call and lets go when it ends; that is all the companion sees. On macOS it is
+  `kAudioProcessPropertyIsRunningInput` of each audio process (no permission asked); on Windows an
+  active session on a capture endpoint. pisar's own processes — the companion, the app, and the app's
+  other children — never count. A call application that keeps the microphone after the call (another
+  meeting in the same browser, a voice assistant) means no `micReleased`; one that lets go of it on
+  mute would send it mid-call. Neither is observed on a real call yet ([B-76](../backlog/B-76-ask-when-the-call-ends.md)).
 * **`level` is the monitor's alone.** During a recording the app measures both channels from the
   audio frames it already receives, so no second stream runs beside them.
 * **A source is a live thing.** It is a set of processes playing sound now (research §1.1); a source

@@ -5,6 +5,7 @@
 
 #include <objbase.h>
 
+#include <chrono>
 #include <condition_variable>
 #include <cstdio>
 #include <deque>
@@ -96,8 +97,26 @@ int main() {
     Writer writer(GetStdHandle(STD_OUTPUT_HANDLE));
 
     pisar::WasapiCapture capture;
-    pisar::Session session(pisar::liveSources, pisar::liveInputs, capture,
-                           [&](const pisar::WireFrame& frame) { writer.push(pisar::encode(frame)); });
+    pisar::Session session(
+        pisar::liveSources, pisar::liveInputs, capture, [&](const pisar::WireFrame& frame) { writer.push(pisar::encode(frame)); }, 10,
+        pisar::liveMicHolders);
+
+    // Once a second, who holds a microphone (B-76); the session asks only while a recording runs. Its own
+    // thread, in the COM apartment WASAPI's session enumeration needs.
+    std::mutex watchLock;
+    std::condition_variable watchWake;
+    bool watchDone = false;
+    std::thread watch([&] {
+        HRESULT c = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        std::unique_lock lock(watchLock);
+        while (!watchWake.wait_for(lock, std::chrono::seconds(1), [&] { return watchDone; })) {
+            lock.unlock();
+            auto now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch());
+            session.watchMicrophones(static_cast<std::uint64_t>(now.count()));
+            lock.lock();
+        }
+        if (SUCCEEDED(c)) CoUninitialize();
+    });
 
     log("pisar-companion protocol " + pisar::kProtocol.text());
     pisar::WireReader reader;
@@ -112,6 +131,12 @@ int main() {
             break;
         }
     }
+    {
+        std::lock_guard lock(watchLock);
+        watchDone = true;
+    }
+    watchWake.notify_all();
+    watch.join();
     session.shutdown();
     writer.finish();
     if (SUCCEEDED(com)) CoUninitialize();

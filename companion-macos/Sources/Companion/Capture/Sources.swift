@@ -8,12 +8,16 @@ public struct AudioProcessInfo: Equatable, Sendable {
     public var pid: Int32
     public var bundleID: String
     public var runningOutput: Bool
+    /// Whether the process is capturing from an input device now: a call application holds one for the
+    /// whole call (B-76).
+    public var runningInput: Bool
 
-    public init(object: UInt32, pid: Int32, bundleID: String, runningOutput: Bool) {
+    public init(object: UInt32, pid: Int32, bundleID: String, runningOutput: Bool, runningInput: Bool = false) {
         self.object = object
         self.pid = pid
         self.bundleID = bundleID
         self.runningOutput = runningOutput
+        self.runningInput = runningInput
     }
 }
 
@@ -61,7 +65,8 @@ public func listAudioProcesses() -> [AudioProcessInfo] {
             object: object,
             pid: (try? HAL.scalar(object, kAudioProcessPropertyPID, initial: pid_t(-1))) ?? -1,
             bundleID: HAL.string(object, kAudioProcessPropertyBundleID) ?? "",
-            runningOutput: ((try? HAL.scalar(object, kAudioProcessPropertyIsRunningOutput, initial: UInt32(0))) ?? 0) != 0
+            runningOutput: ((try? HAL.scalar(object, kAudioProcessPropertyIsRunningOutput, initial: UInt32(0))) ?? 0) != 0,
+            runningInput: ((try? HAL.scalar(object, kAudioProcessPropertyIsRunningInput, initial: UInt32(0))) ?? 0) != 0
         )
     }
 }
@@ -72,4 +77,23 @@ public func liveSources() -> [ControlMessage.Source] {
     groupSources(listAudioProcesses(), excluding: [getpid(), getppid()]) { id in
         NSRunningApplication.runningApplications(withBundleIdentifier: id).first?.localizedName
     }
+}
+
+/// The processes holding a microphone now, pisar's own left out: this companion, the app, and the app's
+/// other companions (a sheet's monitor), which share this one's parent (B-76).
+public func micHolders(_ processes: [AudioProcessInfo], excluding: Set<Int32>, parent: (Int32) -> Int32?, ourParent: Int32) -> Set<Int32> {
+    Set(processes.filter { $0.runningInput && $0.pid > 0 && !excluding.contains($0.pid) && parent($0.pid) != ourParent }.map(\.pid))
+}
+
+/// `micHolders` over the live process list.
+public func liveMicHolders() -> Set<Int32> {
+    micHolders(listAudioProcesses(), excluding: [getpid(), getppid()], parent: parentOf, ourParent: getppid())
+}
+
+/// A process's parent, from the kernel; nil when it cannot be read (a process gone, or not ours to read).
+func parentOf(_ pid: Int32) -> Int32? {
+    var info = proc_bsdinfo()
+    let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+    guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
+    return Int32(info.pbi_ppid)
 }

@@ -23,6 +23,8 @@ struct ProcessInfo {
     std::string exe;
     /// Whether the process owns an audio session that is playing now.
     bool playing = false;
+    /// Whether the process owns an active session on a capture endpoint: it holds a microphone now.
+    bool capturing = false;
 };
 
 /// The process whose tree an `app:<exe>` source names: the topmost process of that executable whose
@@ -34,6 +36,11 @@ std::optional<std::uint32_t> rootOf(const std::vector<ProcessInfo>& processes, c
 std::vector<ControlMessage::Source> groupSources(const std::vector<ProcessInfo>& processes,
                                                  const std::set<std::uint32_t>& excluding,
                                                  const std::function<std::optional<std::string>(const std::string& exe)>& name);
+
+/// The processes holding a microphone now that are not pisar's: `excluding` (the companion and the app)
+/// and the app's other children (the sheet's monitor is another companion) never count.
+std::set<std::uint32_t> micHolders(const std::vector<ProcessInfo>& processes, const std::set<std::uint32_t>& excluding,
+                                   std::uint32_t ourParent);
 
 bool sameExe(const std::string& a, const std::string& b);
 
