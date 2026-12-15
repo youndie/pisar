@@ -176,43 +176,62 @@ std::vector<ControlMessage::Input> liveInputs() {
     return out;
 }
 
-std::vector<ProcessInfo> liveProcesses() {
-    Com com;
-    std::set<std::uint32_t> playing;
+namespace {
+
+/// The processes owning an active session on any active endpoint of `flow`.
+std::set<std::uint32_t> activeSessions(EDataFlow flow) {
+    std::set<std::uint32_t> pids;
     try {
         auto e = enumerator();
         ComPtr<IMMDeviceCollection> devices;
-        if (SUCCEEDED(e->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, &devices))) {
-            UINT count = 0;
-            devices->GetCount(&count);
-            for (UINT i = 0; i < count; ++i) {
-                ComPtr<IMMDevice> d;
-                ComPtr<IAudioSessionManager2> manager;
-                ComPtr<IAudioSessionEnumerator> sessions;
-                if (FAILED(devices->Item(i, &d)) ||
-                    FAILED(d->Activate(__uuidof(IAudioSessionManager2), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(manager.GetAddressOf()))) ||
-                    FAILED(manager->GetSessionEnumerator(&sessions)))
-                    continue;
-                int n = 0;
-                sessions->GetCount(&n);
-                for (int k = 0; k < n; ++k) {
-                    ComPtr<IAudioSessionControl> control;
-                    ComPtr<IAudioSessionControl2> control2;
-                    if (FAILED(sessions->GetSession(k, &control)) || FAILED(control.As(&control2))) continue;
-                    AudioSessionState state;
-                    DWORD pid = 0;
-                    if (control2->IsSystemSoundsSession() == S_OK) continue;
-                    if (FAILED(control2->GetState(&state)) || state != AudioSessionStateActive) continue;
-                    if (FAILED(control2->GetProcessId(&pid)) || pid == 0) continue;
-                    playing.insert(pid);
-                }
+        if (FAILED(e->EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE, &devices))) return pids;
+        UINT count = 0;
+        devices->GetCount(&count);
+        for (UINT i = 0; i < count; ++i) {
+            ComPtr<IMMDevice> d;
+            ComPtr<IAudioSessionManager2> manager;
+            ComPtr<IAudioSessionEnumerator> sessions;
+            if (FAILED(devices->Item(i, &d)) ||
+                FAILED(d->Activate(__uuidof(IAudioSessionManager2), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(manager.GetAddressOf()))) ||
+                FAILED(manager->GetSessionEnumerator(&sessions)))
+                continue;
+            int n = 0;
+            sessions->GetCount(&n);
+            for (int k = 0; k < n; ++k) {
+                ComPtr<IAudioSessionControl> control;
+                ComPtr<IAudioSessionControl2> control2;
+                if (FAILED(sessions->GetSession(k, &control)) || FAILED(control.As(&control2))) continue;
+                AudioSessionState state;
+                DWORD pid = 0;
+                if (control2->IsSystemSoundsSession() == S_OK) continue;
+                if (FAILED(control2->GetState(&state)) || state != AudioSessionStateActive) continue;
+                if (FAILED(control2->GetProcessId(&pid)) || pid == 0) continue;
+                pids.insert(pid);
             }
         }
     } catch (const std::exception&) {
     }
+    return pids;
+}
+
+}  // namespace
+
+std::vector<ProcessInfo> liveProcesses() {
+    Com com;
+    auto playing = activeSessions(eRender);
+    auto capturing = activeSessions(eCapture);
     std::vector<ProcessInfo> out;
-    for (const auto& [pid, info] : snapshot()) out.push_back({pid, info.first, info.second, playing.count(pid) > 0});
+    for (const auto& [pid, info] : snapshot())
+        out.push_back({pid, info.first, info.second, playing.count(pid) > 0, capturing.count(pid) > 0});
     return out;
+}
+
+std::set<std::uint32_t> liveMicHolders() {
+    auto processes = liveProcesses();
+    std::uint32_t parent = 0;
+    for (const auto& p : processes)
+        if (p.pid == GetCurrentProcessId()) parent = p.parentPid;
+    return micHolders(processes, {GetCurrentProcessId(), parent}, parent);
 }
 
 std::optional<std::string> displayName(const std::string& exe, const std::vector<ProcessInfo>& processes) {

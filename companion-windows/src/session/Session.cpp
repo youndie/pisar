@@ -6,8 +6,34 @@ Session::Session(std::function<std::vector<ControlMessage::Source>()> sources,
                  std::function<std::vector<ControlMessage::Input>()> inputs,
                  CaptureBackend& backend,
                  Emit emit,
-                 double silenceWindowSeconds)
-    : sources_(std::move(sources)), inputs_(std::move(inputs)), backend_(backend), emit_(std::move(emit)), window_(silenceWindowSeconds) {}
+                 double silenceWindowSeconds,
+                 std::function<std::set<std::uint32_t>()> micHolders)
+    : sources_(std::move(sources)),
+      inputs_(std::move(inputs)),
+      backend_(backend),
+      emit_(std::move(emit)),
+      window_(silenceWindowSeconds),
+      micHolders_(std::move(micHolders)) {}
+
+void Session::setMicWatcher(std::optional<MicWatcher> watcher) {
+    std::lock_guard lock(micLock_);
+    micWatcher_ = std::move(watcher);
+}
+
+void Session::watchMicrophones(std::uint64_t nowNanos) {
+    {
+        std::lock_guard lock(micLock_);
+        if (!micWatcher_ || !micHolders_) return;
+    }
+    auto holders = micHolders_();
+    std::optional<MicWatcher::Event> event;
+    {
+        std::lock_guard lock(micLock_);
+        if (micWatcher_) event = micWatcher_->update(holders, nowNanos);
+    }
+    if (event == MicWatcher::Event::Released) emit_(ControlMessage::micReleased());
+    else if (event == MicWatcher::Event::Taken) emit_(ControlMessage::micTaken());
+}
 
 void Session::handle(const WireFrame& frame) {
     const ControlMessage* m = std::get_if<ControlMessage>(&frame);
@@ -27,6 +53,7 @@ void Session::handle(const WireFrame& frame) {
     } else if (m->type == "monitor") {
         monitor(*m);
     } else if (m->type == "stop") {
+        setMicWatcher(std::nullopt);
         if (recording_ || monitoring_) {
             backend_.stop();
             recording_ = false;
@@ -39,6 +66,7 @@ void Session::handle(const WireFrame& frame) {
 }
 
 void Session::shutdown() {
+    setMicWatcher(std::nullopt);
     if (recording_ || monitoring_) {
         backend_.stop();
         recording_ = false;
@@ -83,6 +111,7 @@ void Session::start(const ControlMessage& m) {
         return;
     }
     recording_ = true;
+    setMicWatcher(MicWatcher());
     emit_(ControlMessage::started(id));
 }
 

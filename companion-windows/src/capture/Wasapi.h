@@ -11,6 +11,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -23,8 +24,11 @@ namespace pisar {
 /// Every active capture endpoint: its endpoint id, its friendly name, whether it is the default now.
 std::vector<ControlMessage::Input> liveInputs();
 
-/// The processes and whether each owns an active render session now; reading them asks for nothing.
+/// The processes and whether each owns an active render or capture session now; reading them asks for nothing.
 std::vector<ProcessInfo> liveProcesses();
+
+/// The processes holding a microphone now, pisar's own excluded (`micHolders`, B-76).
+std::set<std::uint32_t> liveMicHolders();
 
 /// `groupSources` over `liveProcesses`, this process and its parent excluded.
 std::vector<ControlMessage::Source> liveSources();

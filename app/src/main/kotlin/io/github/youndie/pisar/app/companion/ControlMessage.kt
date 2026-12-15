@@ -97,6 +97,12 @@ data class ControlMessage(
             channel: String,
             peak: Float,
         ) = ControlMessage("level", channel = channel, peak = peak)
+
+        /** Every other process that held a microphone during the recording let go of it (0.3, B-76). */
+        fun micReleased() = ControlMessage("micReleased")
+
+        /** One took a microphone again after `micReleased` (0.3). */
+        fun micTaken() = ControlMessage("micTaken")
     }
 }
 
@@ -110,8 +116,8 @@ data class ProtocolVersion(
     override fun toString(): String = "$major.$minor"
 
     companion object {
-        /** 0.2 added the inputs, the microphone's monitor and `level` (B-35). */
-        val CURRENT = ProtocolVersion(0, 2)
+        /** 0.2 added the inputs, the microphone's monitor and `level` (B-35); 0.3 `micReleased` and `micTaken` (B-76). */
+        val CURRENT = ProtocolVersion(0, 3)
 
         fun parse(text: String): ProtocolVersion? =
             text.split('.').takeIf { it.size == 2 }?.let { (a, b) ->

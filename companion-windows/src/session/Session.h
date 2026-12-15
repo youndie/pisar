@@ -2,7 +2,8 @@
 
 // The companion's side of the conversation, as companion-macos's CompanionSession has it: it answers the
 // app's control messages, forwards audio, turns flat levels into `silent` and `sound`, and for the setup
-// sheet lists the inputs and monitors one microphone as `level` events alone. One capture at a time, a
+// sheet lists the inputs and monitors one microphone as `level` events alone. While a recording runs it
+// watches who holds a microphone, for `micReleased` and `micTaken` (B-76). One capture at a time, a
 // recording or a monitor; `stop` ends whichever runs. Every frame goes to `emit`.
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -116,6 +118,50 @@ private:
     bool reported_ = false;
 };
 
+/// `micReleased` once every process that held a microphone for `hold` has let go of it for `release`, and
+/// `micTaken` when one holds it again (B-76). A process that held it briefly (a notification sound's
+/// check, an assistant) never counts; with nobody counted, nothing is said.
+class MicWatcher {
+public:
+    enum class Event { Released, Taken };
+
+    explicit MicWatcher(double holdSeconds = 10, double releaseSeconds = 5)
+        : hold_(static_cast<std::uint64_t>(holdSeconds * 1e9)), release_(static_cast<std::uint64_t>(releaseSeconds * 1e9)) {}
+
+    std::optional<Event> update(const std::set<std::uint32_t>& holders, std::uint64_t nowNanos) {
+        for (auto it = heldSince_.begin(); it != heldSince_.end();)
+            it = holders.count(it->first) ? std::next(it) : heldSince_.erase(it);
+        for (auto pid : holders) {
+            auto since = heldSince_.emplace(pid, nowNanos).first->second;
+            if (nowNanos >= since && nowNanos - since >= hold_) watched_.insert(pid);
+        }
+        if (!holders.empty()) {
+            freeSince_.reset();
+            if (reported_) {
+                reported_ = false;
+                return Event::Taken;
+            }
+            return std::nullopt;
+        }
+        if (watched_.empty()) return std::nullopt;
+        auto since = freeSince_.value_or(nowNanos);
+        freeSince_ = since;
+        if (!reported_ && nowNanos >= since && nowNanos - since >= release_) {
+            reported_ = true;
+            return Event::Released;
+        }
+        return std::nullopt;
+    }
+
+private:
+    std::uint64_t hold_;
+    std::uint64_t release_;
+    std::map<std::uint32_t, std::uint64_t> heldSince_;
+    std::set<std::uint32_t> watched_;
+    std::optional<std::uint64_t> freeSince_;
+    bool reported_ = false;
+};
+
 inline float peakOf(const std::vector<float>& samples) {
     float peak = 0;
     for (float s : samples) peak = std::max(peak, std::fabs(s));
@@ -130,12 +176,16 @@ public:
             std::function<std::vector<ControlMessage::Input>()> inputs,
             CaptureBackend& backend,
             Emit emit,
-            double silenceWindowSeconds = 10);
+            double silenceWindowSeconds = 10,
+            std::function<std::set<std::uint32_t>()> micHolders = {});
 
     /// One frame from the app.
     void handle(const WireFrame& frame);
     /// The app is gone: stdin closed.
     void shutdown();
+    /// About once a second, from a thread of its own: while a recording runs, asks who holds a microphone
+    /// and sends `micReleased` or `micTaken` when that changes (B-76). Outside a recording it asks nothing.
+    void watchMicrophones(std::uint64_t nowNanos);
 
 private:
     void start(const ControlMessage& message);
@@ -143,6 +193,7 @@ private:
     void deliver(const AudioFrame& frame);
     void measure(const AudioFrame& frame);
     void refuse(std::int64_t id, const CaptureError& e);
+    void setMicWatcher(std::optional<MicWatcher> watcher);
 
     std::function<std::vector<ControlMessage::Source>()> sources_;
     std::function<std::vector<ControlMessage::Input>()> inputs_;
@@ -157,6 +208,9 @@ private:
     std::mutex watcherLock_;
     /// Held while a capture starts and until `started` is out; audio waits on it.
     std::mutex startGate_;
+    std::function<std::set<std::uint32_t>()> micHolders_;
+    std::optional<MicWatcher> micWatcher_;
+    std::mutex micLock_;
 };
 
 }  // namespace pisar

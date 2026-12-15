@@ -118,6 +118,13 @@ class RecordingController(
     val state: StateFlow<RecordingState> = mutable.asStateFlow()
     private val mutableLevels = MutableStateFlow(Levels.None)
     val levels: StateFlow<Levels> = mutableLevels.asStateFlow()
+    private val mutableCallEnded = MutableStateFlow(false)
+
+    /**
+     * True while the window should ask «Созвон закончен?» (B-76): during this recording every other process
+     * that held a microphone let go of it (`micReleased`), and none has taken it again (`micTaken`).
+     */
+    val callEnded: StateFlow<Boolean> = mutableCallEnded.asStateFlow()
     private val lock = Any()
     private var handle: RecordingHandle? = null
     private var listing = false
@@ -322,6 +329,11 @@ class RecordingController(
         started.ended.thenAccept { end -> endedByItself(started, end) }
     }
 
+    /** «Отмена» on «Созвон закончен?»: the recording goes on, and a later `micReleased` asks again. */
+    fun keepRecording() {
+        mutableCallEnded.value = false
+    }
+
     fun stop() {
         val stopping =
             synchronized(lock) {
@@ -330,6 +342,7 @@ class RecordingController(
                 mutable.value = RecordingState.Stopping
                 h
             }
+        mutableCallEnded.value = false
         val end = stopping.stop()
         synchronized(lock) { mutable.value = RecordingState.Ended(end) }
         mutableLevels.value = Levels.None
@@ -417,6 +430,10 @@ class RecordingController(
     }
 
     private fun companionEvent(message: ControlMessage) {
+        when (message.type) {
+            "micReleased" -> synchronized(lock) { if (running() != null) mutableCallEnded.value = true }
+            "micTaken" -> mutableCallEnded.value = false
+        }
         if (message.channel != "call") return
         var silent = false
         synchronized(lock) {
@@ -450,6 +467,7 @@ class RecordingController(
             handle = null
             mutable.value = RecordingState.Ended(end)
         }
+        mutableCallEnded.value = false
         mutableLevels.value = Levels.None
         onEvent(AppEvent.RecordStop)
         onEnded(end)

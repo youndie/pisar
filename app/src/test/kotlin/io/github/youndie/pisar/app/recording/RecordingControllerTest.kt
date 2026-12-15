@@ -312,6 +312,44 @@ class RecordingControllerTest {
     }
 
     @Test
+    fun `the call application letting go of the microphone asks, and taking it again withdraws the question`() {
+        val starter = FakeStarter(FakeHandle(dir))
+        val controller = controller(starter)
+        controller.start(SystemSource, "t")
+        assertFalse(controller.callEnded.value)
+        starter.events(ControlMessage.micReleased())
+        assertTrue(controller.callEnded.value)
+        starter.events(ControlMessage.micTaken())
+        assertFalse(controller.callEnded.value)
+        assertIs<RecordingState.Recording>(controller.state.value)
+    }
+
+    @Test
+    fun `cancel keeps recording, and stopping closes the question`() {
+        val starter = FakeStarter(FakeHandle(dir))
+        val controller = controller(starter)
+        controller.start(SystemSource, "t")
+        starter.events(ControlMessage.micReleased())
+        controller.keepRecording()
+        assertFalse(controller.callEnded.value)
+        assertIs<RecordingState.Recording>(controller.state.value)
+        starter.events(ControlMessage.micReleased())
+        controller.stop()
+        assertFalse(controller.callEnded.value)
+        assertIs<RecordingState.Ended>(controller.state.value)
+    }
+
+    @Test
+    fun `nothing is asked when no recording runs`() {
+        val starter = FakeStarter(FakeHandle(dir))
+        val controller = controller(starter)
+        controller.start(SystemSource, "t")
+        controller.stop()
+        starter.events(ControlMessage.micReleased())
+        assertFalse(controller.callEnded.value)
+    }
+
+    @Test
     fun `stop ends the recording and fires recordStop once`() {
         val handle = FakeHandle(dir, outcome = RecordingEnd.DISCARDED_SILENT)
         val controller = controller(FakeStarter(handle))

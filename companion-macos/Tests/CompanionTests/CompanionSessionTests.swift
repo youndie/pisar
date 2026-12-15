@@ -35,9 +35,9 @@ private final class Recorder {
     var controls: [ControlMessage] { frames.compactMap { if case .control(let m) = $0 { return m } else { return nil } } }
 }
 
-private func session(_ capture: FakeCapture, _ out: Recorder, window: Double = 10) -> CompanionSession {
+private func session(_ capture: FakeCapture, _ out: Recorder, window: Double = 10, holders: @escaping () -> Set<Int32> = { [] }) -> CompanionSession {
     CompanionSession(sources: { [.init(id: "system", name: "All system sound")] }, inputs: { inputs }, backend: capture,
-                     silenceWindowSeconds: window) {
+                     silenceWindowSeconds: window, micHolders: holders) {
         out.frames.append($0)
     }
 }
@@ -179,4 +179,32 @@ private func audio(_ channel: AudioFrame.Channel, at seconds: Double, level: Flo
     s.handle(.control(.monitor(id: 2)))
     s.shutdown()
     #expect(capture.stops == 1)
+}
+
+@Test func aCallApplicationLettingGoOfTheMicrophoneIsReportedWhileRecording() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    var holders: Set<Int32> = [501]
+    let s = session(capture, out, holders: { holders })
+    s.handle(.control(.start(id: 2, source: "system")))
+    for second in 0...12 { s.watchMicrophones(nowNanos: UInt64(second) * 1_000_000_000) }
+    holders = []
+    for second in 13...20 { s.watchMicrophones(nowNanos: UInt64(second) * 1_000_000_000) }
+    holders = [501]
+    s.watchMicrophones(nowNanos: 21_000_000_000)
+    let events = out.controls.filter { $0.type.hasPrefix("mic") }
+    #expect(events == [.micReleased(), .micTaken()])
+}
+
+@Test func theMicrophoneIsNotWatchedOutsideARecording() {
+    let capture = FakeCapture()
+    let out = Recorder()
+    var asked = 0
+    let s = session(capture, out, holders: { asked += 1; return [] })
+    s.watchMicrophones(nowNanos: 0)
+    s.handle(.control(.start(id: 2, source: "system")))
+    s.watchMicrophones(nowNanos: 1_000_000_000)
+    s.handle(.control(.stop(id: 3)))
+    s.watchMicrophones(nowNanos: 2_000_000_000)
+    #expect(asked == 1)
 }

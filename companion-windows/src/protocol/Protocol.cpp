@@ -188,6 +188,8 @@ ControlMessage ControlMessage::level(std::string channel, float peak) {
     m.peak = peak;
     return m;
 }
+ControlMessage ControlMessage::micReleased() { return ControlMessage{"micReleased"}; }
+ControlMessage ControlMessage::micTaken() { return ControlMessage{"micTaken"}; }
 ControlMessage ControlMessage::appHello() {
     ControlMessage m{"hello"};
     m.role = "app";

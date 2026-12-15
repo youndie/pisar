@@ -32,6 +32,8 @@ let companionStream: [WireFrame] = [
     ])),
     .control(.monitoring(id: 5)),
     .control(.level(channel: "microphone", peak: 0.5)),
+    .control(.micReleased()),
+    .control(.micTaken()),
 ]
 
 /// What the app sends in its recorded stream.

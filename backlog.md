@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (64)
+## Closed (65)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -88,6 +88,7 @@ measurement that caused it.
 - [B-15](docs/backlog/B-15-silence-is-reported-not-recorded.md) `[x]` - Capture reports silence instead of recording nothing
 - [B-16](docs/backlog/B-16-start-and-stop-from-the-app.md) `[x]` - Start and stop a recording from the window and from the menu bar
 - [B-35](docs/backlog/B-35-the-panel-shows-and-edits.md) `[x]` - The panel shows two live levels, and the sheet picks the microphone
+- [B-76](docs/backlog/B-76-ask-when-the-call-ends.md) `[x]` - When the call ends, pisar asks whether to stop the recording
 
 **Transcription, diarization, voice profiles**
 

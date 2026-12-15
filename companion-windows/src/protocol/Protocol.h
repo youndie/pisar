@@ -12,13 +12,14 @@
 
 namespace pisar {
 
-/// The version named in `hello`. 0.2 added the inputs, the microphone's monitor and `level` (B-35).
+/// The version named in `hello`. 0.2 added the inputs, the microphone's monitor and `level` (B-35); 0.3
+/// `micReleased` and `micTaken` (B-76).
 struct ProtocolVersion {
     int major = 0;
     int minor = 2;
     std::string text() const { return std::to_string(major) + "." + std::to_string(minor); }
 };
-inline constexpr ProtocolVersion kProtocol{0, 2};
+inline constexpr ProtocolVersion kProtocol{0, 3};
 
 /// One flat message with optional fields, so a field a later minor version adds is ignored, not fatal.
 struct ControlMessage {
@@ -69,6 +70,10 @@ struct ControlMessage {
     static ControlMessage inputsList(std::int64_t id, std::vector<Input> inputs);
     static ControlMessage monitoring(std::int64_t id);
     static ControlMessage level(std::string channel, float peak);
+    /// Every other process that held a microphone during the recording let go of it (0.3).
+    static ControlMessage micReleased();
+    /// One took a microphone again after `micReleased` (0.3).
+    static ControlMessage micTaken();
 
     // What the app sends; here so the tests can name what they expect to read.
     static ControlMessage appHello();

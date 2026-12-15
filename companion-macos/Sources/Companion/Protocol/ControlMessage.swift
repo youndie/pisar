@@ -83,6 +83,11 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         ControlMessage(type: "silent", channel: channel, flatSinceNanos: flatSinceNanos)
     }
     public static func sound(channel: String) -> ControlMessage { ControlMessage(type: "sound", channel: channel) }
+    /// Every other process that held a microphone during the recording has let go of it: the call has
+    /// likely ended (0.3, B-76).
+    public static func micReleased() -> ControlMessage { ControlMessage(type: "micReleased") }
+    /// One took a microphone again after `micReleased` (0.3).
+    public static func micTaken() -> ControlMessage { ControlMessage(type: "micTaken") }
     public static func deviceChanged(which: String) -> ControlMessage { ControlMessage(type: "deviceChanged", which: which) }
     public static func permissionDenied(_ permission: String) -> ControlMessage { ControlMessage(type: "permissionDenied", permission: permission) }
     public static func inputs(id: Int, _ inputs: [Input]) -> ControlMessage { ControlMessage(type: "inputs", id: id, inputs: inputs) }
