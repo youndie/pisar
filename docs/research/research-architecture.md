@@ -842,7 +842,7 @@ nothing here is open any more.
 | Apple Silicon only | **yes** | RQ3 timings, the native runtime |
 | Languages RQ3 must pass | **Russian and English** | model choice |
 | Keep the raw audio | **yes, deletable per meeting** | storage size, playback, re-running the pipeline |
-| Live transcript during a call | **no** | pipeline shape, the `Recording` screen |
+| Live transcript during a call | **no**. *2026-12-15:* the owner reopened it as stage 8: shown in the app and served over MCP for agents outside pisar, decided by RQ10, the cost during a call ([B-77](../backlog/B-77-rq10-live-recognition-load.md)) | pipeline shape, the `Recording` screen, MCP |
 | MCP auth | **a bearer token on loopback** | the MCP contract, client setup |
 | Offer to record when a call starts | **no, manual start only** | the companion's events, the menu bar |
 | Thresholds in RQ1–RQ9 | **as proposed, frozen**; RQ1 gains a run with a Bluetooth headset (D12) | every measurement |

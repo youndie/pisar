@@ -31,6 +31,7 @@ since research D17 the stages are built in order without waiting for the researc
 | `stage-5-ui` | The screens per the design, with parity against the references | Every designed state has a passing screenshot test |
 | `stage-6-ship` | jpackage, signing, notarization, updates | A notarized build installs and records on a clean Mac |
 | `stage-7-windows` | Windows: the build and the tests, CI, a companion over WASAPI, the pipeline, the MSI | An MSI installs on a Windows machine and records a call, and CI builds and tests on Windows |
+| `stage-8-live` | The live transcript: what it costs during a call, recognition while recording, MCP reading a meeting in progress, the recording screen | The owner reads a call's text while it runs, and an agent outside pisar follows it over MCP |
 
 ## Kill criteria
 
@@ -51,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (11)
+## Open (15)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -62,10 +63,14 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
+| [B-77](docs/backlog/B-77-rq10-live-recognition-load.md) `[ ]` | RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call | P1 | M | - |
+| [B-78](docs/backlog/B-78-live-recognition-while-recording.md) `[ ]` | The app recognizes each piece while the recording runs, and keeps that text for after stop | P1 | L | B-77 |
+| [B-79](docs/backlog/B-79-mcp-reads-a-meeting-in-progress.md) `[ ]` | MCP reads a meeting in progress, from a cursor, so an agent outside pisar can follow it | P1 | M | B-78 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[ ]` | The recording screen shows the live text | P2 | M | B-78 |
 
 ## Closed (64)
 
@@ -202,7 +207,14 @@ wrapper script ([B-60](docs/backlog/B-60-gradle-build-on-windows.md)) to an MSI 
 the same protocol, as research D7 planned ([B-66](docs/backlog/B-66-companion-windows.md)). Linux
 stays out.
 
+**The live transcript is in (the owner, 2026-12-15).** It was «no» on 2026-11-12 (research §3). The
+owner reopened it: pisar shows the text while a call runs and serves it over MCP, so that whatever
+follows a meeting live is an agent outside pisar. It costs a measurement first
+([B-77](docs/backlog/B-77-rq10-live-recognition-load.md)): whether Parakeet keeps up during a call on
+the testers' Mac without the call noticing. The live layer reuses the pipeline's pieces and model; no
+LLM and no write tool enter pisar.
+
 **Not in this backlog, by the brief.** Summaries or any LLM inside the app; joining a call;
-cloud processing, accounts, sync, telemetry; Linux beyond the capture interface; live
-captions; editing the transcript text, translation, video, calendar, a mobile client; write tools
-over MCP; a stdio MCP binary; documenting toon-ui or appframe themselves.
+cloud processing, accounts, sync, telemetry; Linux beyond the capture interface; editing the
+transcript text, translation, video, calendar, a mobile client; write tools over MCP; a stdio MCP
+binary; documenting toon-ui or appframe themselves.
