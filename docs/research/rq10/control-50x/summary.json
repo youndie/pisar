@@ -1,0 +1,1 @@
+{"recording_s":2158.7,"threads":4,"pieces":309,"speech_s":2436.0,"decode_s":110.1,"rtf_of_speech":0.045,"lag_ms":{"p50":32744,"p95":63477,"max":66977},"since_speech_ms":{"p50":32758,"p95":63482,"max":67137},"queue_max":175,"drain_ms":66807,"cpu_pct_mean":436.6,"cpu_pct_max":475.4,"rss_mb_max":1754}
