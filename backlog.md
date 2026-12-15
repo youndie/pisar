@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (64)
+## Closed (65)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
