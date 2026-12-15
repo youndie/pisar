@@ -1,7 +1,7 @@
 ---
 id: B-77
 title: "RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call"
-status: wip
+status: question
 priority: P1
 size: M
 stage: stage-8-live
@@ -53,3 +53,35 @@ the call stutter, or throttle the machine.
 - Anchors: `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt`,
   `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt`, `spikes/rq10-live/`,
   `docs/research/rq10/`.
+
+## Iteration 1, 2026-12-16
+
+- The spike is built: `spikes/rq10-live/` (`tail`, `replay`, `run.sh`, `compare.py`). The live cut is
+  the product's level cut with its floor taken over the last two minutes, because a live reader does not
+  have the whole call.
+- Two stand runs on the research stand, on 36 minutes of synthetic Russian speech made by `say`
+  ([docs/research/rq10/](../research/rq10/README.md)). This is not a call.
+  - The positive control at 50× real time falls behind as it must: the queue reaches 175 pieces and
+    the lag reaches a minute. The harness can tell a recognizer that does not keep up.
+  - At real time: lag after a piece closes p95 0.65 s; from the end of speech to text p95 1.27 s;
+    the queue is at most 2; mean CPU 0.2 of a core (bursts of about 4 cores for a few hundred ms
+    per piece); spike RSS at most 1,454 MB; no thermal or performance warning from `pmset`.
+  - On the call channel the live text equals the after-stop text, word for word. The microphone
+    differs only by the 14 pieces the after-stop echo rule dropped.
+- Stopped by what only the owner can supply: the threshold confirmation, and the calls.
+
+## Question for the owner
+
+The stand says the recognizer keeps up with a wide margin. What RQ10 asks, whether a real call
+notices, still needs:
+
+1. **The thresholds.** Confirm the proposed ones above, or change them. They are frozen at the first
+   call.
+2. **The calls.** Three calls of at least 30 minutes, one of them without headphones, with
+   `spikes/rq10-live/run.sh call <name>` started right after pisar starts recording. Plus one
+   control call with the spike off. After each, ask the other side whether anything stuttered.
+3. **The Windows arm.** Run it on the Windows 11 host, or drop it from this item.
+
+Until then B-78…B-80 stay blocked. The alternative is to take the stand result as enough for B-78
+(build behind a setting that is off by default) and measure the calls in the product instead of the
+spike. That is also the owner's call.
