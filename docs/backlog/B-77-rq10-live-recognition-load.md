@@ -1,7 +1,7 @@
 ---
 id: B-77
 title: "RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call"
-status: open
+status: wip
 priority: P1
 size: M
 stage: stage-8-live
