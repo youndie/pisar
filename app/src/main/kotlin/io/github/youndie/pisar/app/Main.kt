@@ -41,6 +41,7 @@ import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.playback.MeetingPlayer
 import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.app.processing.Processor
+import io.github.youndie.pisar.app.processing.retitleProcessing
 import io.github.youndie.pisar.app.recording.CompanionMicrophones
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
 import io.github.youndie.pisar.app.recording.FileLastSource
@@ -292,7 +293,9 @@ fun main() {
         val waiting by processor.waiting.collectAsState()
         val pendingDirs = pendingDirectories(processing, waiting)
         var pending by remember { mutableStateOf(emptyList<PendingRecording>()) }
-        LaunchedEffect(pendingDirs) {
+        // A recording renamed before it is a meeting (B-75) reads its meta.json again, here and in its page.
+        var recordingTitles by remember { mutableStateOf(0) }
+        LaunchedEffect(pendingDirs, recordingTitles) {
             pending =
                 withContext(Dispatchers.IO) { pendingDirs.mapNotNull(::pendingRecording) }
         }
@@ -304,7 +307,7 @@ fun main() {
             (processing as? ProcessingState.Working)?.recording ?: (processing as? ProcessingState.Failed)?.recording
         var setAside by remember { mutableStateOf<File?>(null) }
         var progressPage by remember { mutableStateOf<MeetingPage?>(null) }
-        LaunchedEffect(inProgress) {
+        LaunchedEffect(inProgress, recordingTitles) {
             progressPage =
                 inProgress?.let { withContext(Dispatchers.IO) { recordingPage(it, zone) } }
         }
@@ -529,8 +532,20 @@ fun main() {
                                         },
                                     )
                                 } else if (showProgress) {
+                                    val recording = inProgress
                                     MeetingView(
                                         progressPage!!,
+                                        edit =
+                                            MeetingEdit(
+                                                onRetitle = { title ->
+                                                    scope.launch(Dispatchers.IO) {
+                                                        retitleProcessing(store, recording, title)
+                                                        recordingTitles++
+                                                        // Processing may have ended meanwhile: the list reads it again.
+                                                        meetings = store.meetings()
+                                                    }
+                                                },
+                                            ),
                                         progress =
                                             when (val p = processing) {
                                                 is ProcessingState.Working -> {

@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (63)
+## Closed (64)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -133,6 +133,7 @@ measurement that caused it.
 - [B-58](docs/backlog/B-58-naming-sheet-long-lines-and-fragment.md) `[x]` - «Кто это?» holds a long line on screen and plays the voice's fragment
 - [B-59](docs/backlog/B-59-rename-a-meeting.md) `[x]` - A saved meeting can be renamed
 - [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[x]` - Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop
+- [B-75](docs/backlog/B-75-rename-while-processing.md) `[x]` - A recording renamed while it is processed keeps the new title
 
 **jpackage, signing, notarization, updates**
 

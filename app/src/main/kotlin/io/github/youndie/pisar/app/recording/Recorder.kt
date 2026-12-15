@@ -13,8 +13,6 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -233,16 +231,8 @@ class ActiveRecording internal constructor(
         )
     }
 
-    /** Whole or not at all: a reader never sees half a file, and a crash leaves the previous one. */
     private fun writeMeta(meta: JsonObject) {
-        val temp = Files.createTempFile(directory.toPath(), ".meta", ".json")
-        temp.toFile().writeText(meta.toString() + "\n")
-        Files.move(
-            temp,
-            directory.resolve("meta.json").toPath(),
-            StandardCopyOption.REPLACE_EXISTING,
-            StandardCopyOption.ATOMIC_MOVE,
-        )
+        replaceMeta(directory, meta)
         described = meta
     }
 
