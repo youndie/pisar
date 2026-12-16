@@ -76,13 +76,8 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
 1. **The calls.** Steps 2–7 of [the method](../research/rq1/README.md): the probe, the stream map,
    six 30-minute calls (Zoom app, Meet in Chrome, Meet in Safari; wired and Bluetooth), the denied
    run. The harness and the scorer are ready for them.
-2. **The silence threshold and the `silent` event disagree by construction.** Green says "with the
-   permission revoked the companion reports silence within 10 s"; the design's `captureSilent` and the
-   harness fire after the level has been flat for 10 s. Flat for 10 s cannot be reported within 10 s
-   of the start: the measured latency will be 10 s plus one buffer, which is red. The choices: the
-   event fires after a shorter flat stretch (the harness takes `--silence-after`, e.g. 8 s), or the
-   threshold is read as "10 s plus one IO cycle". The thresholds are frozen (research D12), so this is
-   the owner's call, not the harness's default.
+2. **The silence boundary** — answered on 2026-11-12 (below) and confirmed on 2026-12-16: 10 s plus one
+   IO cycle.
 
 ## Answers, 2026-11-12
 
@@ -125,3 +120,7 @@ The rest of the item needs the owner, and one boundary in it needs the owner's d
   call channel is now ScreenCaptureKit's audio (research §1.1, consequence 5, amended). Still to see on
   the installed app: the screen-recording prompt under pisar's name, a stored meeting from a call, and
   the Bluetooth headset run.
+
+- **2026-12-16 — the silence boundary confirmed.** Asked again, the owner kept the 2026-11-12 reading:
+  the `silent` event stays at 10 s of a flat level, and the threshold is read as 10 s plus one IO cycle.
+  Firing after 8 s was offered and refused. What remains is the calls, made in the product.
