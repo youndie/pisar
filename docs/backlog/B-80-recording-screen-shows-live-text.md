@@ -1,7 +1,7 @@
 ---
 id: B-80
 title: "The recording screen shows the live text"
-status: question
+status: wip
 priority: P2
 size: M
 stage: stage-8-live
@@ -47,3 +47,8 @@ reference PNGs» rests on that project. The choices:
 
 Until then the live text reaches agents over MCP (B-79). The screen keeps «Транскрипт появится после
 остановки» even with the switch on.
+
+## The owner's answer, 2026-12-16
+
+«Сам сверстай» — the first choice: built as B-76 was, from the kit's components in the panel's style, with
+no artboard; the fixtures, few lines and many in three themes, are the reference.
