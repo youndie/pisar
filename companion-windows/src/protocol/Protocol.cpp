@@ -61,6 +61,7 @@ std::string ControlMessage::json() const {
         o["inputs"] = std::move(a);
     }
     if (peak) o["peak"] = *peak;
+    if (grants) o["grants"] = json::Object{{"microphone", grants->microphone}, {"systemAudio", grants->systemAudio}};
     return json::write(o);
 }
 
@@ -117,6 +118,12 @@ ControlMessage ControlMessage::fromJson(const std::string& text) {
             list.push_back({*iid, *name, isDefault});
         }
         m.inputs = std::move(list);
+    }
+    if (auto v = field(*o, "grants"); v && v->object()) {
+        auto microphone = str(*v->object(), "microphone");
+        auto systemAudio = str(*v->object(), "systemAudio");
+        if (!microphone || !systemAudio) throw WireError("grants without microphone or systemAudio");
+        m.grants = Grants{*microphone, *systemAudio};
     }
     return m;
 }
@@ -190,6 +197,12 @@ ControlMessage ControlMessage::level(std::string channel, float peak) {
 }
 ControlMessage ControlMessage::micReleased() { return ControlMessage{"micReleased"}; }
 ControlMessage ControlMessage::micTaken() { return ControlMessage{"micTaken"}; }
+ControlMessage ControlMessage::permissions(std::int64_t id, Grants grants) {
+    ControlMessage m{"permissions"};
+    m.id = id;
+    m.grants = std::move(grants);
+    return m;
+}
 ControlMessage ControlMessage::appHello() {
     ControlMessage m{"hello"};
     m.role = "app";
@@ -222,6 +235,18 @@ ControlMessage ControlMessage::monitor(std::int64_t id, std::string microphone) 
     ControlMessage m{"monitor"};
     m.id = id;
     m.microphone = std::move(microphone);
+    return m;
+}
+
+ControlMessage ControlMessage::checkPermissions(std::int64_t id) {
+    ControlMessage m{"checkPermissions"};
+    m.id = id;
+    return m;
+}
+ControlMessage ControlMessage::requestPermission(std::int64_t id, std::string permission) {
+    ControlMessage m{"requestPermission"};
+    m.id = id;
+    m.permission = std::move(permission);
     return m;
 }
 

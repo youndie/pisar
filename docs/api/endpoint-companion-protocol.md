@@ -28,7 +28,8 @@ every message and streams capture, and the executable that runs it on stdin and 
 through it ([B-14](../backlog/B-14-app-records-a-call-to-a-file.md)); and version 0.2, the inputs, a
 monitor of one microphone and its `level` for the setup sheet
 ([B-35](../backlog/B-35-the-panel-shows-and-edits.md)); and version 0.3, `micReleased` and `micTaken`
-while a recording runs ([B-76](../backlog/B-76-ask-when-the-call-ends.md)). **Not yet observed:** capture on a
+while a recording runs ([B-76](../backlog/B-76-ask-when-the-call-ends.md)); and version 0.4, what the system
+allows the app and its requests, for the first run ([B-49](../backlog/B-49-onboarding.md)). **Not yet observed:** capture on a
 real call — it asks for the system's permission, and is measured in use (B-03, research D17).
 
 ## Transport
@@ -74,7 +75,7 @@ the meeting, never closes up.
 
 | `type` | Direction | Fields | Meaning |
 |---|---|---|---|
-| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version, `0.3` since B-76. Majors differ: the app shows both and stops; nothing else is sent |
+| `hello` | both, first | `role` (`app` / `companion`), `protocol` (`major.minor`) | Each side names its version, `0.4` since B-49. Majors differ: the app shows both and stops; nothing else is sent |
 | `listSources` | app → companion | `id` | Which sources can be recorded now |
 | `sources` | companion → app | `id`, `sources`: `[{id, name, bundleId?}]` | The applications playing sound now, and `system`, all system sound |
 | `start` | app → companion | `id`, `source` (`system` or `app:<bundle id>`), `microphone` (`default` or a device UID) | Begin capturing the source and the microphone |
@@ -93,6 +94,9 @@ the meeting, never closes up.
 | `micTaken` | companion → app | — | After `micReleased`, a process holds a microphone again (0.3) |
 | `deviceChanged` | companion → app | `which` (`input` / `output`) | The default device changed under the recording |
 | `permissionDenied` | companion → app | `permission` (`microphone`) | A permission is known to be missing |
+| `checkPermissions` | app → companion | `id` | What the system allows the app now; nothing is asked (0.4) |
+| `requestPermission` | app → companion | `id`, `permission` (`microphone` / `systemAudio`) | Ask the system for it: its prompt, when it has not been decided (0.4) |
+| `permissions` | companion → app | `id`, `grants`: `{microphone, systemAudio}`, each `granted` / `denied` / `undetermined` | The answer to both requests. After `requestPermission`, sent once the person has answered the system's prompt, which may be minutes later (0.4) |
 
 `id`s are the app's, and every answer carries the `id` of its request.
 
@@ -101,6 +105,8 @@ the meeting, never closes up.
 | Side | Code |
 |---|---|
 | Companion: frames, messages, the incremental reader | `companion-macos/Sources/Companion/Protocol/` |
+| Companion: what the system allows, and its requests (0.4) | `companion-macos/Sources/Companion/Capture/Permissions.swift` |
+| The app asking what the system allows, from a companion of its own | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/SystemAccess.kt` |
 | Companion: the inputs, and the level a monitor reports | `companion-macos/Sources/Companion/Capture/Inputs.swift`, `companion-macos/Sources/Companion/Capture/LevelMeter.swift` |
 | App: the same | `app/src/main/kotlin/io/github/youndie/pisar/app/companion/` |
 | The recorded frames | `protocol/fixtures/` |
@@ -133,6 +139,10 @@ a change on one side that the other cannot read fails the other side's test.
 | `start` or `monitor` while the other runs — one capture per companion | `error` with the request's `id`: `busy` |
 | `monitor` with a microphone that cannot be opened | `error` with the request's `id`: `capture_failed` |
 | A 0.2 companion | never sends `micReleased`: majors match, and the app simply never asks whether the call ended |
+| `requestPermission` with a permission other than `microphone` or `systemAudio` | `error` with the request's `id`: `bad_permission`; nothing is asked |
+| `checkPermissions` or `requestPermission` sent to a 0.3 companion | `error` with `unknown_type`; the app treats the permissions as not known and asks for none |
+| The system's audio on macOS before it was asked | `undetermined`: `CGPreflightScreenCaptureAccess` says only whether it is granted, so a refusal is `denied` only after a `requestPermission` in that companion was refused |
+| The permissions on Windows | `systemAudio` is `granted` (loopback asks for none), `microphone` is `undetermined` (its privacy switch is not read); a request answers the same at once |
 | `listInputs` or `monitor` sent to a 0.1 companion | `error` with `unknown_type`; the app offers the default microphone alone and shows no level |
 | `start` for an application that is not playing | no check that it plays: the tap is by bundle id with process restore on. Whether the system creates it for an application that is not running — `started`, then `silent` — or refuses it — `capture_failed` — is not observed (B-03) |
 | Capture that breaks while running | `error` without an `id`, then `stopped` is never sent |

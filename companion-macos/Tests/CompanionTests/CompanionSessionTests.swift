@@ -52,6 +52,50 @@ private func audio(_ channel: AudioFrame.Channel, at seconds: Double, level: Flo
                samples: [level, -level])
 }
 
+/// A system whose answers the test sets; a request is answered when the test says the person did.
+private final class FakePermissions: Permissions {
+    var grants = ControlMessage.Grants(microphone: "undetermined", systemAudio: "undetermined")
+    var asked: [String] = []
+    var pending: [(ControlMessage.Grants) -> Void] = []
+    func status() -> ControlMessage.Grants { grants }
+    func request(_ permission: String, answer: @escaping (ControlMessage.Grants) -> Void) {
+        asked.append(permission)
+        pending.append(answer)
+    }
+}
+
+@Test func checkPermissionsAnswersWithTheSystemsStatus() {
+    let out = Recorder()
+    let system = FakePermissions()
+    system.grants = .init(microphone: "granted", systemAudio: "denied")
+    let s = CompanionSession(sources: { [] }, backend: FakeCapture(), permissions: system) { out.frames.append($0) }
+    s.handle(.control(.checkPermissions(id: 3)))
+    #expect(out.controls == [.permissions(id: 3, .init(microphone: "granted", systemAudio: "denied"))])
+}
+
+@Test func aRequestIsAnsweredOnlyOnceTheSystemHasWithTheStatusThen() {
+    let out = Recorder()
+    let system = FakePermissions()
+    let s = CompanionSession(sources: { [] }, backend: FakeCapture(), permissions: system) { out.frames.append($0) }
+    s.handle(.control(.requestPermission(id: 4, "systemAudio")))
+    #expect(system.asked == ["systemAudio"])
+    #expect(out.controls.isEmpty)
+    system.grants = .init(microphone: "undetermined", systemAudio: "granted")
+    system.pending.removeFirst()(system.grants)
+    #expect(out.controls == [.permissions(id: 4, .init(microphone: "undetermined", systemAudio: "granted"))])
+}
+
+@Test func anUnknownPermissionIsRefusedWithoutAsking() {
+    let out = Recorder()
+    let system = FakePermissions()
+    let s = CompanionSession(sources: { [] }, backend: FakeCapture(), permissions: system) { out.frames.append($0) }
+    s.handle(.control(.requestPermission(id: 5, "camera")))
+    s.handle(.control(ControlMessage(type: "requestPermission", id: 6)))
+    #expect(system.asked.isEmpty)
+    #expect(out.controls.map(\.code) == ["bad_permission", "bad_permission"])
+    #expect(out.controls.map(\.id) == [5, 6])
+}
+
 @Test func helloIsAnsweredWithTheCompanionsVersion() {
     let out = Recorder()
     session(FakeCapture(), out).handle(.control(.appHello()))

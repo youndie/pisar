@@ -44,8 +44,10 @@ import io.github.youndie.pisar.app.playback.MeetingPlayer
 import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.app.processing.Processor
 import io.github.youndie.pisar.app.processing.retitleProcessing
+import io.github.youndie.pisar.app.recording.CompanionCaptureProbe
 import io.github.youndie.pisar.app.recording.CompanionMicrophones
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
+import io.github.youndie.pisar.app.recording.CompanionSystemAccess
 import io.github.youndie.pisar.app.recording.FileLastSource
 import io.github.youndie.pisar.app.recording.LiveRecordingStarter
 import io.github.youndie.pisar.app.recording.LiveSetting
@@ -74,6 +76,8 @@ import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
 import io.github.youndie.pisar.app.ui.NamingOver
 import io.github.youndie.pisar.app.ui.NamingPage
 import io.github.youndie.pisar.app.ui.NamingSheet
+import io.github.youndie.pisar.app.ui.Onboarding
+import io.github.youndie.pisar.app.ui.OnboardingScreen
 import io.github.youndie.pisar.app.ui.PENDING_PREFIX
 import io.github.youndie.pisar.app.ui.PINNED_RECORDING
 import io.github.youndie.pisar.app.ui.PLACEHOLDER_PANEL
@@ -106,6 +110,7 @@ import io.github.youndie.pisar.app.ui.liveTurns
 import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.app.ui.modelRows
 import io.github.youndie.pisar.app.ui.namingPage
+import io.github.youndie.pisar.app.ui.onboardingModels
 import io.github.youndie.pisar.app.ui.pendingDirectories
 import io.github.youndie.pisar.app.ui.pendingGroup
 import io.github.youndie.pisar.app.ui.pendingRecording
@@ -132,6 +137,7 @@ import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
@@ -191,6 +197,27 @@ fun main() {
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
     val models = ModelStore(paths.models)
+    // The first run (B-49): before anything was recorded, until the owner has been through it once.
+    val onboarded = paths.data.resolve("onboarded")
+    val firstRun = MutableStateFlow(!onboarded.exists() && store.meetings().isEmpty())
+    val onboarding =
+        if (!firstRun.value) {
+            null
+        } else {
+            Onboarding(
+                access = if (Host.current == Host.Mac) CompanionSystemAccess(launch) else null,
+                models = ModelManifest.all,
+                modelLines = onboardingModels(),
+                isInstalled = models::isInstalled,
+                installer = { model, progress -> models.install(model, progress) },
+                probe = CompanionCaptureProbe(launch, CompanionMicrophones(launch), CompanionSourceLister(launch)),
+                openSystemSettings = ::openPrivacy,
+                finished = {
+                    onboarded.writeText("")
+                    firstRun.value = false
+                },
+            )
+        }
     val lookFile = LookFile(paths.data.resolve("look"))
     // A meeting's audio, played from the meeting's view (B-44).
     val player = MeetingPlayer()
@@ -248,6 +275,7 @@ fun main() {
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
         val processing by processor.state.collectAsState()
+        val firstRunOpen by firstRun.collectAsState()
         var retentionDays by remember { mutableStateOf(retention.days()) }
         var query by remember { mutableStateOf("") }
         // The look (B-48), kept in the data directory; what Settings shows of the models and the data.
@@ -425,7 +453,9 @@ fun main() {
                     background = { ToonStage(Modifier.matchParentSize()) },
                     // AppFrame lays its actions flush with the window's edge; the design (and the kit's
                     // ToonTitleBar the fixtures draw) ends them 20 dp before it.
-                    actions = { RecordButton(state, actions, Modifier.padding(end = TITLE_ACTIONS_END)) },
+                    actions = {
+                        if (!firstRunOpen) RecordButton(state, actions, Modifier.padding(end = TITLE_ACTIONS_END))
+                    },
                     onPreviewKeyEvent = { e ->
                         when (
                             windowShortcut(
@@ -475,6 +505,11 @@ fun main() {
                         window.minimumSize = Dimension(min.width.value.toInt(), min.height.value.toInt())
                     }
                     Box(Modifier.weight(1f)) {
+                        if (firstRunOpen && onboarding != null) {
+                            val first by onboarding.state.collectAsState()
+                            OnboardingScreen(first, onboarding)
+                            return@Box
+                        }
                         WindowBody(
                             modifier = Modifier.fillMaxSize(),
                             panelSeed =

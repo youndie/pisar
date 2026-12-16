@@ -5,6 +5,7 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The real companion binary of the system the tests run on, as a child process, when it has been built:
@@ -31,6 +32,16 @@ class RealCompanionTest {
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun `the real companion reports a status for both permissions without asking`() {
+        if (!binary.canExecute()) return
+        val log = Files.createTempFile("companion", ".log").toFile()
+        val grants = CompanionSystemAccess({ OsCompanionProcess(binary, log) }).status()
+        val values =
+            setOf(ControlMessage.Grants.GRANTED, ControlMessage.Grants.DENIED, ControlMessage.Grants.UNDETERMINED)
+        assertTrue(grants != null && grants.microphone in values && grants.systemAudio in values, "$grants")
     }
 
     @Test

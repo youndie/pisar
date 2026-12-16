@@ -63,11 +63,11 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-49](docs/backlog/B-49-onboarding.md) `[ ]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[ ]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
+| [B-84](docs/backlog/B-84-settings-permissions.md) `[ ]` | Settings: the permissions' section and PermissionMissing | P2 | M | B-49 |
 
-## Closed (73)
+## Closed (74)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -129,6 +129,7 @@ measurement that caused it.
 - [B-46](docs/backlog/B-46-speakers-screen.md) `[x]` - Speakers: the people pisar knows by voice
 - [B-47](docs/backlog/B-47-recording-drawn.md) `[x]` - Recording drawn to the design: the panel
 - [B-48](docs/backlog/B-48-settings-drawn.md) `[x]` - Settings drawn to the design: Default, ModelDownloading, McpOff, McpOn, PermissionMissing
+- [B-49](docs/backlog/B-49-onboarding.md) `[x]` - Onboarding: Welcome to TestCapture, and Denied
 - [B-52](docs/backlog/B-52-naming-sheet.md) `[x]` - Speakers_Naming: the sheet that names a voice
 - [B-53](docs/backlog/B-53-setup-sheet.md) `[x]` - Recording's setup sheet drawn to the design: Setup, SetupNoSource, Starting, StartFailed
 - [B-56](docs/backlog/B-56-voice-matching-stage-line.md) `[x]` - The processing panel's voice-matching line says what happens now that profiles exist

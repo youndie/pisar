@@ -24,6 +24,7 @@ data class ControlMessage(
     val permission: String? = null,
     val inputs: List<Input>? = null,
     val peak: Float? = null,
+    val grants: Grants? = null,
 ) {
     @Serializable
     data class Source(
@@ -39,6 +40,23 @@ data class ControlMessage(
         val name: String,
         val isDefault: Boolean = false,
     )
+
+    /**
+     * What the system allows the app (protocol 0.4, B-49): each of [microphone] and [systemAudio] is
+     * [GRANTED], [DENIED] or [UNDETERMINED] — not asked yet, or for the system's audio not known, since its
+     * preflight says only whether it is granted.
+     */
+    @Serializable
+    data class Grants(
+        val microphone: String,
+        val systemAudio: String,
+    ) {
+        companion object {
+            const val GRANTED = "granted"
+            const val DENIED = "denied"
+            const val UNDETERMINED = "undetermined"
+        }
+    }
 
     companion object {
         // What the app sends.
@@ -61,6 +79,14 @@ data class ControlMessage(
             id: Int,
             microphone: String = "default",
         ) = ControlMessage("monitor", id = id, microphone = microphone)
+
+        fun checkPermissions(id: Int) = ControlMessage("checkPermissions", id = id)
+
+        /** [permission] is `microphone` or `systemAudio`. */
+        fun requestPermission(
+            id: Int,
+            permission: String,
+        ) = ControlMessage("requestPermission", id = id, permission = permission)
 
         // What the companion sends; here so the app's tests can name what they expect to read.
         fun companionHello(version: ProtocolVersion = ProtocolVersion.CURRENT) =
@@ -103,6 +129,12 @@ data class ControlMessage(
 
         /** One took a microphone again after `micReleased` (0.3). */
         fun micTaken() = ControlMessage("micTaken")
+
+        /** The answer to `checkPermissions` and to `requestPermission` (0.4). */
+        fun permissions(
+            id: Int,
+            grants: Grants,
+        ) = ControlMessage("permissions", id = id, grants = grants)
     }
 }
 
@@ -116,8 +148,8 @@ data class ProtocolVersion(
     override fun toString(): String = "$major.$minor"
 
     companion object {
-        /** 0.2 added the inputs, the microphone's monitor and `level` (B-35); 0.3 `micReleased` and `micTaken` (B-76). */
-        val CURRENT = ProtocolVersion(0, 3)
+        /** 0.2 added the inputs, the microphone's monitor and `level` (B-35); 0.3 `micReleased` and `micTaken` (B-76); 0.4 the permissions (B-49). */
+        val CURRENT = ProtocolVersion(0, 4)
 
         fun parse(text: String): ProtocolVersion? =
             text.split('.').takeIf { it.size == 2 }?.let { (a, b) ->

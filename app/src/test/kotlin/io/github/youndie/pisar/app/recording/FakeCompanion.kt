@@ -25,6 +25,8 @@ internal class FakeCompanion(
     private val sources: List<ControlMessage.Source> = listOf(SystemSource),
     private val inputs: List<ControlMessage.Input> = emptyList(),
     private val monitorLevels: List<Float> = emptyList(),
+    /** Null: a 0.3 companion, which answers the permissions' messages with `unknown_type`. */
+    private val grants: ControlMessage.Grants? = null,
 ) : CompanionProcess {
     private val appToCompanion = PipedInputStream(1 shl 20)
     private val companionToApp = PipedOutputStream()
@@ -32,6 +34,7 @@ internal class FakeCompanion(
     override val stdout: InputStream = PipedInputStream(companionToApp, 1 shl 20)
     var destroyed = false
     val monitored = mutableListOf<String>()
+    val requested = mutableListOf<String>()
 
     init {
         thread(isDaemon = true) {
@@ -82,6 +85,23 @@ internal class FakeCompanion(
 
                         "listInputs" -> {
                             send(WireFrame.Control(ControlMessage.inputs(m.id!!, inputs)))
+                        }
+
+                        "checkPermissions", "requestPermission" -> {
+                            if (m.type == "requestPermission") requested += m.permission ?: "nil"
+                            send(
+                                WireFrame.Control(
+                                    if (grants == null) {
+                                        ControlMessage.error(
+                                            "unknown_type",
+                                            "unknown message type ${m.type}",
+                                            id = m.id,
+                                        )
+                                    } else {
+                                        ControlMessage.permissions(m.id!!, grants)
+                                    },
+                                ),
+                            )
                         }
 
                         "monitor" -> {
