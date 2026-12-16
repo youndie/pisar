@@ -213,7 +213,7 @@ fun main() {
                 probe = CompanionCaptureProbe(launch, CompanionMicrophones(launch), CompanionSourceLister(launch)),
                 openSystemSettings = ::openPrivacy,
                 finished = {
-                    onboarded.writeText("${java.time.Instant.now()}\n")
+                    onboarded.writeText("")
                     firstRun.value = false
                 },
             )
