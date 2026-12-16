@@ -9,6 +9,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=${1:?a work directory outside the repository}; model=${2:-sonnet}
 mkdir -p "$work"
+# An agent that cannot reach its model still connects to MCP and ends at once: check before the call starts.
+claude auth status 2>/dev/null | grep -q '"loggedIn": true' || { echo "claude is not signed in: run claude auth login" >&2; exit 1; }
 [ -f "$work/audio/call.wav" ] || python3 "$here/make-audio.py" "$work/audio"
 port=54381
 rm -rf "$work/server"
