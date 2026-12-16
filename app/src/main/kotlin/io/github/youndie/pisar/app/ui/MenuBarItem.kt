@@ -244,6 +244,6 @@ fun MenuBarItem(
 }
 
 /** The tray image's box: the 18 pt grid and the processing ring's overhang. */
-val GLYPH_BOX: Dp = 22.dp
+val GLYPH_BOX: Dp = 24.dp
 private val POPOVER_WINDOW_WIDTH = 334.dp
 private const val REOPEN_GUARD_MS = 400L

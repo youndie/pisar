@@ -82,7 +82,7 @@ class MenuBarTest {
     fun `the glyphs are template images, black on clear, at 1x and 2x`() {
         for (glyph in MenuBarGlyph.entries) {
             val variants = (menuBarImage(glyph) as MultiResolutionImage).resolutionVariants.map { it as BufferedImage }
-            assertEquals(listOf(22, 44), variants.map { it.width }, "$glyph")
+            assertEquals(listOf(24, 48), variants.map { it.width }, "$glyph")
             for (image in variants) {
                 val pixels =
                     (0 until image.width).flatMap { x ->
@@ -98,7 +98,7 @@ class MenuBarTest {
         val idle = (menuBarImage(MenuBarGlyph.Idle) as MultiResolutionImage).resolutionVariants.last() as BufferedImage
         for (other in listOf(MenuBarGlyph.Recording, MenuBarGlyph.Processing)) {
             val image = (menuBarImage(other) as MultiResolutionImage).resolutionVariants.last() as BufferedImage
-            val differs = (0 until 44).any { x -> (0 until 44).any { y -> image.getRGB(x, y) != idle.getRGB(x, y) } }
+            val differs = (0 until 48).any { x -> (0 until 48).any { y -> image.getRGB(x, y) != idle.getRGB(x, y) } }
             assertTrue(differs, "$other draws the idle glyph")
         }
     }
