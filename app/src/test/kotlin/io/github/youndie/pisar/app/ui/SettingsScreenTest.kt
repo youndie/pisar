@@ -172,7 +172,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `Settings_PermissionMissing shows the banner for a refused system audio, and each way out opens its own pane`() {
+    fun `a refused system audio raises the banner, and each way out opens its own pane`() {
         val opened = mutableListOf<String>()
         runComposeUiTest {
             var permissions by mutableStateOf<SettingsPermissions?>(null)

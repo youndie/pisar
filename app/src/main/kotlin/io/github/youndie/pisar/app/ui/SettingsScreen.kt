@@ -307,7 +307,8 @@ private fun SystemAudioBanner(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ToonText("Нет доступа к звуку системы", ToonTypeSpec(16f, 19f, 800, display = false), color = c.ink)
                 ToonText(
-                    "Без него запись слышит только микрофон. Системные настройки → Конфиденциальность и безопасность → " +
+                    "Без него запись слышит только микрофон. " +
+                        "Системные настройки → Конфиденциальность и безопасность → " +
                         "Запись экрана и системного звука → включите pisar.",
                     ToonTypeSpec(14f, 20.3f, 600, display = false),
                     color = c.ink,
