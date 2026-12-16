@@ -30,6 +30,19 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         }
     }
 
+    /// What the system allows this app (protocol 0.4, B-49): each of `microphone` and `systemAudio` is
+    /// `granted`, `denied` or `undetermined` — not asked yet, or, for the system's audio, not known: its
+    /// public preflight answers granted or not, so a refusal is known only from a request's answer.
+    public struct Grants: Codable, Equatable, Sendable {
+        public var microphone: String
+        public var systemAudio: String
+
+        public init(microphone: String, systemAudio: String) {
+            self.microphone = microphone
+            self.systemAudio = systemAudio
+        }
+    }
+
     public var type: String
     public var id: Int?
     public var role: String?
@@ -45,12 +58,13 @@ public struct ControlMessage: Codable, Equatable, Sendable {
     public var permission: String?
     public var inputs: [Input]?
     public var peak: Float?
+    public var grants: Grants?
 
     public init(
         type: String, id: Int? = nil, role: String? = nil, protocol: String? = nil, sources: [Source]? = nil,
         source: String? = nil, microphone: String? = nil, code: String? = nil, message: String? = nil,
         channel: String? = nil, flatSinceNanos: UInt64? = nil, which: String? = nil, permission: String? = nil,
-        inputs: [Input]? = nil, peak: Float? = nil
+        inputs: [Input]? = nil, peak: Float? = nil, grants: Grants? = nil
     ) {
         self.type = type
         self.id = id
@@ -67,6 +81,7 @@ public struct ControlMessage: Codable, Equatable, Sendable {
         self.permission = permission
         self.inputs = inputs
         self.peak = peak
+        self.grants = grants
     }
 
     // What the companion sends.
@@ -93,6 +108,8 @@ public struct ControlMessage: Codable, Equatable, Sendable {
     public static func inputs(id: Int, _ inputs: [Input]) -> ControlMessage { ControlMessage(type: "inputs", id: id, inputs: inputs) }
     public static func monitoring(id: Int) -> ControlMessage { ControlMessage(type: "monitoring", id: id) }
     public static func level(channel: String, peak: Float) -> ControlMessage { ControlMessage(type: "level", channel: channel, peak: peak) }
+    /// The answer to `checkPermissions` and to `requestPermission` (0.4).
+    public static func permissions(id: Int, _ grants: Grants) -> ControlMessage { ControlMessage(type: "permissions", id: id, grants: grants) }
 
     // What the app sends; here so the companion's tests can name what they expect to read.
     public static func appHello(_ version: ProtocolVersion = .current) -> ControlMessage {
@@ -106,6 +123,11 @@ public struct ControlMessage: Codable, Equatable, Sendable {
     public static func listInputs(id: Int) -> ControlMessage { ControlMessage(type: "listInputs", id: id) }
     public static func monitor(id: Int, microphone: String = "default") -> ControlMessage {
         ControlMessage(type: "monitor", id: id, microphone: microphone)
+    }
+    public static func checkPermissions(id: Int) -> ControlMessage { ControlMessage(type: "checkPermissions", id: id) }
+    /// [permission] is `microphone` or `systemAudio`.
+    public static func requestPermission(id: Int, _ permission: String) -> ControlMessage {
+        ControlMessage(type: "requestPermission", id: id, permission: permission)
     }
 
     func jsonData() throws -> Data {

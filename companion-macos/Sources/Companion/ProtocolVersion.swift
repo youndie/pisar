@@ -6,7 +6,7 @@ public struct ProtocolVersion: Equatable, Sendable, CustomStringConvertible {
     public let major: Int
     public let minor: Int
 
-    public static let current = ProtocolVersion(major: 0, minor: 3)
+    public static let current = ProtocolVersion(major: 0, minor: 4)
 
     public init(major: Int, minor: Int) {
         self.major = major

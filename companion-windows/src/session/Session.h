@@ -194,6 +194,9 @@ private:
     void measure(const AudioFrame& frame);
     void refuse(std::int64_t id, const CaptureError& e);
     void setMicWatcher(std::optional<MicWatcher> watcher);
+    /// What Windows allows (0.4, B-49). Loopback capture has no permission, so the system's audio is
+    /// `granted`; the microphone's privacy switch is not read, so it is `undetermined`.
+    static ControlMessage::Grants grants() { return {"undetermined", "granted"}; }
 
     std::function<std::vector<ControlMessage::Source>()> sources_;
     std::function<std::vector<ControlMessage::Input>()> inputs_;

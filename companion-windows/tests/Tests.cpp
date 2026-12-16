@@ -100,6 +100,7 @@ std::vector<WireFrame> companionStream() {
         ControlMessage::level("microphone", 0.5f),
         ControlMessage::micReleased(),
         ControlMessage::micTaken(),
+        ControlMessage::permissions(6, {"granted", "undetermined"}),
     };
 }
 
@@ -111,6 +112,8 @@ std::vector<WireFrame> appStream() {
         ControlMessage::stop(3),
         ControlMessage::listInputs(4),
         ControlMessage::monitor(5, "AppleUSBAudioEngine:Jabra"),
+        ControlMessage::checkPermissions(6),
+        ControlMessage::requestPermission(7, "systemAudio"),
     };
 }
 
@@ -253,6 +256,20 @@ TEST(helloIsAnsweredWithTheCompanionsVersion) {
     Recorder out;
     session(c, out).handle(ControlMessage::appHello());
     EXPECT(out.controls() == std::vector{ControlMessage::hello()});
+}
+
+TEST(permissionsAreTheStatusAtOnceAndAnUnknownOneIsRefused) {
+    FakeCapture c;
+    Recorder out;
+    auto s = session(c, out);
+    s.handle(ControlMessage::checkPermissions(3));
+    s.handle(ControlMessage::requestPermission(4, "microphone"));
+    s.handle(ControlMessage::requestPermission(5, "camera"));
+    auto got = out.controls();
+    EXPECT(got.size() == 3);
+    EXPECT(got[0] == ControlMessage::permissions(3, {"undetermined", "granted"}));
+    EXPECT(got[1] == ControlMessage::permissions(4, {"undetermined", "granted"}));
+    EXPECT(got[2].type == "error" && got[2].id == 5 && got[2].code == "bad_permission");
 }
 
 TEST(listSourcesAnswersWithTheRequestsId) {

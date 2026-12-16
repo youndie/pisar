@@ -8,7 +8,8 @@ let out = FileHandle.standardOutput
 let writer = DispatchQueue(label: "pisar.companion.stdout")
 func log(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
 
-let session = CompanionSession(sources: liveSources, inputs: liveInputs, backend: CoreAudioCapture(), micHolders: liveMicHolders) { frame in
+let session = CompanionSession(sources: liveSources, inputs: liveInputs, backend: CoreAudioCapture(), micHolders: liveMicHolders,
+                               permissions: SystemPermissions()) { frame in
     writer.async {
         do { out.write(try frame.encoded()) } catch { log("could not encode \(frame): \(error)") }
     }

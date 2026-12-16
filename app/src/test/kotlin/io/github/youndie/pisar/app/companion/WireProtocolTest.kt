@@ -23,6 +23,8 @@ class WireProtocolTest {
             WireFrame.Control(ControlMessage.stop(id = 3)),
             WireFrame.Control(ControlMessage.listInputs(id = 4)),
             WireFrame.Control(ControlMessage.monitor(id = 5, microphone = "AppleUSBAudioEngine:Jabra")),
+            WireFrame.Control(ControlMessage.checkPermissions(id = 6)),
+            WireFrame.Control(ControlMessage.requestPermission(id = 7, permission = "systemAudio")),
         )
 
     private val companionStream: List<WireFrame> =
@@ -74,6 +76,7 @@ class WireProtocolTest {
             WireFrame.Control(ControlMessage.level(channel = "microphone", peak = 0.5f)),
             WireFrame.Control(ControlMessage.micReleased()),
             WireFrame.Control(ControlMessage.micTaken()),
+            WireFrame.Control(ControlMessage.permissions(id = 6, ControlMessage.Grants("granted", "undetermined"))),
         )
 
     private fun List<WireFrame>.bytes(): ByteArray = fold(ByteArray(0)) { acc, frame -> acc + frame.encoded() }

@@ -52,6 +52,14 @@ void Session::handle(const WireFrame& frame) {
         start(*m);
     } else if (m->type == "monitor") {
         monitor(*m);
+    } else if (m->type == "checkPermissions") {
+        emit_(ControlMessage::permissions(id, grants()));
+    } else if (m->type == "requestPermission") {
+        // Nothing to ask on Windows: the answer is the status, at once.
+        if (m->permission == "microphone" || m->permission == "systemAudio")
+            emit_(ControlMessage::permissions(id, grants()));
+        else
+            emit_(ControlMessage::error(m->id, "bad_permission", "unknown permission " + m->permission.value_or("nil")));
     } else if (m->type == "stop") {
         setMicWatcher(std::nullopt);
         if (recording_ || monitoring_) {

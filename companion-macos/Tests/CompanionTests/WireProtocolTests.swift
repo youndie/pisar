@@ -34,6 +34,7 @@ let companionStream: [WireFrame] = [
     .control(.level(channel: "microphone", peak: 0.5)),
     .control(.micReleased()),
     .control(.micTaken()),
+    .control(.permissions(id: 6, .init(microphone: "granted", systemAudio: "undetermined"))),
 ]
 
 /// What the app sends in its recorded stream.
@@ -44,6 +45,8 @@ let appStream: [WireFrame] = [
     .control(.stop(id: 3)),
     .control(.listInputs(id: 4)),
     .control(.monitor(id: 5, microphone: "AppleUSBAudioEngine:Jabra")),
+    .control(.checkPermissions(id: 6)),
+    .control(.requestPermission(id: 7, "systemAudio")),
 ]
 
 private func encode(_ frames: [WireFrame]) throws -> Data {

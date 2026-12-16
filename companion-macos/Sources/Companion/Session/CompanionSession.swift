@@ -11,6 +11,7 @@ public final class CompanionSession {
     private let sources: () -> [ControlMessage.Source]
     private let inputs: () -> [ControlMessage.Input]
     private let backend: CaptureBackend
+    private let permissions: Permissions
     private let emit: (WireFrame) -> Void
     private let windowSeconds: Double
     private var recording = false
@@ -29,8 +30,10 @@ public final class CompanionSession {
         backend: CaptureBackend,
         silenceWindowSeconds: Double = 10,
         micHolders: @escaping () -> Set<Int32> = { [] },
+        permissions: Permissions = NoPermissions(),
         emit: @escaping (WireFrame) -> Void
     ) {
+        self.permissions = permissions
         self.micHolders = micHolders
         self.sources = sources
         self.inputs = inputs
@@ -56,6 +59,10 @@ public final class CompanionSession {
             start(message)
         case "monitor":
             monitor(message)
+        case "checkPermissions":
+            emit(.control(.permissions(id: message.id ?? 0, permissions.status())))
+        case "requestPermission":
+            requestPermission(message)
         case "stop":
             if recording || monitoring {
                 backend.stop()
@@ -129,6 +136,19 @@ public final class CompanionSession {
         setMicWatcher(MicWatcher())
         emit(.control(.started(id: id)))
     }
+
+    /// Asks the system for one permission: its prompt when it has not been decided. The answer is the
+    /// status of both once the person has answered, so it may come minutes later, on another thread.
+    private func requestPermission(_ message: ControlMessage) {
+        let id = message.id ?? 0
+        guard let permission = message.permission, Self.permissionNames.contains(permission) else {
+            emit(.control(.error(id: id, code: "bad_permission", message: "unknown permission \(message.permission ?? "nil")")))
+            return
+        }
+        permissions.request(permission) { [emit] grants in emit(.control(.permissions(id: id, grants))) }
+    }
+
+    static let permissionNames: Set<String> = ["microphone", "systemAudio"]
 
     /// The microphone alone: its level a few times a second, no audio and no silence watch.
     private func monitor(_ message: ControlMessage) {

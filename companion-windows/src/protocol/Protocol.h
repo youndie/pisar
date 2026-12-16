@@ -13,13 +13,13 @@
 namespace pisar {
 
 /// The version named in `hello`. 0.2 added the inputs, the microphone's monitor and `level` (B-35); 0.3
-/// `micReleased` and `micTaken` (B-76).
+/// `micReleased` and `micTaken` (B-76); 0.4 `checkPermissions`, `requestPermission` and `permissions` (B-49).
 struct ProtocolVersion {
     int major = 0;
     int minor = 2;
     std::string text() const { return std::to_string(major) + "." + std::to_string(minor); }
 };
-inline constexpr ProtocolVersion kProtocol{0, 3};
+inline constexpr ProtocolVersion kProtocol{0, 4};
 
 /// One flat message with optional fields, so a field a later minor version adds is ignored, not fatal.
 struct ControlMessage {
@@ -34,6 +34,12 @@ struct ControlMessage {
         std::string name;
         bool isDefault = false;
         bool operator==(const Input&) const = default;
+    };
+    /// What the system allows (0.4): `granted`, `denied` or `undetermined` for each.
+    struct Grants {
+        std::string microphone;
+        std::string systemAudio;
+        bool operator==(const Grants&) const = default;
     };
 
     std::string type;
@@ -51,6 +57,7 @@ struct ControlMessage {
     std::optional<std::string> permission;
     std::optional<std::vector<Input>> inputs;
     std::optional<float> peak;
+    std::optional<Grants> grants;
 
     bool operator==(const ControlMessage&) const = default;
 
@@ -74,6 +81,8 @@ struct ControlMessage {
     static ControlMessage micReleased();
     /// One took a microphone again after `micReleased` (0.3).
     static ControlMessage micTaken();
+    /// The answer to `checkPermissions` and to `requestPermission` (0.4).
+    static ControlMessage permissions(std::int64_t id, Grants grants);
 
     // What the app sends; here so the tests can name what they expect to read.
     static ControlMessage appHello();
@@ -82,6 +91,8 @@ struct ControlMessage {
     static ControlMessage stop(std::int64_t id);
     static ControlMessage listInputs(std::int64_t id);
     static ControlMessage monitor(std::int64_t id, std::string microphone = "default");
+    static ControlMessage checkPermissions(std::int64_t id);
+    static ControlMessage requestPermission(std::int64_t id, std::string permission);
 };
 
 /// PCM of one channel: where its first sample sits on that channel's own counter and in host time.
