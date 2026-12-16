@@ -1,7 +1,7 @@
 ---
 id: B-50
 title: "The menu bar item drawn to the design: Idle, Recording, Processing"
-status: question
+status: open
 priority: P2
 size: M
 stage: stage-5-ui
@@ -51,3 +51,10 @@ A parity number against the board would measure a drawn menu bar, not the app. W
 
 Recommended: 1 — it keeps the drawing in the kit and costs no protocol; the time beside the icon is the
 one thing lost.
+
+## Answer, 2026-12-16
+
+**Option 1: keep AWT's tray and draw what it can.** The three template icons (idle wave, filled ring,
+dashed ring), and a Compose popover window placed by the pointer instead of the native menu. There is no
+running time beside the icon. The popover is checked as a fixture at its own size, not against the
+board.

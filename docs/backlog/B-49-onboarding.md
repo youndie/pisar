@@ -1,7 +1,7 @@
 ---
 id: B-49
 title: "Onboarding: Welcome to TestCapture, and Denied"
-status: question
+status: open
 priority: P2
 size: L
 stage: stage-5-ui
@@ -48,3 +48,19 @@ What the owner decides:
 2. **Build it now on the probe as a hypothesis**: the companion gains `permissions` (microphone status and
    request) and `probeCapture` (the tone), the screen its six states with fixtures, and B-03 confirms or
    refutes the probe later. Settings' `PermissionMissing` (B-48) comes with it.
+
+## Answer, 2026-12-16
+
+**Build now (option 2).** The premise changed after the question was written. The call is no longer a
+Core Audio tap but ScreenCaptureKit's audio (B-03, 2026-11-14), and that permission has a status:
+`CGPreflightScreenCaptureAccess` and `CGRequestScreenCaptureAccess`, macOS 10.15
+(`$SDKROOT/System/Library/Frameworks/CoreGraphics.framework/Headers/CGWindow.h`). The tone probe is
+therefore not needed.
+
+- The companion gains a `permissions` command: microphone and screen-recording status, and requests for
+  each. The screen's states get fixtures, and Settings' `PermissionMissing` (B-48) comes with it.
+- A trap seen on 2026-12-16: the companion logs `screen recording preflight 0` (its TCC preflight,
+  `Permission.preflight("kTCCServiceScreenCapture")`) on runs where the call was captured, both before
+  and after the system asked. Which value means granted has to be read in the code and checked on the
+  installed app before the screen trusts it.
+- The prompts themselves are checked by the owner on the installed app.
