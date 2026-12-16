@@ -1,7 +1,7 @@
 ---
 id: B-51
 title: "Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript"
-status: open
+status: wip
 priority: P2
 size: M
 stage: stage-5-ui
