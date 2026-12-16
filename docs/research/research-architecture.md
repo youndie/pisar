@@ -103,6 +103,12 @@ grant on the same Mac, heard a system sound at once (92 frames in 3 s, 48 kHz, s
 confirmed in its first half: the permission asked is screen recording, and the onboarding and
 permission screens describe that dialog. The tap code is gone from `CoreAudioCapture.swift`; it can
 come back if a later macOS runs it.
+*Amended 2026-12-16 by B-49:* that permission has a status the public API answers,
+`CGPreflightScreenCaptureAccess`, though only granted or not (`$SDKROOT/System/Library/Frameworks/CoreGraphics.framework/Headers/CGWindow.h`).
+Daisy's tone probe is therefore not needed for onboarding. The request the companion makes is the one a
+recording makes first, `SCShareableContent`: that call showed the prompt on 2026-12-16 (B-31). The
+companion's log line `screen recording preflight 0` on runs that captured is TCC's private preflight,
+where 0 is granted (`companion-macos/Sources/Companion/Capture/CoreAudioCapture.swift`), so it is no trap.
 
 **Not verified here.** That a denied permission yields silent buffers and no error, and that the
 grant is attributed to the launching app (lead L3).

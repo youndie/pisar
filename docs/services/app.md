@@ -39,7 +39,8 @@ models asked for and installed, the pipeline, the import — with a panel showin
 `.dmg` carrying its companion, signed and notarized when the owner's identity is given, and `make app`, the
 bundle signed for this Mac with an `Apple Development` identity
 ([B-30](../backlog/B-30-signed-notarized-build.md)). Every screen the design draws is drawn to it (stage 5, B-40–B-53) but
-onboarding (B-49) and the menu bar's popover (B-50); a disk image for testers is `make dmg` (§3b). **Not yet observed:** a Zoom or Google Meet call recorded end to end —
+the menu bar's popover (B-50) and Settings' permissions (B-84); the first run, onboarding, asks for the
+permissions through the companion (B-49); a disk image for testers is `make dmg` (§3b). **Not yet observed:** a Zoom or Google Meet call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
 ## 2. API contracts
@@ -62,6 +63,8 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/ProcessingPanel.kt` | the panel above the open screen: models needed, downloading, the three stages, done, failed |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/processing/ProcessorTest.kt` | the wait for models, the download, the order, a failure and its retry |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/OnboardingScreen.kt`, `app/src/main/kotlin/io/github/youndie/pisar/app/ui/Onboarding.kt` | the first run: the six `Onboarding_*` states, and the steps behind them (B-49) |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/SystemAccess.kt`, `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CaptureProbe.kt` | what the system allows, and the first run's sound check, each from a companion of its own |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` | `Settings_McpOff`, `Settings_McpOn`; the live transcript's switch, drawn only in the app (the design has no artboard for it yet, B-80) |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt` | on, off, the token across launches and its mode, a new token, a taken port, the last request |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |

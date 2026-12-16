@@ -34,6 +34,16 @@ fun modelRows(installed: (ModelPackage) -> Boolean): List<ModelRow> {
     )
 }
 
+/** The models as the first run lists them (B-49): `Settings`' two rows, each with what it weighs. */
+fun onboardingModels(): List<OnboardingModel> {
+    val speech = ModelManifest.parakeetV3
+    val voices = listOf(ModelManifest.pyannoteSegmentation, ModelManifest.speakerEmbedding)
+    return listOf(
+        OnboardingModel("Распознавание речи · Parakeet TDT 0.6B v3", size(speech.size)),
+        OnboardingModel("Разделение по голосам · pyannote 3.0 + TitaNet", size(voices.sumOf { it.size })),
+    )
+}
+
 /** «210 из 480 МБ · запись работает и без неё», while a model comes down. */
 fun downloadLine(
     done: Long,

@@ -24,7 +24,9 @@ behind it ([B-13](../backlog/B-13-companion-capture.md)): the source list, the c
 and the microphone through AVAudioEngine, the `silent` and `sound` events, and the executable that runs
 the session on stdin and stdout; and for the setup sheet the input list and a monitor of one microphone
 that reports its `level` and sends no audio ([B-35](../backlog/B-35-the-panel-shows-and-edits.md),
-protocol 0.2). **Not yet observed:** capture on a real call. It needs the audio-capture
+protocol 0.2); and what the system allows the app, the microphone and the screen and system audio recording
+that ScreenCaptureKit needs, with a request for each that shows the system's prompt (protocol 0.4,
+[B-49](../backlog/B-49-onboarding.md)). **Not yet observed:** capture on a real call. It needs the audio-capture
 and microphone permissions, which only the owner grants; it is measured in use as RQ1 (B-03, research
 D17).
 
@@ -45,6 +47,7 @@ D17).
 | `companion-macos/Sources/Companion/Capture/Sources.swift` | the HAL's process list grouped into sources; helpers fold into their application |
 | `companion-macos/Sources/Companion/Capture/SilenceWatcher.swift` | 10 s under the floor is `silent`; a level again is `sound` |
 | `companion-macos/Sources/Companion/Capture/Inputs.swift` | every device with an input stream, by UID and name, the default marked |
+| `companion-macos/Sources/Companion/Capture/Permissions.swift` | the permissions: `AVCaptureDevice` for the microphone, `CGPreflightScreenCaptureAccess` for the system's audio, and their requests |
 | `companion-macos/Sources/Companion/Capture/LevelMeter.swift` | the monitor's `level`: the highest peak of every 100 ms of host time |
 | `companion-macos/Sources/pisar-companion/main.swift` | the process: stdin in, stdout out, exit when stdin closes |
 | `companion-macos/Sources/Companion/ProtocolVersion.swift` | the handshake's version |

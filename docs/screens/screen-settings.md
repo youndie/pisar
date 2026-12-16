@@ -29,7 +29,8 @@ The design's `Settings` holds sound, models, storage, MCP, the look and permissi
 whether they are here (one coming down while it downloads), the data folder and what it takes, how long
 audio is kept; MCP off, or on with its address, token, snippet and last request; the look — the kit's
 three themes and less motion, kept in the data directory. **What is target:** the permissions' section and
-`PermissionMissing`, which need the app to know what the system allowed (B-49). The drawing comes from
+`PermissionMissing` ([B-84](../backlog/B-84-settings-permissions.md)); the app can know what the system
+allowed since B-49. The drawing comes from
 the design, frozen in `reference/design/project/` with one reference PNG per artboard
 ([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
@@ -53,7 +54,7 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
 - [x] **ModelDownloading:** the model not yet here marked «загружается», and «210 из 480 МБ · запись работает и без неё» under it; the processing panel still asks for the download (B-36)
 - [x] **McpOff:** MCP is off and nothing listens; its switch turns it on; if it could not be turned on, the reason in one line
 - [x] **McpOn:** the address and the token, each with a copy icon; the command for Claude Code with its copy icon; when a tool was last called; «Копировать JSON», «Новый токен»; the switch turns it off
-- [ ] **PermissionMissing:** target (B-49)
+- [ ] **PermissionMissing:** target (B-84)
 
 ## 2. API integration
 

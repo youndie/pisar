@@ -41,7 +41,7 @@ a recording through the app's `Recorder` became a meeting with its transcript.
 | `companion-windows/src/protocol/Json.cpp` | the JSON of a control frame: keys sorted, text escaped as Swift's JSONEncoder does it |
 | `companion-windows/src/protocol/Protocol.cpp` | frames, control messages, audio frames, the incremental reader |
 | `companion-windows/src/session/Session.cpp` | answers each message, forwards audio, turns flat levels into `silent` and `sound`; one capture at a time |
-| `companion-windows/src/session/Session.h` | the source a `start` names, `LevelMeter`, `SilenceWatcher`, the capture interface |
+| `companion-windows/src/session/Session.h` | the permissions it reports (0.4: loopback `granted`, the microphone `undetermined`), the source a `start` names, `LevelMeter`, `SilenceWatcher`, the capture interface |
 | `companion-windows/src/capture/Sources.cpp` | processes grouped into sources by executable; which process an `app:` source captures |
 | `companion-windows/src/capture/Wasapi.cpp` | the inputs, the playing processes, process loopback, the microphone, `deviceChanged` |
 | `companion-windows/src/main.cpp` | the process: stdin in, a writer thread out, exit when stdin closes |
