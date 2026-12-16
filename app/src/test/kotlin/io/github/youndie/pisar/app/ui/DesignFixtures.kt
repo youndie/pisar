@@ -620,6 +620,7 @@ private fun RecordingWindowIn(
     state: RecordingState,
     levels: Levels,
     callEnded: Boolean = false,
+    live: List<LiveTurn>? = null,
 ) = CompositionLocalProvider(LocalNanoClock provides { CAPTURE_NOW }, LocalWallClock provides wallAt) {
     ToonTheme(theme, reduceMotion = true) {
         Box(Modifier.fillMaxSize()) {
@@ -649,7 +650,7 @@ private fun RecordingWindowIn(
                             )
                         },
                         panelSeed = RECORDING_PANEL,
-                    ) { RecordingScreen(state, Recording, levels = levels, stoppingCapture = capture()) }
+                    ) { RecordingScreen(state, Recording, levels = levels, stoppingCapture = capture(), live = live) }
                 }
             }
             if (callEnded) CallEndedDialog(onStop = {}, onKeep = {})
@@ -658,6 +659,73 @@ private fun RecordingWindowIn(
 }
 
 private fun silentLevels() = Levels(call = 0f, microphone = 0.0631f)
+
+// The live text on the panel (B-80). Not in the design: the kit's stickers and type in the panel's style,
+// the first minutes of a made-up release call, few lines and many.
+private val liveCall =
+    listOf(
+        false to "Всем привет, начинаем? Сегодня три вопроса: релиз, бюджет на дизайн и кто едет на конференцию.",
+        true to "Привет. Давай с релиза, там больше всего неясного.",
+        false to "Хорошо. Сборка-кандидат готова со вторника, но тесты на Windows падают через раз.",
+        false to "Я посмотрела: это гонка в тесте сжатия, не в продукте.",
+        true to "Тогда чиним тест и не двигаем дату. Кто возьмёт?",
+        false to "Я возьму, к четвергу будет.",
+        true to "Отлично. Бюджет на дизайн: макетов для нового экрана нет, рисуем сами из кита.",
+        false to "Согласна, дизайнера сейчас не найдём быстрее, чем за месяц.",
+        false to "Но тогда давайте хотя бы снимем скриншоты во всех трёх темах и посмотрим вместе.",
+        true to "Да, приложу к пулл-реквесту. Конференция — кто хочет поехать?",
+    )
+
+private fun liveLines(n: Int) =
+    liveTurns(
+        liveCall.take(n).mapIndexed { i, (me, text) ->
+            io.github.youndie.pisar.mcp.LiveText(
+                i,
+                4.0 + i * 11.5,
+                4.0 + i * 11.5 + 8,
+                if (me) "me" else "unattributed",
+                text,
+            )
+        },
+    )
+
+@Composable
+private fun liveRecording(
+    theme: ToonTokens,
+    n: Int,
+) = RecordingWindowIn(theme, RecordingState.Recording(capture()), designLevels, live = liveLines(n))
+
+@ViddikScreenshot(group = "Recording", name = "LiveFew_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingLiveFewLight() = liveRecording(ToonThemes.InkGouacheLight, 2)
+
+@ViddikScreenshot(group = "Recording", name = "LiveFew_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun RecordingLiveFewNight() = liveRecording(ToonThemes.InkGouacheNight, 2)
+
+@ViddikScreenshot(group = "Recording", name = "LiveFew_BrightCel", width = 1280, height = 800)
+@Composable
+fun RecordingLiveFewCel() = liveRecording(ToonThemes.BrightCel, 2)
+
+@ViddikScreenshot(group = "Recording", name = "LiveMany_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingLiveManyLight() = liveRecording(ToonThemes.InkGouacheLight, 10)
+
+@ViddikScreenshot(group = "Recording", name = "LiveMany_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun RecordingLiveManyLightSmall() = liveRecording(ToonThemes.InkGouacheLight, 10)
+
+@ViddikScreenshot(group = "Recording", name = "LiveMany_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun RecordingLiveManyNight() = liveRecording(ToonThemes.InkGouacheNight, 10)
+
+@ViddikScreenshot(group = "Recording", name = "LiveMany_BrightCel", width = 1280, height = 800)
+@Composable
+fun RecordingLiveManyCel() = liveRecording(ToonThemes.BrightCel, 10)
+
+@ViddikScreenshot(group = "Recording", name = "LiveEmpty_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun RecordingLiveEmptyLight() = liveRecording(ToonThemes.InkGouacheLight, 0)
 
 // «Созвон закончен?» (B-76) over a running recording. Not in the design: the kit's dialog, as the people
 // screen's are.
