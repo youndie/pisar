@@ -842,6 +842,13 @@ before any pipeline code is written, and its red outcome reopens D2 instead of b
 *Amended 2026-11-13:* the app is not given to anyone, so the owner's bundle is signed for this Mac
 with an `Apple Development` identity and not notarized (B-30); a rebuild satisfies the previous
 build's designated requirement, the thing a grant is kept against, which an ad-hoc bundle does not.
+*Amended 2026-12-16 by B-31's run:* an update in place keeps the grant. `make install` swapped
+`/Applications/pisar.app` for a build in which both the app's and the companion's CDHash had changed,
+and the next recording asked for nothing and captured the call; the meetings were all there. The same
+designated requirement at **another path** did not keep it: the screen-recording grant given to a build
+in an old checkout's `app/build/` was asked for again by `/Applications/pisar.app`. So a grant is kept
+for an update in place, not for any copy that satisfies the requirement. A stale build that LaunchServices
+finds first is the one that runs, and gets asked.
 
 **Risk 4. Without headphones the microphone hears the call.** Remote voices then appear in both
 channels, the owner's channel attributes them to the owner, and the transcript says the owner said

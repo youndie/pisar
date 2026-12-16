@@ -1,7 +1,7 @@
 ---
 id: B-31
 title: "An update keeps the permissions and the data"
-status: question
+status: done
 priority: P2
 size: M
 stage: stage-6-ship
@@ -55,3 +55,24 @@ grant store answers it, after the owner has granted something. It is the second 
 ([B-04](B-04-rq2-packaging-and-permissions.md)): install with `make install`, grant both, change
 something, `make install` again, record — no prompt, the meetings there. This item closes with that run.
 
+## The run, 2026-12-16
+
+The owner ran it with the agent, on macOS 27 with the `Apple Development` identity.
+
+1. **Build 1** (`make install` from main `049aa32`; app CDHash `11b833e…`, companion `dd0359e…`). The owner
+   opened "pisar" and LaunchServices started a stale build from an old checkout's `app/build/` (B-76's,
+   same bundle id, same designated requirement). The system asked for screen and system audio recording;
+   the recording was stored.
+2. Build 1 opened by path from `/Applications`: **asked again** for screen and system audio recording,
+   although the designated requirement was the same. The recording was stored with the call's sound.
+3. **Build 2**, a one-line change in the companion, `make install` over it (app CDHash `e07ebf9…`,
+   companion `7e5025e…`, the change seen in the companion's log): **no prompt**. The call was captured
+   (peak 0.6), and all six meetings were in the store.
+
+- AC *asks for no permission again*: **met for an update in place.**
+- AC *loses no meeting*: **met.**
+- Found: the grant follows the installed copy, not the designated requirement alone (research risk 3,
+  amended). A build left in a checkout's `app/build/` can be launched instead of the installed app and
+  asks again; it is a developer's trap, not a user's.
+- Still open: how an update reaches a user. Nobody else gets the app (B-30), so `make install` is the
+  update.

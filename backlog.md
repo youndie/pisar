@@ -52,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (11)
+## Open (10)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -63,12 +63,11 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[ ]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[ ]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (72)
+## Closed (73)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -141,6 +140,7 @@ measurement that caused it.
 **jpackage, signing, notarization, updates**
 
 - [B-30](docs/backlog/B-30-signed-notarized-build.md) `[x]` - A build signed for this Mac installs and records here
+- [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[x]` - An update keeps the permissions and the data
 - [B-57](docs/backlog/B-57-open-the-repository.md) `[x]` - The repository can be made public: what stands in the way, audited
 - [B-74](docs/backlog/B-74-first-public-release.md) `[x]` - The first public release: a GitHub release with the disk image and the MSI
 

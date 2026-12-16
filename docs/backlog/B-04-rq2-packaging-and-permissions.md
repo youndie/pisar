@@ -44,3 +44,7 @@ the owner's signed and notarized build installed on a Mac that has never seen it
 the build measured is `make app`'s, signed with the owner's `Apple Development` identity. The run: install
 it from a new user account on this Mac (the grants are per user), start a recording, read both prompts,
 then change something, `make install` again ([B-31](B-31-updates-keep-the-grant.md)) and record again.
+
+*2026-12-16:* the update half was run as [B-31](B-31-updates-keep-the-grant.md). An update in place keeps
+the screen-recording grant; a copy at another path with the same designated requirement is asked again.
+Still to run: the install from a new user account on this Mac, and the name each prompt carries.
