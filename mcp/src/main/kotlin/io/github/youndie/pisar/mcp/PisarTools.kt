@@ -295,7 +295,9 @@ public class PisarTools(
                 "A meeting while it is being recorded, line by line: each line's index, start and end in seconds " +
                     "from the start of the call, speaker ('me' is the owner, 'unattributed' the call, whose voices " +
                     "are told apart only after the call), and text. Pass the 'last_index' you got as 'since' to " +
-                    "get only newer lines. 'state' is recording, processing, or done, when get_transcript has it.",
+                    "get only newer lines. 'state' is recording, processing, or done, when get_transcript has it. To " +
+                    "follow a call as it goes, use wait_for_lines: it answers when the next line comes, so you do " +
+                    "not ask again and again.",
             inputSchema =
                 schema(
                     meetingId(),
