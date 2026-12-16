@@ -309,11 +309,16 @@ class ProcessorTest {
                 .file.name,
         )
         processor().compressStored()
+        // The store follows the Opus file before the WAV is deleted (RecordingCompression): wait for both.
         val deadline = System.nanoTime() + 10_000_000_000
-        while (System.nanoTime() < deadline && store
-                .audio(dir.name)
-                .single()
-                .file.name != "call.opus"
+        while (System.nanoTime() < deadline &&
+            (
+                store
+                    .audio(dir.name)
+                    .single()
+                    .file.name != "call.opus" ||
+                    dir.resolve("call.wav").exists()
+            )
         ) {
             Thread.sleep(5)
         }
