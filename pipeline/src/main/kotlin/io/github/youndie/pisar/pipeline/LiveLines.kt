@@ -13,14 +13,8 @@ public data class LiveLine(
 
 /** Which live pieces are settled enough to hand out, and which of them are echoes. */
 public object LiveLines {
-    /**
-     * How far past a microphone piece the call is looked at for its echo, live (research D19). An echo is
-     * the call heard through the loudspeakers, so its source starts before the echo ends; the channels are
-     * lined up by the recorder's offset while recording. After stop the window is
-     * [Attribution.ECHO_WINDOW_SECONDS] both ways. With that window live, the owner's line waited for the
-     * whole of the other side's reply (B-82).
-     */
-    public const val AFTER_SECONDS: Double = 0.5
+    /** How far past a microphone piece the call is looked at for its echo: the after-stop rule's (D19, B-83). */
+    public const val AFTER_SECONDS: Double = Attribution.ECHO_AFTER_SECONDS
 
     /**
      * The pieces in file order, up to the first one that is not settled. A call piece is settled when
@@ -33,7 +27,7 @@ public object LiveLines {
      * A settled microphone piece is an [LiveLine.echo] when the call pieces from
      * [Attribution.ECHO_WINDOW_SECONDS] before it to [AFTER_SECONDS] after it hold [Attribution.ECHO_SHARE]
      * of its words: the after-stop rule by words (B-18), without the level test, which reads the whole
-     * files, and with a narrower window after the piece (research D19).
+     * files.
      */
     public fun settled(
         pieces: List<LivePiece>,

@@ -32,6 +32,19 @@ class AttributionTest {
     }
 
     @Test
+    fun `the owner's answer made of the question's words and the reply's is kept`() {
+        // B-83, the demo's line 5: the question before it and the reply after it hold 6 of its 9 words.
+        val call =
+            listOf(
+                piece(Channel.Call, 30.0, "нашли проблему с оплатой на старых версиях это займет еще неделю"),
+                piece(Channel.Call, 40.0, "вместе с тестированием сам фикс небольшой"),
+            )
+        val answer =
+            piece(Channel.Microphone, 35.0, "неделю на исправление или неделю вместе с повторным тестированием")
+        assertEquals(listOf(answer), Attribution.withoutEcho(listOf(answer), call).first)
+    }
+
+    @Test
     fun `a call piece is split where the voice changes`() {
         val turns = listOf(VoiceTurn("voice-1", 0.0, 1.2), VoiceTurn("voice-2", 1.2, 3.0))
         val segments = Attribution.split(piece(Channel.Call, 0.0, "are we done yes we are"), turns)

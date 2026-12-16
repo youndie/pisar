@@ -137,4 +137,5 @@ after a piece closes at p95, 0.2 of a core on average (`docs/research/rq10/READM
   and 15.0 % DER (research §1.2, consequence 8). `Resampler`'s cutoff and width are measured choices; a
   change to them is re-measured on the AMI recordings before it merges.
 * **The echo rule works on text**, Daisy's rule (research §1.6, consequence 7): no signal processing, and
-  a one-word reply the call also said within 2 s is dropped with the echo.
+  a one-word reply the call also said within 2 s before it is dropped with the echo. The window ends 0.5 s
+  after the piece (`Attribution.ECHO_AFTER_SECONDS`, B-83).

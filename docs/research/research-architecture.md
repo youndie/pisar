@@ -809,6 +809,12 @@ later and says the owner's words is the other side repeating them, which is not 
 
 After stop nothing changes: `Attribution` keeps 2 s both ways, and the level test. The after-stop
 transcript is what is stored, so a line the two rules see differently is settled there.
+*Amended 2026-12-16 by B-83: after stop too.* With 2 s after it, the after-stop rule dropped the owner's
+answer on the demo call as an echo: the question before it and the reply after it held 6 of its 9 words.
+`Attribution.ECHO_AFTER_SECONDS` is now 0.5 s, and the live rule uses the same constant. On the B-03
+podcast, two hours played through the speakers with the owner silent, all 821 microphone pieces are
+dropped with either window, and none are kept. That count is words and level together; the words rule
+alone was not counted.
 
 Rejected: keeping 2 s live and accepting a wait as long as the other side's reply.
 
@@ -843,7 +849,8 @@ everything. Mitigation: RQ4 runs once with loudspeakers; its red outcome include
 suppression". Candidates for the suppression, none verified: echo cancellation on the microphone
 path in the companion; dropping microphone segments that coincide in time with call segments and
 match them by voice. *Amended 2026-11-13: B-18 built Daisy's text rule (§1.6, consequence 7) — a
-microphone piece is dropped when the call said 60 % of its words within 2 s of it. It dropped every
+microphone piece is dropped when the call said 60 % of its words within 2 s of it (0.5 s after it since
+B-83, D19). It dropped every
 echo of the AMI recordings, whose microphone carries the call's own audio; a real room's echo, quieter
 and recognized differently, is not observed (B-03, B-06), and the signal-level candidates stay open.*
 *Amended 2026-11-14 by the first real recording (B-03): a real room's echo is recognized differently.*
