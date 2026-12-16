@@ -80,10 +80,19 @@ public func liveSources() -> [ControlMessage.Source] {
 }
 
 /// The processes holding a microphone now, pisar's own left out: this companion, the app, and the app's
-/// other companions (a sheet's monitor), which share this one's parent (B-76).
+/// other companions (a sheet's monitor), which share this one's parent (B-76). ScreenCaptureKit's daemon
+/// is left out too: it reads as capturing input for as long as our own stream of the call's sound runs,
+/// so with it counted the microphone was never free and «Созвон закончен?» never came (2026-12-16). A
+/// call application takes the microphone itself, never through that daemon.
 public func micHolders(_ processes: [AudioProcessInfo], excluding: Set<Int32>, parent: (Int32) -> Int32?, ourParent: Int32) -> Set<Int32> {
-    Set(processes.filter { $0.runningInput && $0.pid > 0 && !excluding.contains($0.pid) && parent($0.pid) != ourParent }.map(\.pid))
+    Set(processes.filter {
+        $0.runningInput && $0.pid > 0 && !excluding.contains($0.pid) && parent($0.pid) != ourParent &&
+            !notCallHolders.contains($0.bundleID)
+    }.map(\.pid))
 }
+
+/// System processes that capture input on behalf of a screen or sound recording, not of a call.
+let notCallHolders: Set<String> = ["com.apple.replayd"]
 
 /// `micHolders` over the live process list.
 public func liveMicHolders() -> Set<Int32> {

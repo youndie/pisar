@@ -50,3 +50,16 @@ private func process(_ pid: Int32, _ bundle: String, playing: Bool = true) -> Au
     let parents: [Int32: Int32] = [100: 90, 101: 90, 501: 1, 502: 1]
     #expect(micHolders(processes, excluding: [100, 90], parent: { parents[$0] }, ourParent: 90) == [501])
 }
+
+@Test func screenCapturesDaemonDoesNotHoldTheMicrophoneForTheWatch() {
+    // Read on this Mac on 2026-12-16 while pisar recorded: replayd (parent launchd) captured input for the
+    // whole recording, beside the companion.
+    let processes = [
+        AudioProcessInfo(object: 1, pid: 100, bundleID: "io.github.youndie.pisar.companion", runningOutput: false, runningInput: true),
+        AudioProcessInfo(object: 2, pid: 62264, bundleID: "com.apple.replayd", runningOutput: false, runningInput: true),
+        AudioProcessInfo(object: 3, pid: 58932, bundleID: "com.google.Chrome.helper", runningOutput: true, runningInput: true),
+    ]
+    let parents: [Int32: Int32] = [100: 90, 62264: 1, 58932: 600]
+    #expect(micHolders(processes, excluding: [100, 90], parent: { parents[$0] }, ourParent: 90) == [58932])
+    #expect(micHolders(Array(processes.prefix(2)), excluding: [100, 90], parent: { parents[$0] }, ourParent: 90).isEmpty)
+}
