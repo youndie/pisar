@@ -169,7 +169,7 @@ fun MenuBarItem(
     var anchor by remember { mutableStateOf<Point?>(null) }
     // A click on the icon while the popover is open closes it by focus first; the release that follows
     // must not open it again.
-    val closedAt = remember { AtomicLong(0) }
+    val closedAt = remember { AtomicLong(System.nanoTime() - REOPEN_GUARD_NANOS) }
     val glyph = state.glyph()
     val icon = remember { TrayIcon(menuBarImage(glyph), tooltip) }
     LaunchedEffect(glyph) { icon.image = menuBarImage(glyph) }
@@ -179,7 +179,7 @@ fun MenuBarItem(
             object : MouseAdapter() {
                 override fun mouseReleased(e: MouseEvent) {
                     if (e.button != MouseEvent.BUTTON1 && !e.isPopupTrigger) return
-                    if (System.currentTimeMillis() - closedAt.get() < REOPEN_GUARD_MS) return
+                    if (System.nanoTime() - closedAt.get() < REOPEN_GUARD_NANOS) return
                     anchor = if (anchor == null) Point(e.xOnScreen, e.yOnScreen) else null
                 }
             }
@@ -193,7 +193,7 @@ fun MenuBarItem(
     val at = anchor ?: return
     val current by rememberUpdatedState(state)
     val close = {
-        closedAt.set(System.currentTimeMillis())
+        closedAt.set(System.nanoTime())
         anchor = null
     }
     val closing =
@@ -246,4 +246,4 @@ fun MenuBarItem(
 /** The tray image's box: the 18 pt grid and the processing ring's overhang. */
 val GLYPH_BOX: Dp = 24.dp
 private val POPOVER_WINDOW_WIDTH = 334.dp
-private const val REOPEN_GUARD_MS = 400L
+private const val REOPEN_GUARD_NANOS = 400_000_000L
