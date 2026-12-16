@@ -1,7 +1,7 @@
 ---
 id: B-81
 title: "Whether get_live_transcript needs a waiting form, decided after an agent follows a real call"
-status: question
+status: wip
 priority: P2
 size: S
 stage: stage-8-live
@@ -29,3 +29,9 @@ agent following a real call, which a test cannot stand in for.
 
 This needs a real call with an agent following it. Run it when there is one, or drop the item and keep
 polling.
+
+## Owner's answer, 2026-12-16
+
+«Делай wait_for_lines. На какой-нибудь дэмо записи». Build the tool, and measure the two forms on a demo
+recording — synthetic speech replayed in real time through the product's live layer — instead of waiting
+for a real call.
