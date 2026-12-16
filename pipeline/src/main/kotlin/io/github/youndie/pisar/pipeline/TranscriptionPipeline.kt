@@ -39,6 +39,11 @@ public fun interface Progress {
  *
  * The result is written beside the audio as `transcript.json`. Without a [diarizer] the call's segments
  * carry no speaker.
+ *
+ * A region the live layer already recognized during the call ([LivePiece.FILE], B-78) is not recognized
+ * again: the same frames of the same channel through the same model give the same text (B-77). Any region
+ * the two cuts placed differently is recognized here, so the transcript is the one this pipeline would
+ * make without a live layer.
  */
 public class TranscriptionPipeline(
     private val recognizer: Recognizer,
@@ -58,7 +63,12 @@ public class TranscriptionPipeline(
             }
         require(channels.isNotEmpty()) { "$recording holds neither call.wav nor mic.wav" }
         try {
-            val (pieces, speech) = recognize(channels, offsets, progress)
+            val live =
+                LivePiece
+                    .read(recording)
+                    .filter { it.model == recognizer.model }
+                    .associateBy { Triple(it.channel, it.firstFrame, it.endFrame) }
+            val (pieces, speech, reused) = recognize(channels, offsets, progress, live)
             val recognized = nanos()
             val call = pieces.filter { it.channel == Channel.Call }
             val callWav = channels.firstOrNull { it.first == Channel.Call }?.second
@@ -111,6 +121,7 @@ public class TranscriptionPipeline(
                     voices = voices,
                     turns = turns,
                     echoDropped = echoes,
+                    liveReused = reused,
                     stageSeconds =
                         buildMap {
                             put(PipelineStage.Transcription, (recognized - started) / 1e9)
@@ -124,12 +135,16 @@ public class TranscriptionPipeline(
         }
     }
 
-    /** Every channel's pieces, recognized; the speech they cover, both channels together. */
+    /**
+     * Every channel's pieces, recognized; the speech they cover, both channels together; how many regions
+     * were taken from [live] instead of being recognized.
+     */
     private fun recognize(
         channels: List<Pair<Channel, PcmWav>>,
         offsets: Map<Channel, Double>,
         progress: Progress,
-    ): Pair<List<Piece>, Double> {
+        live: Map<Triple<Channel, Int, Int>, LivePiece>,
+    ): Triple<List<Piece>, Double, Int> {
         val frame = { wav: PcmWav -> (wav.sampleRate * SpeechRegions.FRAME_SECONDS).toInt() }
         val seconds = { wav: PcmWav, frames: Int -> frames.toDouble() * frame(wav) / wav.sampleRate }
         val cut = channels.map { (channel, wav) -> Triple(channel, wav, regions(wav)) }
@@ -137,14 +152,20 @@ public class TranscriptionPipeline(
         var done = 0.0
         progress.report(PipelineStage.Transcription, 0.0)
         val pieces = mutableListOf<Piece>()
+        var reused = 0
         for ((channel, wav, regions) in cut) {
             val offset = offsets[channel] ?: 0.0
             for (region in regions) {
-                val samples = wav.mono(region.first.toLong() * frame(wav), region.length * frame(wav))
                 val from = seconds(wav, region.first)
                 val to = seconds(wav, region.end)
+                val heard =
+                    live[Triple(channel, region.first, region.end)]?.recognized?.also { reused++ }
+                        ?: recognizer.recognize(
+                            wav.mono(region.first.toLong() * frame(wav), region.length * frame(wav)),
+                            wav.sampleRate,
+                        )
                 val words =
-                    recognizer.recognize(samples, wav.sampleRate).words(to - from).map {
+                    heard.words(to - from).map {
                         Word(
                             it.text,
                             offset + from + it.start.coerceIn(0.0, to - from),
@@ -160,7 +181,7 @@ public class TranscriptionPipeline(
             }
         }
         progress.report(PipelineStage.Transcription, 1.0)
-        return pieces to speech
+        return Triple(pieces, speech, reused)
     }
 
     /** The channel's levels, read in blocks of whole frames so an hour never sits in memory. */

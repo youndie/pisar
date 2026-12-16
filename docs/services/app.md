@@ -61,7 +61,7 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/ProcessingPanel.kt` | the panel above the open screen: models needed, downloading, the three stages, done, failed |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/processing/ProcessorTest.kt` | the wait for models, the download, the order, a failure and its retry |
-| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` | `Settings_McpOff`, `Settings_McpOn` |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` | `Settings_McpOff`, `Settings_McpOn`; the live transcript's switch, drawn only in the app (the design has no artboard for it yet, B-80) |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/mcp/McpAccessTest.kt` | on, off, the token across launches and its mode, a new token, a taken port, the last request |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/RecordingScreen.kt` | the `Recording` screen and the title bar's record button |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Sources.kt` | the source list from a companion of its own, the last source, the default title |
@@ -74,6 +74,8 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/CompanionClient.kt` | the conversation with one companion process |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/RecordingController.kt` | the screen's states: `Setup` / `SetupNoSource` → `Starting` → `Recording` ⇄ `Silent` → `Stopping` → `Ended`, `StartFailed`; fires `recordStart`, `captureSilent`, `recordStop` |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingControllerTest.kt` | the states and events, and the brief's silence scenario on the real recorder |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/recording/LiveRecording.kt` | the live transcript's setting (`live-transcript` in the data root, off when absent), and the starter that runs the live layer beside a recording and ends the recording only after it (B-78) |
+| `app/src/test/kotlin/io/github/youndie/pisar/app/recording/LiveRecordingTest.kt` | off: the recorder's own handle and no model; on: the last piece on disk and the model released before `stop` returns |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/WavWriter.kt` | 16-bit PCM WAV written as frames arrive, sizes patched on close |
 | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecorderTest.kt` | a fake companion over pipes: stop, a gap, a crash, a refusal, a version, an event |
 
@@ -125,6 +127,7 @@ A binary that is not there is the companion's refusal `no_companion`, which the 
 | `call.opus`, `mic.opus` | the same channels as Ogg Opus at 96 kbit/s once the recording is a meeting; the WAV is then deleted (B-55) |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
+| `live.jsonl`, `live-log.jsonl` | only with «Текст во время звонка» on (B-78): the text recognized while the call ran, and its timing without text; written by the pipeline's live layer ([pipeline](pipeline.md) §2) |
 | `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — the frames per channel, and each channel's first sample on the host clock, `firstHostTimeNanos`, by which the pipeline lines the channels up |
 
 **A gap becomes silence of its length**, so the file's time stays the call's time, and the list says

@@ -86,6 +86,12 @@ interface RecordingHandle {
         title: String,
         participants: List<String>,
     )
+
+    /**
+     * Where the microphone's first sample falls on the call's clock, in seconds, once both channels have
+     * sent a frame; null before that. What the live layer places the microphone's pieces by (B-78).
+     */
+    fun microphoneOffset(): Double? = null
 }
 
 /**
@@ -182,6 +188,13 @@ class ActiveRecording internal constructor(
     private val done = CompletableFuture<RecordingEnd>()
 
     override val ended: CompletableFuture<RecordingEnd> get() = done
+
+    @Synchronized
+    override fun microphoneOffset(): Double? {
+        val call = firstHost[AudioFrame.Channel.Call] ?: return null
+        val microphone = firstHost[AudioFrame.Channel.Microphone] ?: return null
+        return (microphone - call) / 1e9
+    }
 
     internal fun attach(
         client: CompanionClient,

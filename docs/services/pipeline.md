@@ -32,7 +32,11 @@ TitaNet small (WeSpeaker until B-06), the clusters one person was split into mer
 embeddings, the echo rule, speakers on segments and an embedding per voice
 ([B-18](../backlog/B-18-diarization-and-voice-matching.md)). Voice matching (B-19) is
 the store's, on import: the pipeline never reports `PipelineStage.VoiceMatching`; the app's processor
-reports it while the store imports the meeting (B-56). **Not yet observed:** a recording made by the app on a real call (B-03).
+reports it while the store imports the meeting (B-56). The live layer ([B-78](../backlog/B-78-live-recognition-while-recording.md)):
+`LiveTranscription` reads the channels while the recorder writes them, cuts each by `LiveRegions`
+(the level cut's rules, its threshold over the channel so far), recognizes each region as it closes
+and appends it to `live.jsonl`; after stop, `TranscriptionPipeline` keeps every live region whose frames
+and model match its own cut and recognizes the rest. **Not yet observed:** a recording made by the app on a real call (B-03).
 
 ## 2. API contracts
 
@@ -41,10 +45,16 @@ reports it while the store imports the meeting (B-56). **Not yet observed:** a r
 * **Writes too:** `call.opus`, `mic.opus` — a processed recording's channels as Ogg Opus at 96 kbit/s,
   encoded and decoded in the JVM by Concentus, vendored under `org.concentus` (B-55).
 * **Reads too:** `meta.json`'s `participants`, whose number is the call's number of voices.
+* **Reads and writes, while recording (B-78):** `live.jsonl`, one `LivePiece` per line: channel, the
+  region's first and end frame, start and end on the call's clock, text, tokens with their times, the
+  model. `live-log.jsonl`, one line per piece with no text: when it closed and when its text was
+  ready (ms from the layer's start), its wait and decode time, the queue, the process's CPU load
+  (research D18).
 * **Writes:** `transcript.json` beside them, the `Transcript` class: the models, the call's length, the
   speech cut out, the wall time per stage; the segments, each with its channel (`call` or `microphone`),
   start, end, text and speaker (`me`, `voice-<n>`, or none); the voices with their seconds and
-  embedding; the diarizer's turns; and how many microphone pieces were dropped as echo.
+  embedding; the diarizer's turns; how many microphone pieces were dropped as echo; and how many
+  regions were kept from `live.jsonl` (`liveReused`).
 * **Auth tiers:** none; a library inside the app's process.
 
 ## 2a. Code anchors
@@ -53,6 +63,10 @@ reports it while the store imports the meeting (B-56). **Not yet observed:** a r
 |---|---|
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` | a recording to a transcript: channels, offsets, pieces, progress |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt` | the level cut: threshold, joins, pads, the split of a long piece |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveRegions.kt` | the same cut one frame at a time, each region out as soon as it is closed |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveTranscription.kt` | the live layer: the growing WAVs read, cut and recognized; `live.jsonl`, `live-log.jsonl` |
+| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/LiveRegionsTest.kt` | the live cut equal to the after-stop cut on a fixed floor, and how soon a region goes out |
+| `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/LiveTranscriptionTest.kt` | live pieces kept after stop with the transcript unchanged; a piece cut differently, another model's, a cut line |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Recognizer.kt` | the recognizer's interface, its words, and Parakeet behind sherpa-onnx's Java API |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Diarizer.kt` | the diarizer's interface, and pyannote segmentation with a speaker embedding, TitaNet small by default |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/Attribution.kt` | the echo rule, a piece split by voice, crumbs folded and one person's clusters merged, the voices' numbering |
@@ -86,7 +100,8 @@ offline.
 **Speed** on the stand, both channels of a 48 kHz recording, the microphone carrying the whole call:
 transcription at RTF 0.106–0.150, an hour in 6–9 minutes (`docs/research/rq3/b17/README.md`); with the
 call diarized, RTF 0.44–0.50, an hour in 26–30 minutes, 1.9 GB at peak
-(`docs/research/rq4/b18/README.md`).
+(`docs/research/rq4/b18/README.md`). **Live**, beside a recording at real time on the stand: text 0.65 s
+after a piece closes at p95, 0.2 of a core on average (`docs/research/rq10/README.md`).
 
 ## 4. Dependencies
 
