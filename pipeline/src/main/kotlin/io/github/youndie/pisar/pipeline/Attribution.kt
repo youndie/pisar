@@ -15,8 +15,15 @@ internal data class Piece(
  * fall in; the microphone's echo of the call is dropped.
  */
 internal object Attribution {
-    /** Daisy's window for an echo: a microphone piece within this of a call piece with its words. */
+    /** Daisy's window for an echo: a microphone piece within this after a call piece with its words. */
     const val ECHO_WINDOW_SECONDS = 2.0
+
+    /**
+     * How far past a microphone piece the call is looked at for its words (research D19, B-83). An echo's
+     * source starts before the echo ends, so a call piece that starts later is the other side answering,
+     * and its words in the owner's answer made the answer an echo with Daisy's 2 s.
+     */
+    const val ECHO_AFTER_SECONDS = 0.5
 
     /** The share of a microphone piece's words the call must hold for the piece to be its echo. */
     const val ECHO_SHARE = 0.6
@@ -26,7 +33,8 @@ internal object Attribution {
 
     /**
      * The microphone's pieces that are not the call heard through the loudspeakers (research §1.6,
-     * consequence 7; risk 4): a piece is an echo when the call, within [ECHO_WINDOW_SECONDS] of it, said
+     * consequence 7; risk 4): a piece is an echo when the call, from [ECHO_WINDOW_SECONDS] before it to
+     * [ECHO_AFTER_SECONDS] after it, said
      * at least [ECHO_SHARE] of its words, or, given [level], when the microphone's level follows the
      * call's ([LevelEcho.ECHO_CORRELATION]). The owner talking over someone keeps their own words, which
      * the call does not hold, in a voice whose level does not follow the call's.
@@ -44,7 +52,7 @@ internal object Attribution {
                 if (words.isEmpty()) return@filterNot false
                 val heard =
                     call
-                        .filter { it.end >= m.start - ECHO_WINDOW_SECONDS && it.start <= m.end + ECHO_WINDOW_SECONDS }
+                        .filter { it.end >= m.start - ECHO_WINDOW_SECONDS && it.start <= m.end + ECHO_AFTER_SECONDS }
                         .flatMap { c -> c.words.map { normal(it.text) } }
                         .toSet()
                 words.count { it in heard }.toDouble() / words.size >= ECHO_SHARE
