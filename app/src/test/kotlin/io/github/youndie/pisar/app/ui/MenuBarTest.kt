@@ -94,6 +94,9 @@ class MenuBarTest {
                 assertEquals(0, image.getRGB(0, 0) ushr 24, "$glyph at ${image.width}: a corner that is not clear")
             }
         }
+        assertEquals(MenuBarGlyph.Idle, MenuBarState.Idle("Zoom").glyph())
+        assertEquals(MenuBarGlyph.Recording, MenuBarState.Recording(0L, "").glyph())
+        assertEquals(MenuBarGlyph.Processing, MenuBarState.Processing("", 0f, "").glyph())
         // Each state has a glyph of its own.
         val idle = (menuBarImage(MenuBarGlyph.Idle) as MultiResolutionImage).resolutionVariants.last() as BufferedImage
         for (other in listOf(MenuBarGlyph.Recording, MenuBarGlyph.Processing)) {
