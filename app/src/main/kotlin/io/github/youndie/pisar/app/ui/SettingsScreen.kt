@@ -17,18 +17,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.youndie.pisar.app.companion.ControlMessage.Grants
 import io.github.youndie.pisar.app.mcp.McpSnippets
 import io.github.youndie.pisar.app.mcp.McpState
+import io.github.youndie.pisar.app.recording.SystemAccess
 import io.github.youndie.toon.component.ToonButton
 import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonDivider
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonListItem
 import io.github.youndie.toon.component.ToonListTrailing
+import io.github.youndie.toon.component.ToonPanel
 import io.github.youndie.toon.component.ToonSegmented
 import io.github.youndie.toon.component.ToonSwitch
+import io.github.youndie.toon.draw.ToonRadii
 import io.github.youndie.toon.draw.toonFadingEdges
+import io.github.youndie.toon.icon.ToonIcon
+import io.github.youndie.toon.icon.ToonIconWeight
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
@@ -87,8 +94,8 @@ val LOOK_THEMES: List<String> = listOf("Ink & Gouache", "Ночь", "Bright Cel"
  * `Settings` as `PisarSettingsView` draws it (B-48): two columns of the kit's list items — the sound, the
  * models (one coming down, `Settings_ModelDownloading`), the data and how long audio is kept; MCP off or
  * on with its address, token and snippet; the look; and, under the sound, the live transcript's switch, which
- * the design does not draw yet (B-78, B-80). The permissions' section waits for the app to know
- * them (B-49).
+ * the design does not draw yet (B-78, B-80); and what the system allows the app, with
+ * `Settings_PermissionMissing`'s banner when the system's audio is refused (B-84).
  */
 @Composable
 fun SettingsScreen(
@@ -106,6 +113,8 @@ fun SettingsScreen(
     /** Whether the text is recognized during the call (B-78); null leaves the switch out, as the design draws it. */
     live: Boolean? = null,
     onLive: (Boolean) -> Unit = {},
+    /** What the system allows; null leaves the section out, where nothing is asked (Windows). */
+    permissions: SettingsPermissions? = null,
 ) {
     val c = Toon.colors
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -194,6 +203,7 @@ fun SettingsScreen(
                 onChange = { onLook(look.copy(theme = it)) },
             )
             ToonSwitch(look.reduceMotion, { onLook(look.copy(reduceMotion = it)) }, "Меньше движения", width = col)
+            if (permissions != null) Permissions(permissions, col)
         }
         // The list scrolls from just under the divider and fades there and at the foot instead of being
         // cut; its own padding keeps the first and the last row clear of both at rest.
@@ -206,13 +216,19 @@ fun SettingsScreen(
                 .toonFadingEdges(scroll, SETTINGS_FADE, slack = SETTINGS_SLACK)
                 .verticalScroll(scroll)
                 .padding(top = 14.dp, bottom = 32.dp)
-        if (twoColumns) {
-            Row(scrolled, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { left() }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { right() }
+        Column(scrolled, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            if (permissions != null && permissions.systemAudio == Grants.DENIED) {
+                SystemAudioBanner(
+                    { permissions.onOpen(SystemAccess.SYSTEM_AUDIO) },
+                    if (twoColumns) col * 2 + 32.dp else col,
+                )
             }
-        } else {
-            Column(scrolled) {
+            if (twoColumns) {
+                Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { left() }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { right() }
+                }
+            } else {
                 Column(Modifier.width(col), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     left()
                     right()
@@ -221,6 +237,94 @@ fun SettingsScreen(
         }
     }
 }
+
+/**
+ * What the system allows the app, as the companion reported it ([Grants]' values), and the way to the
+ * system's privacy settings of one permission, `microphone` or `systemAudio` (B-84).
+ */
+class SettingsPermissions(
+    val microphone: String,
+    val systemAudio: String,
+    val onOpen: (permission: String) -> Unit,
+)
+
+/** A permission's line under its name. */
+internal fun grantWords(grant: String): String =
+    when (grant) {
+        Grants.GRANTED -> "Разрешено"
+        Grants.DENIED -> "Нет доступа"
+        else -> "Ещё не спрашивали"
+    }
+
+/** The design's «Разрешения»: each permission ticked when granted, else a way to the settings. */
+@Composable
+private fun Permissions(
+    permissions: SettingsPermissions,
+    col: Dp,
+) {
+    Section("Разрешения")
+    listOf(
+        Triple("Микрофон", ToonIcons.Mic, permissions.microphone),
+        Triple("Звук системы", ToonIcons.Lock, permissions.systemAudio),
+    ).forEachIndexed { k, (title, icon, grant) ->
+        val name = if (k == 0) SystemAccess.MICROPHONE else SystemAccess.SYSTEM_AUDIO
+        val granted = grant == Grants.GRANTED
+        ToonListItem(
+            title,
+            Modifier.testTag("settings-permission-$k"),
+            icon = icon,
+            sub = grantWords(grant),
+            trailing = if (granted) ToonListTrailing.Check else ToonListTrailing.Chevron,
+            on = true,
+            index = k,
+            last = k == 1,
+            width = col,
+            onClick = { if (!granted) permissions.onOpen(name) },
+        )
+    }
+}
+
+/** `Settings_PermissionMissing`'s banner over both columns: what is lost, where to switch it on, the way there. */
+@Composable
+private fun SystemAudioBanner(
+    onOpen: () -> Unit,
+    width: Dp,
+) {
+    val c = Toon.colors
+    ToonPanel(
+        Modifier.width(width).testTag("settings-permission-banner"),
+        seed = 0,
+        fill = c.warning,
+        shadow = 3.dp,
+        radii = BANNER_RADII,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            ToonIcon(ToonIcons.Warning, null, size = 24.dp, weight = ToonIconWeight.Bold, color = c.ink)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ToonText("Нет доступа к звуку системы", ToonTypeSpec(16f, 19f, 800, display = false), color = c.ink)
+                ToonText(
+                    "Без него запись слышит только микрофон. Системные настройки → Конфиденциальность и безопасность → " +
+                        "Запись экрана и системного звука → включите pisar.",
+                    ToonTypeSpec(14f, 20.3f, 600, display = false),
+                    color = c.ink,
+                )
+            }
+            ToonButton(
+                "Открыть настройки",
+                onClick = onOpen,
+                modifier = Modifier.testTag("settings-permission-open"),
+                variant = ToonButtonVariant.Outlined,
+                width = 210.dp,
+            )
+        }
+    }
+}
+
+private val BANNER_RADII = ToonRadii(10f, 14f, 9f, 13f)
 
 /** The narrowest a settings column may be before the screen goes to one column. */
 private val SETTINGS_COLUMN_MIN = 380.dp
