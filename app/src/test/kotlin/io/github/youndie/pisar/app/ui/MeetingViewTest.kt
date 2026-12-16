@@ -1,16 +1,16 @@
 package io.github.youndie.pisar.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.Segment
@@ -178,7 +178,15 @@ class MeetingViewTest {
         val named = mutableListOf<String>()
         val edit = MeetingEdit(onUndoAutoName = { undone += it }, onNameVoice = { named += it })
         val marina = page.people[1]
-        val auto = MeetingPage(page.title, page.facts, page.people, page.turns, page.durationSeconds, autoNamed = listOf(marina))
+        val auto =
+            MeetingPage(
+                page.title,
+                page.facts,
+                page.people,
+                page.turns,
+                page.durationSeconds,
+                autoNamed = listOf(marina),
+            )
         val none = MeetingPage(page.title, page.facts, page.people, page.turns, page.durationSeconds)
         var shown by mutableStateOf(page)
         runComposeUiTest {
