@@ -15,8 +15,9 @@ tags: [mcp]
 
 # Agents read the meetings over MCP
 
-**What exists:** five read-only tools on a loopback server behind a bearer token, answered from the store;
-Claude Code called all five by hand ([B-23](../backlog/B-23-mcp-read-tools.md)); the app runs the server
+**What exists:** six read-only tools on a loopback server behind a bearer token, answered from the store,
+the sixth from a meeting still being recorded ([B-79](../backlog/B-79-mcp-reads-a-meeting-in-progress.md));
+Claude Code called the first five by hand ([B-23](../backlog/B-23-mcp-read-tools.md)); the app runs the server
 when the owner turns it on in `Settings`, keeps the token across launches and shows the snippet to paste
 ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)). **Not yet observed:** RQ6 — whether twenty real
 questions get answered through these tools (B-25).
@@ -66,8 +67,14 @@ and gets segments that say who said what and when.
 ### Scenario: Every tool is listed read-only and answers in the store's shape
 * **Given:** a stored meeting
 * **When:** a client lists the tools and calls each
-* **Then:** the five are there, each read-only, and each segment has the six fields
-* **Automated:** `PisarMcpServerTest.the five read-only tools are listed, each marked read-only`, `PisarMcpServerTest.get_transcript returns every segment in the store's shape`
+* **Then:** the six are there, each read-only, and each segment has the six fields
+* **Automated:** `PisarMcpServerTest.the read-only tools are listed, each marked read-only`, `PisarMcpServerTest.get_transcript returns every segment in the store's shape`
+
+### Scenario: An agent follows a meeting while it is recorded
+* **Given:** a call being recorded with the live transcript on
+* **When:** a client calls `get_live_transcript` again and again, each time with the `last_index` it got as `since`
+* **Then:** it gets each new line once, `me` or `unattributed`, without the call's echo on the microphone; and once the meeting is stored, `state: done` sends it to `get_transcript`
+* **Automated:** `PisarMcpServerTest.a meeting being recorded is read from a cursor, each line once, and reads done once stored`, `RecordingsInProgressTest.the recording in progress is listed and read without the call's echo or empty pieces`, `LiveLinesTest.a microphone line waits until a later line starts past the echo window, and the lines after it wait too`
 
 ### Scenario: A long transcript is read to its end
 * **Given:** a meeting longer than one page

@@ -15,7 +15,7 @@ parent_feature: feature-mcp-access
 # API: the MCP tools
 
 What an agent reads of the owner's meetings (research D4): one MCP server inside the app's process,
-streamable HTTP, five tools, all read-only (B-23). **What exists:** the server and the tools, called from
+streamable HTTP, six tools, all read-only (B-23; the sixth, a meeting in progress, B-79). **What exists:** the server and the tools, called from
 the SDK's own client in tests and from Claude Code 2.1.322 by hand; the app starting the server from
 `Settings`, its token kept between launches, the snippet to paste, and RQ5's refusals held against it
 (B-24). **Not yet observed:** RQ6's twenty questions through these tools (B-25).
@@ -44,17 +44,31 @@ Every tool is marked `readOnlyHint`; nothing writes. Each answers one text conte
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `list_meetings` | `limit` (default 50) | `[{id, title, started_at, duration_seconds, participants}]`, newest first |
+| `list_meetings` | `limit` (default 50) | `[{id, title, started_at, duration_seconds, participants, state}]`, newest first; the meetings not stored yet come first, with `state` `recording` or `processing`, a null `duration_seconds` and no participants; a stored one is `done` (B-79) |
 | `get_meeting` | `meeting_id` | `{id, title, started_at, duration_seconds, source, participants, speakers, segments, audio, transcript_model, diarizer?}` — `segments` is a count, `audio` the channels whose audio is still kept (B-22) |
 | `get_transcript` | `meeting_id`, `offset` (default 0), `limit` (default 100, at most 500) | `{meeting_id, total, offset, segments, next_offset}`; `next_offset` is null on the last page |
 | `search_transcripts` | `query`, `limit` (default 20) | `[segment + {meeting_title, meeting_started_at}]`, best first — every word of the query, in any of its forms |
 | `list_speakers` | `meeting_id` | `[{id, speaker, named, auto_named, seconds}]` — `auto_named` when a voice profile, not a person, gave the name (B-19) |
+| `get_live_transcript` | `meeting_id`, `since` (default -1) | `{meeting_id, state, lines, last_index}` — a meeting in progress (B-79): `lines` are `{index, start, end, speaker_id, speaker, text}` after `since`; a stored meeting is `state: done` with no lines and a `note` pointing at `get_transcript` |
 
 **A segment**, in every tool that returns one: `meeting_id`, `start` and `end` in seconds from the start
 of the call, `speaker_id`, `speaker` — the name, or `unnamed` — and `text`. The speaker ids are `me` (the
 owner, named "me"), `voice-<n>` (a voice of the call), `unattributed` (call speech with no voice).
 
 Times are UTC ISO-8601 (`2026-11-06T14:00:00Z`).
+
+**A meeting in progress** (B-79) is one the app is recording (`recording`), or one that has ended and
+waits for processing (`processing`). It keeps its id when it is stored. Its lines are the live layer's
+pieces (`live.jsonl`, B-78), only while the live transcript is on in `Settings`; with it off, a meeting
+in progress has no lines.
+- **The cursor.** `index` is a line's place in that file, which only grows. An agent passes the
+  `last_index` it got as `since`, and receives each line once. `last_index` moves past lines that are not
+  given: a microphone piece that is the call's echo by the words rule, or a piece with no words.
+- **A microphone line is given only once it is settled.** That is when a later piece starts 2 s past its
+  end, or the recording has ended. Until then the lines after it wait too, so a line once given is never
+  taken back.
+- **Speakers.** The speaker is `me` or `unattributed`. The call's voices are told apart only after stop;
+  `get_transcript` then has them.
 
 ## Handlers (code anchors)
 
@@ -63,6 +77,9 @@ Times are UTC ISO-8601 (`2026-11-06T14:00:00Z`).
 | The tools: arguments, JSON, refusals | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarTools.kt` |
 | The server: bind, kore-mcp, the `Origin` refusal | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarMcpServer.kt` |
 | The wire names | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/McpTool.kt` |
+| A meeting in progress, as the tools see it | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/LiveMeetings.kt` |
+| The app's meetings in progress: the recording directories, their live lines settled, echoes dropped | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/RecordingsInProgress.kt` |
+| When a live line is settled, and whether it is an echo | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveLines.kt` |
 | The server on its own, for a client by hand | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/Serve.kt` |
 | Every tool through the SDK's client, the refusals | `mcp/src/test/kotlin/io/github/youndie/pisar/mcp/PisarMcpServerTest.kt` |
 
@@ -77,7 +94,7 @@ built in `PisarTools`. This document does not copy the code.
 |---|---|
 | No token, or a wrong one | HTTP 401 — and a client may then start OAuth discovery, as the Inspector did (research §1.3) |
 | Any `Origin` header | HTTP 403 `{"error":"origin refused"}` |
-| A meeting id that is not stored | the tool's result with `isError`: "no meeting <id>; list_meetings gives the ids" |
+| A meeting id that is not stored (nor in progress, for `get_live_transcript`) | the tool's result with `isError`: "no meeting <id>; list_meetings gives the ids" |
 | A required argument missing or blank | the tool's result with `isError`: "<name> is required" |
 
 A tool's refusal is its result, not a protocol error, so the agent reads it and can try again.
@@ -86,7 +103,7 @@ A tool's refusal is its result, not a protocol error, so the agent reads it and 
 
 | Client | What it did | Raw lines |
 |---|---|---|
-| Kotlin SDK client 0.15.0, in the tests | listed the five tools, called each, read pages, got 401 and 403 | `PisarMcpServerTest` |
+| Kotlin SDK client 0.15.0, in the tests | listed the six tools, called each, read pages, followed a meeting in progress from a cursor, got 401 and 403 | `PisarMcpServerTest` |
 | Raw HTTP, as RQ5's probe sent it | 401 without the token, wrong or not `Bearer`, and on `//mcp`, `/%6Dcp`, `/mcp/`, `/./mcp`, `/MCP` never 200; 403 for three `Origin`s; 400 for `Host: evil.example`; no connection on a LAN address | `RefusalsTest` |
 | Claude Code 2.1.322 (`claude -p`, one-off `--mcp-config`), 2026-11-13 | answered from two AMI meetings: the selling price with the meeting, the voice and the time (`search_transcripts`); the meetings, a meeting, its speakers and its first segments (the other four); the last two segments of 319 by paging | `docs/research/rq5/runs/2026-11-13-b23/` |
 

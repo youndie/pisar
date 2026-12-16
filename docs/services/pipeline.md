@@ -64,6 +64,7 @@ and model match its own cut and recognizes the rest. **Not yet observed:** a rec
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/TranscriptionPipeline.kt` | a recording to a transcript: channels, offsets, pieces, progress |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/SpeechRegions.kt` | the level cut: threshold, joins, pads, the split of a long piece |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveRegions.kt` | the same cut one frame at a time, each region out as soon as it is closed |
+| `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveLines.kt` | which live pieces may be handed out, settled against the echo window, and which are echoes by the words rule (B-79) |
 | `pipeline/src/main/kotlin/io/github/youndie/pisar/pipeline/LiveTranscription.kt` | the live layer: the growing WAVs read, cut and recognized; `live.jsonl`, `live-log.jsonl` |
 | `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/LiveRegionsTest.kt` | the live cut equal to the after-stop cut on a fixed floor, and how soon a region goes out |
 | `pipeline/src/test/kotlin/io/github/youndie/pisar/pipeline/LiveTranscriptionTest.kt` | live pieces kept after stop with the transcript unchanged; a piece cut differently, another model's, a cut line |

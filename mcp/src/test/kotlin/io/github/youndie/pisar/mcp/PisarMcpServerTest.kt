@@ -30,11 +30,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The shipped server, on loopback, called by a real MCP client — the SDK's own, over streamable HTTP
- * (B-23). The store holds the brief's meeting: Anna moving the release.
- */
-
 /** A meeting being recorded, whose lines the test adds as the call would. */
 private class FakeLive : LiveMeetings {
     val meeting =
@@ -53,6 +48,11 @@ private class FakeLive : LiveMeetings {
             null
         }
 }
+
+/**
+ * The shipped server, on loopback, called by a real MCP client — the SDK's own, over streamable HTTP
+ * (B-23). The store holds the brief's meeting: Anna moving the release.
+ */
 
 class PisarMcpServerTest {
     private val live = FakeLive()
