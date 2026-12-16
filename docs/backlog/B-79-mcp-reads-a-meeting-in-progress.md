@@ -1,7 +1,7 @@
 ---
 id: B-79
 title: "MCP reads a meeting in progress, from a cursor, so an agent outside pisar can follow it"
-status: open
+status: wip
 priority: P1
 size: M
 stage: stage-8-live
