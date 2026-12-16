@@ -1,7 +1,7 @@
 ---
 id: B-83
 title: "The echo rule by words may drop the owner's answer that reuses the other side's words"
-status: open
+status: wip
 priority: P2
 size: S
 stage: stage-2-pipeline

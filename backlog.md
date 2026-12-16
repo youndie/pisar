@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-83](docs/backlog/B-83-echo-words-rule-drops-an-answer-in-a-dialogue.md) `[ ]` | The echo rule by words may drop the owner's answer that reuses the other side's words | P2 | S | - |
+| [B-83](docs/backlog/B-83-echo-words-rule-drops-an-answer-in-a-dialogue.md) `[~]` | The echo rule by words may drop the owner's answer that reuses the other side's words | P2 | S | - |
 
 ## Closed (71)
 
