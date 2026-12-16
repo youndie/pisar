@@ -7,12 +7,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.github.youndie.pisar.app.companion.ControlMessage.Grants
 import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.mcp.McpSnippets
 import io.github.youndie.pisar.app.mcp.McpState
@@ -157,5 +159,46 @@ class SettingsScreenTest {
             waitForIdle()
         }
         assertEquals(true, setting.read())
+    }
+
+    private object NoMcp : McpActions {
+        override fun turnOn() = Unit
+
+        override fun turnOff() = Unit
+
+        override fun newToken() = Unit
+
+        override fun copy(text: String) = Unit
+    }
+
+    @Test
+    fun `a refused system audio raises the banner, and each way out opens its own pane`() {
+        val opened = mutableListOf<String>()
+        runComposeUiTest {
+            var permissions by mutableStateOf<SettingsPermissions?>(null)
+            setContent { ToonTheme { SettingsScreen(McpState.Off(), NoMcp, permissions = permissions) } }
+            // Windows, or an old companion: nothing is known, nothing is shown.
+            onNodeWithTag("settings-permission-0").assertDoesNotExist()
+            onNodeWithTag("settings-permission-banner").assertDoesNotExist()
+            permissions = SettingsPermissions(Grants.GRANTED, Grants.GRANTED) { opened += it }
+            waitForIdle()
+            onNodeWithText("Разрешения".uppercase()).assertExists()
+            onNodeWithTag("settings-permission-banner").assertDoesNotExist()
+            onNodeWithTag("settings-permission-1").assertTextEquals("Звук системы, Разрешено").performClick()
+            assertEquals(emptyList(), opened, "a granted permission has nowhere to go")
+            // Not asked yet: no banner, the row says so and leads to the pane.
+            permissions = SettingsPermissions(Grants.UNDETERMINED, Grants.UNDETERMINED) { opened += it }
+            waitForIdle()
+            onNodeWithTag("settings-permission-banner").assertDoesNotExist()
+            onNodeWithTag("settings-permission-0").assertTextEquals("Микрофон, Ещё не спрашивали")
+            onNodeWithTag("settings-permission-0").performClick()
+            permissions = SettingsPermissions(Grants.GRANTED, Grants.DENIED) { opened += it }
+            waitForIdle()
+            onNodeWithTag("settings-permission-banner").assertExists()
+            onNodeWithTag("settings-permission-1").assertTextEquals("Звук системы, Нет доступа")
+            onNodeWithTag("settings-permission-open").performClick()
+            onNodeWithTag("settings-permission-1").performClick()
+        }
+        assertEquals(listOf("microphone", "systemAudio", "systemAudio"), opened)
     }
 }

@@ -52,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (9)
+## Open (8)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -64,9 +64,8 @@ measurement that caused it.
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-84](docs/backlog/B-84-settings-permissions.md) `[ ]` | Settings: the permissions' section and PermissionMissing | P2 | M | B-49 |
 
-## Closed (75)
+## Closed (76)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -137,6 +136,7 @@ measurement that caused it.
 - [B-59](docs/backlog/B-59-rename-a-meeting.md) `[x]` - A saved meeting can be renamed
 - [B-73](docs/backlog/B-73-shortcuts-shown-and-not-bound.md) `[x]` - Two shortcuts the screens show do nothing: ⌘K for the search and ⌘⇧R for stop
 - [B-75](docs/backlog/B-75-rename-while-processing.md) `[x]` - A recording renamed while it is processed keeps the new title
+- [B-84](docs/backlog/B-84-settings-permissions.md) `[x]` - Settings: the permissions' section and PermissionMissing
 
 **jpackage, signing, notarization, updates**
 

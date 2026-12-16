@@ -54,6 +54,7 @@ import io.github.youndie.pisar.app.recording.OsCompanionProcess
 import io.github.youndie.pisar.app.recording.Recorder
 import io.github.youndie.pisar.app.recording.RecordingController
 import io.github.youndie.pisar.app.recording.RecordingState
+import io.github.youndie.pisar.app.recording.SystemAccess
 import io.github.youndie.pisar.app.storage.AudioRetention
 import io.github.youndie.pisar.app.ui.CallEndedDialog
 import io.github.youndie.pisar.app.ui.ControllerActions
@@ -93,6 +94,7 @@ import io.github.youndie.pisar.app.ui.RecordButton
 import io.github.youndie.pisar.app.ui.RecordingScreen
 import io.github.youndie.pisar.app.ui.SETTINGS_PANEL
 import io.github.youndie.pisar.app.ui.SPEAKERS_PANEL
+import io.github.youndie.pisar.app.ui.SettingsPermissions
 import io.github.youndie.pisar.app.ui.SettingsScreen
 import io.github.youndie.pisar.app.ui.SetupSheet
 import io.github.youndie.pisar.app.ui.SpeakersView
@@ -202,6 +204,8 @@ fun main() {
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
     val models = ModelStore(paths.models)
+    // What the system allows the app, asked of a companion of its own (B-49); nothing is asked on Windows.
+    val access = if (Host.current == Host.Mac) CompanionSystemAccess(launch) else null
     // The first run (B-49): before anything was recorded, until the owner has been through it once.
     val onboarded = paths.data.resolve("onboarded")
     val firstRun = MutableStateFlow(!onboarded.exists() && store.meetings().isEmpty())
@@ -210,7 +214,7 @@ fun main() {
             null
         } else {
             Onboarding(
-                access = if (Host.current == Host.Mac) CompanionSystemAccess(launch) else null,
+                access = access,
                 models = ModelManifest.all,
                 modelLines = onboardingModels(),
                 isInstalled = models::isInstalled,
@@ -368,6 +372,13 @@ fun main() {
                         zone,
                     )
                 }
+        }
+        // Read each time Settings opens: the owner may have changed them in the system's settings since.
+        var permissions by remember { mutableStateOf<SettingsPermissions?>(null) }
+        LaunchedEffect(settingsOpen) {
+            if (!settingsOpen || access == null) return@LaunchedEffect
+            val grants = withContext(Dispatchers.IO) { access.status() }
+            permissions = grants?.let { g -> SettingsPermissions(g.microphone, g.systemAudio) { openPrivacy(it) } }
         }
         LaunchedEffect(settingsOpen, meetings, processing) {
             if (!settingsOpen) return@LaunchedEffect
@@ -648,6 +659,7 @@ fun main() {
                                             look = it
                                             scope.launch(Dispatchers.IO) { lookFile.write(it) }
                                         },
+                                        permissions = permissions,
                                     )
                                 } else if (showProgress) {
                                     val recording = inProgress
@@ -846,7 +858,11 @@ private val LOOK_TOKENS = listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouac
  * The system's privacy pane a refused start needs: on macOS where screen and system audio recording is
  * allowed; on Windows the microphone's, the one permission capture asks for there (B-69).
  */
-private fun openPrivacy() {
+private fun openPrivacy() = openPrivacy(SystemAccess.SYSTEM_AUDIO)
+
+/** The system's privacy pane of [permission] on macOS, `microphone` or `systemAudio`; Windows has one. */
+private fun openPrivacy(permission: String) {
+    val pane = if (permission == SystemAccess.MICROPHONE) "Privacy_Microphone" else "Privacy_ScreenCapture"
     runCatching {
         when (Host.current) {
             Host.Windows -> {
@@ -856,7 +872,7 @@ private fun openPrivacy() {
             Host.Mac -> {
                 ProcessBuilder(
                     "open",
-                    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+                    "x-apple.systempreferences:com.apple.preference.security?$pane",
                 ).start()
             }
         }

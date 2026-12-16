@@ -871,6 +871,7 @@ private fun SettingsIn(
     mcp: McpState = McpState.Off(),
     models: List<ModelRow> = modelsHere,
     downloading: String? = null,
+    systemAudio: String = ControlMessage.Grants.GRANTED,
 ) = ToonTheme(
     listOf(ToonThemes.InkGouacheLight, ToonThemes.InkGouacheNight, ToonThemes.BrightCel)[theme],
     reduceMotion = true,
@@ -893,6 +894,7 @@ private fun SettingsIn(
                     downloading = downloading,
                     storage = designStorage,
                     look = Look(theme),
+                    permissions = SettingsPermissions(ControlMessage.Grants.GRANTED, systemAudio) {},
                 )
             }
         }
@@ -946,6 +948,18 @@ fun SettingsMcpOnDefaultWindow() = SettingsIn(0, mcp = mcpOn)
 @ViddikScreenshot(group = "Settings", name = "McpOn_InkGouacheLight_960x600", width = 960, height = 600)
 @Composable
 fun SettingsMcpOnOneColumn() = SettingsIn(0, mcp = mcpOn)
+
+@ViddikScreenshot(group = "Settings", name = "PermissionMissing_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun SettingsPermissionMissingInkGouacheLight() = SettingsIn(0, systemAudio = ControlMessage.Grants.DENIED)
+
+@ViddikScreenshot(group = "Settings", name = "PermissionMissing_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun SettingsPermissionMissingInkGouacheNight() = SettingsIn(1, systemAudio = ControlMessage.Grants.DENIED)
+
+@ViddikScreenshot(group = "Settings", name = "PermissionMissing_BrightCel", width = 1280, height = 800)
+@Composable
+fun SettingsPermissionMissingBrightCel() = SettingsIn(2, systemAudio = ControlMessage.Grants.DENIED)
 
 @ViddikScreenshot(group = "Settings", name = "ModelDownloading_InkGouacheLight", width = 1280, height = 800)
 @Composable
