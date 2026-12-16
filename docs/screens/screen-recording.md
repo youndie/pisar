@@ -51,6 +51,8 @@ permissions (B-03, research D17).
 | The inputs and the sheet's microphone monitor | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Microphones.kt` |
 | The levels: the meter of every 100 ms, and the bar's decibels | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/Levels.kt` |
 | The microphone, the levels and the panel's edits through the controller | `app/src/test/kotlin/io/github/youndie/pisar/app/recording/RecordingLevelsTest.kt` |
+| The live text in the panel: its turns, following the end | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/LiveTextPanel.kt` |
+| Where the panel's live text is read from: the recording's settled live lines | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/RecordingsInProgress.kt` |
 | «Созвон закончен?» over the panel | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/CallEndedDialog.kt` |
 | The three entries: the title bar's button, the menu bar, the window | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
 | Each state reached by clicks on the real content | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/RecordingScreenTest.kt` |
@@ -161,6 +163,17 @@ its left column, the title and the participants its right.
 - The **source**, and two bars, «Звонок» and «Микрофон»: each channel's highest peak of every 100 ms,
   in decibels from −60 to full scale. They fall to the bottom when the sound stops.
 - **Participants**, a text field as on the sheet — «я» is not typed — written to `meta.json` the same way.
+- **The live text** ([B-80](../backlog/B-80-recording-screen-shows-live-text.md)), only when the recording
+  started with «Текст во время звонка» on and the model installed (B-78): under the participants,
+  «ТЕКСТ ВО ВРЕМЯ ЗВОНКА · черновик · голоса — после остановки», then the turns — the kit's sticker,
+  «Я» or «Собеседник» and the time from the start, and the lines of one side run together. They are
+  the lines `get_live_transcript` gives (B-79), read once a second: a microphone line waits until it is
+  settled, and an echo of the call is not shown. Until the first line, «Текст появится, когда кто-то
+  заговорит.» The text takes what the panel leaves, so a line that arrives moves nothing above it; it
+  scrolls into view while the last turn is in view, and a reader who has scrolled up is left there. In
+  a window 600 dp high or less, the participants' field gives the text its room. The line under the
+  panel reads «Полный транскрипт с голосами — после остановки.» The design has no artboard for it: the
+  fixtures `Recording_LiveFew_*`, `Recording_LiveMany_*` and `Recording_LiveEmpty_*` hold it.
 - **Stop** («Остановить»): `stop`; **Stopping**, then the finished recording; event `recordStop`.
 - **On `silent` for the call:** **Silent**; event `captureSilent`; `sound` brings **Recording** back.
   A silent microphone changes nothing.
@@ -204,3 +217,6 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
   it «Google Meet».
 - **«Открыть настройки» opens the system's pane by its URL** (`x-apple.systempreferences:`…
   `Privacy_ScreenCapture`); that the pane opens there was not observed (B-04).
+- **The live text follows the setting as it was at the start.** The layer is started with the recording
+  (B-78), so turning «Текст во время звонка» on during a call shows nothing until the next one, and
+  turning it off leaves this call's text running.

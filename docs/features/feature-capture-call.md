@@ -26,7 +26,8 @@ Mac went through the app end to end on 2026-11-14 ([B-06](../backlog/B-06-rq4-di
 audio-capture and microphone permissions, which only the owner grants, and is measured in use as RQ1
 ([B-03](../backlog/B-03-rq1-capture.md), research D17). The panel and the setup sheet are drawn to the design
 (B-47, B-53), the recording is pinned in the library (`Library_Recording`, B-41), and what it records is
-processed (`Meeting_Processing`, B-36, B-42). **Target:** suggestions from known participants on the setup sheet.
+processed (`Meeting_Processing`, B-36, B-42). With «Текст во время звонка» on, the panel shows the text
+recognized so far ([B-80](../backlog/B-80-recording-screen-shows-live-text.md); the layer, B-78). **Target:** suggestions from known participants on the setup sheet.
 
 ## 1. Overview
 
@@ -171,6 +172,13 @@ has run on a real call (B-03).
 * **Automated:** `RecordingControllerTest.a quick start records the last source with the default title and no sheet`
 * *Target:* the menu bar shows `MenuBar_Recording`
 
+### Scenario: The owner reads the call while it is recorded
+* **Given:** «Текст во время звонка» on, the model installed, a call being recorded
+* **When:** someone speaks
+* **Then:** the panel shows the line under the participants, «Я» or «Собеседник», without the call's echo; a
+  new line scrolls into view while the reader is at the end, and nothing above the text moves
+* **Automated:** `LiveTextPanelTest.a new line scrolls into view without moving the panel, unless the reader has scrolled up`, `RecordingsInProgressTest.the recording in progress is listed and read without the call's echo or empty pieces`
+
 ### Scenario: The user reads another meeting while recording
 * **Given:** a recording is running
 * **When:** the user opens another meeting in the library
@@ -189,7 +197,7 @@ has run on a real call (B-03).
 
 * Turning the recording into text and speakers: `feature-transcribe` and `feature-speakers`, not
   written yet.
-* A live transcript during the call. The owner's answer is no.
+* Naming the call's voices during the call: the live text tells only «Я» from «Собеседник» (research D18).
 * Detecting that a call has started.
 * Granting the permissions: `feature-onboarding-permissions`, not written yet.
 * Video and screen capture; Windows and Linux.

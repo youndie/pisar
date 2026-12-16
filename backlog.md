@@ -52,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (13)
+## Open (12)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -67,10 +67,9 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[~]` | The recording screen shows the live text | P2 | M | B-78 |
 | [B-81](docs/backlog/B-81-wait-for-lines-after-a-real-call.md) `[?]` | Whether get_live_transcript needs a waiting form, decided after an agent follows a real call | P2 | S | B-79 |
 
-## Closed (68)
+## Closed (69)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -166,6 +165,7 @@ measurement that caused it.
 - [B-77](docs/backlog/B-77-rq10-live-recognition-load.md) `[x]` - RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call
 - [B-78](docs/backlog/B-78-live-recognition-while-recording.md) `[x]` - The app recognizes each piece while the recording runs, and keeps that text for after stop
 - [B-79](docs/backlog/B-79-mcp-reads-a-meeting-in-progress.md) `[x]` - MCP reads a meeting in progress, from a cursor, so an agent outside pisar can follow it
+- [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[x]` - The recording screen shows the live text
 
 <!-- END INDEX -->
 

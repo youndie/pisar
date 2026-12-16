@@ -114,7 +114,8 @@ everyone else's before any speaker is recognized.
 
 * Who said what: [feature-speakers](feature-speakers.md).
 * Summaries, or any language model (D3).
-* A live transcript during the call; the owner's answer is no.
+* The text during the call is a separate layer behind a setting, off by default (research D18; B-78), and
+  what it recognized is reused here when its piece matches.
 
 ## 7. Quirks
 
