@@ -34,7 +34,28 @@ import kotlin.test.assertTrue
  * The shipped server, on loopback, called by a real MCP client — the SDK's own, over streamable HTTP
  * (B-23). The store holds the brief's meeting: Anna moving the release.
  */
+
+/** A meeting being recorded, whose lines the test adds as the call would. */
+private class FakeLive : LiveMeetings {
+    val meeting =
+        LiveMeeting("20261216-090000-bbbb0002", "Стендап", Instant.parse("2026-12-16T09:00:00Z"), LiveMeeting.RECORDING)
+    val lines = mutableListOf<LiveText>()
+    var lastIndex: Int? = null
+
+    override fun meetings() = listOf(meeting)
+
+    override fun transcript(id: String) =
+        if (id ==
+            meeting.id
+        ) {
+            LiveTranscript(meeting, lines.toList(), lastIndex)
+        } else {
+            null
+        }
+}
+
 class PisarMcpServerTest {
+    private val live = FakeLive()
     private val root: File = Files.createTempDirectory("pisar-mcp").toFile()
     private val token = "a-test-token-of-the-right-shape"
     private lateinit var store: MeetingStore
@@ -61,7 +82,7 @@ class PisarMcpServerTest {
         store = MeetingStore.open(root.resolve("pisar.db")) { Instant.parse("2026-11-13T12:00:00Z") }
         store.import(dir)
         store.nameSpeaker(meetingId, "voice-2", "Анна")
-        server = PisarMcpServer(PisarTools(store) { called += it }, token, port = 0)
+        server = PisarMcpServer(PisarTools(store, live) { called += it }, token, port = 0)
         port = server.start()
     }
 
@@ -93,7 +114,7 @@ class PisarMcpServerTest {
     private fun CallToolResult.json() = Json.parseToJsonElement(text())
 
     @Test
-    fun `the five read-only tools are listed, each marked read-only`() {
+    fun `the read-only tools are listed, each marked read-only`() {
         val tools = withClient { it.listTools().tools }
         assertEquals(McpTool.entries.map { it.wireName }.sorted(), tools.map { it.name }.sorted())
         assertTrue(tools.all { it.annotations?.readOnlyHint == true })
@@ -103,7 +124,9 @@ class PisarMcpServerTest {
     fun `list_meetings and get_meeting describe the meeting`() {
         withClient { client ->
             val meetings = client.callTool("list_meetings", emptyMap()).json().jsonArray
-            val listed = meetings.single().jsonObject
+            // The meeting being recorded comes first, with its state; the stored one reads done.
+            assertEquals(listOf("recording", "done"), meetings.map { it.jsonObject["state"]!!.jsonPrimitive.content })
+            val listed = meetings[1].jsonObject
             assertEquals(meetingId, listed["id"]!!.jsonPrimitive.content)
             assertEquals("2026-11-06T14:00:00Z", listed["started_at"]!!.jsonPrimitive.content)
             val meeting = client.callTool("get_meeting", mapOf("meeting_id" to meetingId)).json().jsonObject
@@ -232,5 +255,59 @@ class PisarMcpServerTest {
         val array: JsonArray = tools.listMeetings()
         val first: JsonObject = array.first().jsonObject
         assertEquals(meetingId, first["id"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `a meeting being recorded is read from a cursor, each line once, and reads done once stored`() {
+        withClient { client ->
+            suspend fun read(since: Int?) =
+                client
+                    .callTool(
+                        "get_live_transcript",
+                        mapOf("meeting_id" to live.meeting.id) + (since?.let { mapOf("since" to it) } ?: emptyMap()),
+                    ).json()
+                    .jsonObject
+
+            val empty = read(null)
+            assertEquals("recording", empty["state"]!!.jsonPrimitive.content)
+            assertEquals(0, empty["lines"]!!.jsonArray.size)
+
+            live.lines += LiveText(0, 1.0, 2.5, "unattributed", "Всем привет.")
+            live.lines += LiveText(1, 3.0, 4.0, "me", "Привет.")
+            // Line 2 was an echo of the call: not given, but counted.
+            live.lastIndex = 2
+            val first = read(null)
+            assertEquals(
+                listOf(0, 1),
+                first["lines"]!!.jsonArray.map {
+                    it.jsonObject["index"]!!
+                        .jsonPrimitive.content
+                        .toInt()
+                },
+            )
+            assertEquals(
+                listOf("unnamed", "me"),
+                first["lines"]!!.jsonArray.map {
+                    it.jsonObject["speaker"]!!.jsonPrimitive.content
+                },
+            )
+            val cursor = first["last_index"]!!.jsonPrimitive.content.toInt()
+            assertEquals(2, cursor)
+
+            live.lines += LiveText(3, 5.0, 6.0, "unattributed", "Начнём с релиза.")
+            live.lastIndex = 3
+            val next = read(cursor)
+            assertEquals(
+                listOf("Начнём с релиза."),
+                next["lines"]!!.jsonArray.map {
+                    it.jsonObject["text"]!!.jsonPrimitive.content
+                },
+            )
+            assertEquals(0, read(next["last_index"]!!.jsonPrimitive.content.toInt())["lines"]!!.jsonArray.size)
+
+            val stored = client.callTool("get_live_transcript", mapOf("meeting_id" to meetingId)).json().jsonObject
+            assertEquals("done", stored["state"]!!.jsonPrimitive.content)
+            assertTrue(client.callTool("get_live_transcript", mapOf("meeting_id" to "nope")).isError == true)
+        }
     }
 }

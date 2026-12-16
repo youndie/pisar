@@ -13,4 +13,7 @@ public enum class McpTool(
     GetTranscript("get_transcript"),
     SearchTranscripts("search_transcripts"),
     ListSpeakers("list_speakers"),
+
+    /** A meeting while it is being recorded, from a cursor (B-79). */
+    GetLiveTranscript("get_live_transcript"),
 }

@@ -223,5 +223,5 @@ internal object Attribution {
         }
     }
 
-    private fun normal(word: String): String = word.lowercase().filter { it.isLetterOrDigit() }
+    fun normal(word: String): String = word.lowercase().filter { it.isLetterOrDigit() }
 }

@@ -1,5 +1,6 @@
 package io.github.youndie.pisar.app.mcp
 
+import io.github.youndie.pisar.mcp.LiveMeetings
 import io.github.youndie.pisar.mcp.PisarMcpServer
 import io.github.youndie.pisar.mcp.PisarTools
 import io.github.youndie.pisar.store.MeetingStore
@@ -47,6 +48,8 @@ class McpAccess(
     private val store: MeetingStore,
     private val port: Int = PisarMcpServer.DEFAULT_PORT,
     private val now: () -> Instant = Instant::now,
+    /** The meetings not stored yet, which get_live_transcript reads (B-79). */
+    private val live: LiveMeetings = LiveMeetings.None,
 ) : AutoCloseable {
     private val mutable = MutableStateFlow<McpState>(McpState.Off())
     val state: StateFlow<McpState> = mutable.asStateFlow()
@@ -63,7 +66,7 @@ class McpAccess(
     fun turnOn() {
         if (server != null) return
         val token = token()
-        val started = PisarMcpServer(PisarTools(store) { called() }, token, port)
+        val started = PisarMcpServer(PisarTools(store, live) { called() }, token, port)
         val bound =
             try {
                 started.start()

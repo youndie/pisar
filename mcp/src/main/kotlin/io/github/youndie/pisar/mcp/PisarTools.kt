@@ -10,6 +10,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.ToolAnnotations
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -33,12 +34,33 @@ public class ToolRefusal(
  */
 public class PisarTools(
     private val store: MeetingStore,
+    /** The meetings not stored yet, with their live lines (B-79). */
+    private val live: LiveMeetings = LiveMeetings.None,
     /** Told each tool's name as it is called — what `Settings_McpOn`'s "last request" will show. */
     private val onCall: (tool: String) -> Unit = {},
 ) {
-    public fun listMeetings(limit: Int = DEFAULT_MEETINGS): JsonArray =
-        buildJsonArray {
-            store.meetings().take(limit.coerceIn(1, MAX_LIMIT)).forEach { m ->
+    /**
+     * The meetings newest first: those in progress (B-79) ahead of the stored ones, each with its `state`.
+     * A meeting in progress has no length yet, and no participants until it is stored.
+     */
+    public fun listMeetings(limit: Int = DEFAULT_MEETINGS): JsonArray {
+        val n = limit.coerceIn(1, MAX_LIMIT)
+        val stored = store.meetings().map { it.id }.toSet()
+        val running = live.meetings().filter { it.id !in stored }.sortedByDescending { it.startedAt }
+        return buildJsonArray {
+            running.take(n).forEach { m ->
+                add(
+                    buildJsonObject {
+                        put("id", m.id)
+                        put("title", m.title)
+                        put("started_at", m.startedAt?.toString())
+                        put("duration_seconds", JsonNull)
+                        putJsonArray("participants") {}
+                        put("state", m.state)
+                    },
+                )
+            }
+            store.meetings().take(n - minOf(n, running.size)).forEach { m ->
                 add(
                     buildJsonObject {
                         put("id", m.id)
@@ -46,10 +68,58 @@ public class PisarTools(
                         put("started_at", m.startedAt.toString())
                         put("duration_seconds", m.durationSeconds)
                         putJsonArray("participants") { m.participants.forEach { add(it) } }
+                        put("state", LiveMeeting.DONE)
                     },
                 )
             }
         }
+    }
+
+    /**
+     * A meeting in progress, line by line from a cursor (B-79): the lines after [since], the index of the
+     * last line the agent has (-1, the default, for all of them). `last_index` is what to pass next time;
+     * it moves past lines that are not given — an echo of the call, a piece with no words — so each
+     * line is given once. A meeting that has been stored reads `state: done` with no lines: get_transcript
+     * has it, with its speakers.
+     */
+    public fun getLiveTranscript(
+        id: String,
+        since: Int = -1,
+    ): JsonObject {
+        val running = live.transcript(id)
+        if (running == null) {
+            if (store.meeting(id) == null) throw ToolRefusal("no meeting $id; list_meetings gives the ids")
+            return buildJsonObject {
+                put("meeting_id", id)
+                put("state", LiveMeeting.DONE)
+                put("lines", JsonArray(emptyList()))
+                put("last_index", JsonNull)
+                put("note", "processed: get_transcript has this meeting with its speakers")
+            }
+        }
+        return buildJsonObject {
+            put("meeting_id", id)
+            put("state", running.meeting.state)
+            put(
+                "lines",
+                buildJsonArray {
+                    running.lines.filter { it.index > since }.forEach { l ->
+                        add(
+                            buildJsonObject {
+                                put("index", l.index)
+                                put("start", l.start)
+                                put("end", l.end)
+                                put("speaker_id", l.speakerId)
+                                put("speaker", if (l.speakerId == ME) ME else Segment.UNNAMED)
+                                put("text", l.text)
+                            },
+                        )
+                    }
+                },
+            )
+            put("last_index", running.lastIndex?.let { maxOf(it, since) } ?: since.takeIf { it >= 0 })
+        }
+    }
 
     public fun getMeeting(id: String): JsonObject {
         val m = store.meeting(id) ?: throw ToolRefusal("no meeting $id; list_meetings gives the ids")
@@ -145,8 +215,9 @@ public class PisarTools(
         server.addTool(
             name = McpTool.ListMeetings.wireName,
             description =
-                "Lists the recorded meetings, newest first: id, title, start time (UTC), length in seconds, " +
-                    "and the participants the owner expected.",
+                "Lists the meetings, newest first: id, title, start time (UTC), length in seconds, the " +
+                    "participants the owner expected, and state — 'recording' or 'processing' for a meeting not " +
+                    "stored yet (get_live_transcript reads it), 'done' for one get_transcript reads.",
             inputSchema = schema(integer("limit", "How many meetings, newest first; default $DEFAULT_MEETINGS")),
             toolAnnotations = readOnly,
         ) { call(it) { r -> listMeetings(r.int("limit") ?: DEFAULT_MEETINGS) } }
@@ -190,6 +261,21 @@ public class PisarTools(
                 ),
             toolAnnotations = readOnly,
         ) { call(it) { r -> searchTranscripts(r.string("query"), r.int("limit") ?: DEFAULT_HITS) } }
+        server.addTool(
+            name = McpTool.GetLiveTranscript.wireName,
+            description =
+                "A meeting while it is being recorded, line by line: each line's index, start and end in seconds " +
+                    "from the start of the call, speaker ('me' is the owner, 'unattributed' the call, whose voices " +
+                    "are told apart only after the call), and text. Pass the 'last_index' you got as 'since' to " +
+                    "get only newer lines. 'state' is recording, processing, or done, when get_transcript has it.",
+            inputSchema =
+                schema(
+                    meetingId(),
+                    integer("since", "The index of the last line you have; -1, the default, for all of them"),
+                    required = listOf(MEETING_ID),
+                ),
+            toolAnnotations = readOnly,
+        ) { call(it) { r -> getLiveTranscript(r.string(MEETING_ID), r.int("since") ?: -1) } }
         server.addTool(
             name = McpTool.ListSpeakers.wireName,
             description =
@@ -259,6 +345,7 @@ public class PisarTools(
 
     private companion object {
         const val MEETING_ID = "meeting_id"
+        const val ME = "me"
         const val DEFAULT_MEETINGS = 50
         const val DEFAULT_HITS = 20
         const val MAX_LIMIT = 200
