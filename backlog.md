@@ -52,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (9)
+## Open (8)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ measurement that caused it.
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 
-## Closed (75)
+## Closed (76)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
