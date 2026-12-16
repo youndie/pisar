@@ -1,7 +1,7 @@
 ---
 id: B-78
 title: "The app recognizes each piece while the recording runs, and keeps that text for after stop"
-status: open
+status: wip
 priority: P1
 size: L
 stage: stage-8-live
