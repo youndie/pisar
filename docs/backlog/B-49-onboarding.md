@@ -1,7 +1,7 @@
 ---
 id: B-49
 title: "Onboarding: Welcome to TestCapture, and Denied"
-status: open
+status: wip
 priority: P2
 size: L
 stage: stage-5-ui
