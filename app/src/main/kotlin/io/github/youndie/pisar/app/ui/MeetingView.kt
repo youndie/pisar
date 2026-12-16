@@ -803,11 +803,6 @@ private fun ProgressPane(
 }
 
 /**
- * `Meeting_AddParticipant`: a field on a paper card under the header's «+», the names it may mean under
- * it, and «Новый участник «…»» for one it does not know.
- */
-
-/**
  * The banner over the transcript (B-51): the voices a profile named, each with «Отменить»
  * (`Meeting_AutoNamed`); else how many voices have no name, and «Дать имена», which opens the naming sheet
  * on the first of them (`Meeting_UnnamedSpeakers`). The design's `sheet` filled with `chipSelected`, in ink.
@@ -883,6 +878,10 @@ private fun VoiceBanner(
 private val BANNER = ToonTypeSpec(15f, 18f, 700, display = false)
 private val BANNER_ACTION = ToonTypeSpec(15f, 18f, 800, display = false)
 
+/**
+ * `Meeting_AddParticipant`: a field on a paper card under the header's «+», the names it may mean under
+ * it, and «Новый участник «…»» for one it does not know.
+ */
 @Composable
 private fun AddParticipant(
     edit: MeetingEdit,
