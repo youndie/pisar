@@ -28,9 +28,9 @@ The design's `Settings` holds sound, models, storage, MCP, the look and permissi
 `Settings` drawn as the design draws it — two columns of the kit's list items: the sound, the models and
 whether they are here (one coming down while it downloads), the data folder and what it takes, how long
 audio is kept; MCP off, or on with its address, token, snippet and last request; the look — the kit's
-three themes and less motion, kept in the data directory. **What is target:** the permissions' section and
-`PermissionMissing` ([B-84](../backlog/B-84-settings-permissions.md)); the app can know what the system
-allowed since B-49. The drawing comes from
+three themes and less motion, kept in the data directory; and the permissions, as the companion reports
+them, with `PermissionMissing`'s banner when the system's audio is refused
+([B-84](../backlog/B-84-settings-permissions.md)). The drawing comes from
 the design, frozen in `reference/design/project/` with one reference PNG per artboard
 ([B-28](../backlog/B-28-freeze-design-and-references.md)).
 
@@ -41,7 +41,8 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
 | The screen's MCP part | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt` |
 | What it shows and does: on, off, the token | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` |
 | The entry in the title bar | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` |
-| Off to on and back by clicks, the copies | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/SettingsScreenTest.kt` |
+| Off to on and back by clicks, the copies; the permissions and the banner | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/SettingsScreenTest.kt` |
+| What the system allows, read when Settings opens | `app/src/main/kotlin/io/github/youndie/pisar/app/recording/SystemAccess.kt` |
 
 ## 0. Entry point and visibility
 
@@ -54,7 +55,7 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
 - [x] **ModelDownloading:** the model not yet here marked «загружается», and «210 из 480 МБ · запись работает и без неё» under it; the processing panel still asks for the download (B-36)
 - [x] **McpOff:** MCP is off and nothing listens; its switch turns it on; if it could not be turned on, the reason in one line
 - [x] **McpOn:** the address and the token, each with a copy icon; the command for Claude Code with its copy icon; when a tool was last called; «Копировать JSON», «Новый токен»; the switch turns it off
-- [ ] **PermissionMissing:** target (B-84)
+- [x] **PermissionMissing:** the system's audio refused: a banner over both columns says what is lost and where to switch it on, with «Открыть настройки»; its row reads «Нет доступа» with a chevron to the same pane. In every state the permissions' section lists the microphone and the system's audio, ticked when granted
 
 ## 2. API integration
 
@@ -91,6 +92,14 @@ the design, frozen in `reference/design/project/` with one reference PNG per art
 - «Назад» ──▶ the recording screen
 
 ## 6. Quirks
+
+- **The permissions are read each time Settings opens**, from a companion of its own (protocol 0.4). The
+  owner may have changed them in the system's settings meanwhile; nothing re-reads them while Settings
+  stays open.
+- **Three words, not two.** The design has «Разрешено» and «Нет доступа». A permission not asked yet
+  reads «Ещё не спрашивали». It leads to the pane but raises no banner: a recording asks for it.
+- **Each row opens its own pane**: the microphone's, or screen and system audio recording.
+- **Windows has no section.** Loopback asks for nothing, and the microphone's switch is not read.
 
 - **One column below 380 dp a column, two above.** The design draws two columns at every size; in the
   window's default 1100 × 720 they left the MCP buttons outside the panel, and nothing scrolls sideways

@@ -1,7 +1,7 @@
 ---
 id: B-84
 title: "Settings: the permissions' section and PermissionMissing"
-status: wip
+status: done
 priority: P2
 size: M
 stage: stage-5-ui
@@ -30,3 +30,33 @@ The design's `PisarSettingsView` in `PermissionMissing` has two parts:
   pane.
 - Read first: `docs/screens/screen-settings.md`, `docs/screens/screen-onboarding.md`.
 - Anchors: `app/src/main/kotlin/io/github/youndie/pisar/app/ui/SettingsScreen.kt`.
+
+## Done, 2026-12-16
+
+- **The section.** The design's «Разрешения» in the right column, under the look: the microphone and the
+  system's audio, ticked when granted. Otherwise «Нет доступа», or «Ещё не спрашивали» (a third word the
+  design has no use for), with a chevron to that permission's own privacy pane.
+- **The banner.** `Settings_PermissionMissing`'s banner over both columns when the system's audio is
+  refused: the kit's `ToonPanel` filled with `warning`, 3 dp shadow, radii (10, 14, 9, 13) from
+  `PisarSheet`'s `banner`, and «Открыть настройки».
+- **The status** is read through `SystemAccess` (protocol 0.4) each time Settings opens. On Windows, or
+  with a 0.3 companion, nothing is known and the section is left out.
+- **Every Settings state now has the section**, as the design draws it, so all fourteen Settings goldens
+  were re-recorded. Parity, light / night / Bright Cel (B-48's baseline was 6.8–8.7):
+
+  | State | Light | Night | Bright Cel |
+  |---|---|---|---|
+  | Default | 7.71 | 7.07 | 7.19 |
+  | McpOff | 7.71 | 7.07 | 7.19 |
+  | McpOn | 13.17 | 9.04 | 13.00 |
+  | ModelDownloading | 8.91 | 8.13 | 8.61 |
+  | PermissionMissing | 7.71 | 7.18 | 9.57 |
+
+  The residual is B-48's: the models' names and sizes (the app's own), the microphone's line, and the
+  storage rows. In McpOn the MCP block (address, token, the snippet's box) runs about 20 px taller than the
+  board's, which moves the look and the permissions below it down by as much; the section's rows are
+  counted twice there.
+- **Tests:** `SettingsScreenTest` (1 new: no section unknown; granted, unasked and refused; the banner
+  only when refused; each way out opens its own pane). Four mutants were killed: a banner for any
+  non-granted state, one pane for both rows, granted rows opening the pane, unasked read as refused.
+- **Not verified here:** the panes opening on the installed app.
