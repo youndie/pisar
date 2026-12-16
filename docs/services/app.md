@@ -128,7 +128,7 @@ A binary that is not there is the companion's refusal `no_companion`, which the 
 | `call.opus`, `mic.opus` | the same channels as Ogg Opus at 96 kbit/s once the recording is a meeting; the WAV is then deleted (B-55) |
 | `gaps.jsonl` | one line per gap in a channel's sample counter: where, how many frames, how many ms |
 | `events.jsonl` | the companion's events with the time they arrived: `silent`, `sound`, `deviceChanged`, `error` |
-| `live.jsonl`, `live-log.jsonl` | only with «Текст во время звонка» on (B-78): the text recognized while the call ran, and its timing without text; written by the pipeline's live layer ([pipeline](pipeline.md) §2) |
+| `live.jsonl`, `live-log.jsonl`, `live-done.json` | only with «Текст во время звонка» on (B-78): the text recognized while the call ran, its timing without text, and how far each channel is done (B-82); written by the pipeline's live layer ([pipeline](pipeline.md) §2) |
 | `end.json` | why it ended — `stopped`, `companion_exited`, `broken_stream: …`, `stop_failed: …` — the frames per channel, and each channel's first sample on the host clock, `firstHostTimeNanos`, by which the pipeline lines the channels up |
 
 **A gap becomes silence of its length**, so the file's time stays the call's time, and the list says
