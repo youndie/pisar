@@ -1,7 +1,7 @@
 ---
 id: B-51
 title: "Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript"
-status: question
+status: open
 priority: P2
 size: M
 stage: stage-5-ui
@@ -45,3 +45,9 @@ session could not be started from this session over Remote Control; the owner st
 app in `~/Documents/GitHub/toon-ui`. This item stays `question` until that change is published, then
 takes the snapshot and draws the three panels: the banners, `Recording_Silent`'s banner (B-47) and the
 Settings snippet card (B-48).
+
+## Answer, 2026-12-16
+
+The kit's gap is closed. `ToonPanel` takes a fill, a shadow, radii and a rim since toon-ui B-102
+(youndie/toon-ui#92), published as toon-core 0.1.1.65. pisar takes it since B-49, and its onboarding and
+B-84's Settings banner draw with it. The owner: build it now.
