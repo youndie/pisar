@@ -1,0 +1,247 @@
+{
+  "summary": {
+    "me": {
+      "lines": 21,
+      "median_ms": 832,
+      "p95_ms": 942,
+      "max_ms": 8487,
+      "worst": {
+        "index": 38,
+        "end": 311.58,
+        "lag_ms": 8487
+      }
+    },
+    "unattributed": {
+      "lines": 22,
+      "median_ms": 760.5,
+      "p95_ms": 868,
+      "max_ms": 883,
+      "worst": {
+        "index": 4,
+        "end": 33.42,
+        "lag_ms": 883
+      }
+    }
+  },
+  "lines": {
+    "me": [
+      {
+        "index": 1,
+        "end": 12.66,
+        "lag_ms": 869
+      },
+      {
+        "index": 3,
+        "end": 25.65,
+        "lag_ms": 832
+      },
+      {
+        "index": 5,
+        "end": 39.12,
+        "lag_ms": 762
+      },
+      {
+        "index": 7,
+        "end": 51.63,
+        "lag_ms": 795
+      },
+      {
+        "index": 9,
+        "end": 63.45,
+        "lag_ms": 924
+      },
+      {
+        "index": 11,
+        "end": 77.1,
+        "lag_ms": 825
+      },
+      {
+        "index": 13,
+        "end": 112.83,
+        "lag_ms": 799
+      },
+      {
+        "index": 15,
+        "end": 124.17,
+        "lag_ms": 904
+      },
+      {
+        "index": 17,
+        "end": 138.06,
+        "lag_ms": 757
+      },
+      {
+        "index": 19,
+        "end": 149.79,
+        "lag_ms": 887
+      },
+      {
+        "index": 21,
+        "end": 202.98,
+        "lag_ms": 942
+      },
+      {
+        "index": 23,
+        "end": 213.15,
+        "lag_ms": 803
+      },
+      {
+        "index": 25,
+        "end": 224.79,
+        "lag_ms": 720
+      },
+      {
+        "index": 27,
+        "end": 230.79,
+        "lag_ms": 861
+      },
+      {
+        "index": 29,
+        "end": 245.25,
+        "lag_ms": 828
+      },
+      {
+        "index": 31,
+        "end": 257.91,
+        "lag_ms": 696
+      },
+      {
+        "index": 34,
+        "end": 290.64,
+        "lag_ms": 889
+      },
+      {
+        "index": 36,
+        "end": 303.18,
+        "lag_ms": 878
+      },
+      {
+        "index": 38,
+        "end": 311.58,
+        "lag_ms": 8487
+      },
+      {
+        "index": 40,
+        "end": 323.7,
+        "lag_ms": 846
+      },
+      {
+        "index": 42,
+        "end": 330.84,
+        "lag_ms": 739
+      }
+    ],
+    "unattributed": [
+      {
+        "index": 0,
+        "end": 5.4,
+        "lag_ms": 868
+      },
+      {
+        "index": 2,
+        "end": 19.23,
+        "lag_ms": 776
+      },
+      {
+        "index": 4,
+        "end": 33.42,
+        "lag_ms": 883
+      },
+      {
+        "index": 6,
+        "end": 45.69,
+        "lag_ms": 708
+      },
+      {
+        "index": 8,
+        "end": 59.37,
+        "lag_ms": 866
+      },
+      {
+        "index": 10,
+        "end": 69.93,
+        "lag_ms": 680
+      },
+      {
+        "index": 12,
+        "end": 107.34,
+        "lag_ms": 830
+      },
+      {
+        "index": 14,
+        "end": 118.86,
+        "lag_ms": 805
+      },
+      {
+        "index": 16,
+        "end": 130.35,
+        "lag_ms": 745
+      },
+      {
+        "index": 18,
+        "end": 142.56,
+        "lag_ms": 779
+      },
+      {
+        "index": 20,
+        "end": 153.57,
+        "lag_ms": 722
+      },
+      {
+        "index": 22,
+        "end": 207.21,
+        "lag_ms": 724
+      },
+      {
+        "index": 24,
+        "end": 220.02,
+        "lag_ms": 728
+      },
+      {
+        "index": 26,
+        "end": 229.14,
+        "lag_ms": 651
+      },
+      {
+        "index": 28,
+        "end": 238.08,
+        "lag_ms": 821
+      },
+      {
+        "index": 30,
+        "end": 250.98,
+        "lag_ms": 795
+      },
+      {
+        "index": 32,
+        "end": 264.24,
+        "lag_ms": 719
+      },
+      {
+        "index": 33,
+        "end": 284.07,
+        "lag_ms": 654
+      },
+      {
+        "index": 35,
+        "end": 295.77,
+        "lag_ms": 612
+      },
+      {
+        "index": 37,
+        "end": 308.43,
+        "lag_ms": 715
+      },
+      {
+        "index": 39,
+        "end": 319.26,
+        "lag_ms": 807
+      },
+      {
+        "index": 41,
+        "end": 328.23,
+        "lag_ms": 787
+      }
+    ]
+  }
+}
