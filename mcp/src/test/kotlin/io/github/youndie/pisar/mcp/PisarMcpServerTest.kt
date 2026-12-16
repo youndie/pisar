@@ -30,11 +30,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A meeting being recorded, whose lines the test adds as the call would. */
+/** A meeting being recorded, whose lines the test adds as the call would, from any thread. */
 private class FakeLive : LiveMeetings {
-    val meeting =
+    @Volatile
+    var meeting =
         LiveMeeting("20261216-090000-bbbb0002", "Стендап", Instant.parse("2026-12-16T09:00:00Z"), LiveMeeting.RECORDING)
-    val lines = mutableListOf<LiveText>()
+
+    @Volatile
+    var lines: List<LiveText> = emptyList()
+
+    @Volatile
     var lastIndex: Int? = null
 
     override fun meetings() = listOf(meeting)
@@ -43,7 +48,7 @@ private class FakeLive : LiveMeetings {
         if (id ==
             meeting.id
         ) {
-            LiveTranscript(meeting, lines.toList(), lastIndex)
+            LiveTranscript(meeting, lines, lastIndex)
         } else {
             null
         }
@@ -308,6 +313,66 @@ class PisarMcpServerTest {
             val stored = client.callTool("get_live_transcript", mapOf("meeting_id" to meetingId)).json().jsonObject
             assertEquals("done", stored["state"]!!.jsonPrimitive.content)
             assertTrue(client.callTool("get_live_transcript", mapOf("meeting_id" to "nope")).isError == true)
+        }
+    }
+
+    private suspend fun Client.waitForLines(
+        id: String,
+        since: Int,
+        timeout: Int,
+    ): Pair<JsonObject, Long> {
+        val started = System.nanoTime()
+        val answer =
+            callTool(
+                "wait_for_lines",
+                mapOf("meeting_id" to id, "since" to since, "timeout_seconds" to timeout),
+            ).json().jsonObject
+        return answer to (System.nanoTime() - started) / 1_000_000
+    }
+
+    private fun JsonObject.texts() = this["lines"]!!.jsonArray.map { it.jsonObject["text"]!!.jsonPrimitive.content }
+
+    @Test
+    fun `wait_for_lines holds the request until a line comes, and answers at once when there is one`() {
+        withClient { client ->
+            Thread {
+                Thread.sleep(800)
+                live.lines += LiveText(0, 1.0, 2.5, "unattributed", "Всем привет.")
+                live.lastIndex = 0
+            }.start()
+            val (first, waited) = client.waitForLines(live.meeting.id, -1, 10)
+            assertEquals(listOf("Всем привет."), first.texts())
+            assertEquals(0, first["last_index"]!!.jsonPrimitive.content.toInt())
+            assertTrue(waited in 700..5_000, "answered after $waited ms, the line came after 800")
+
+            val (again, at) = client.waitForLines(live.meeting.id, -1, 10)
+            assertEquals(listOf("Всем привет."), again.texts())
+            assertTrue(at < 700, "a line already there waited $at ms")
+        }
+    }
+
+    @Test
+    fun `wait_for_lines gives up after its timeout, and does not wait on a meeting no longer recorded`() {
+        withClient { client ->
+            live.lines = listOf(LiveText(0, 1.0, 2.5, "unattributed", "Всем привет."))
+            live.lastIndex = 0
+            val (quiet, waited) = client.waitForLines(live.meeting.id, 0, 1)
+            assertEquals("recording", quiet["state"]!!.jsonPrimitive.content)
+            assertEquals(emptyList(), quiet.texts())
+            assertEquals(0, quiet["last_index"]!!.jsonPrimitive.content.toInt())
+            assertTrue(waited in 900..4_000, "a one-second wait took $waited ms")
+            // Zero is not "do not wait at all, forever": it is the shortest wait, one second.
+            assertTrue(client.waitForLines(live.meeting.id, 0, 0).second in 900..4_000)
+
+            live.meeting = live.meeting.copy(state = LiveMeeting.PROCESSING)
+            val (ended, at) = client.waitForLines(live.meeting.id, 0, 10)
+            assertEquals("processing", ended["state"]!!.jsonPrimitive.content)
+            assertTrue(at < 700, "a meeting no longer recorded waited $at ms")
+
+            val (stored, storedAt) = client.waitForLines(meetingId, -1, 10)
+            assertEquals("done", stored["state"]!!.jsonPrimitive.content)
+            assertTrue(storedAt < 700, "a stored meeting waited $storedAt ms")
+            assertTrue(client.callTool("wait_for_lines", mapOf("meeting_id" to "nope")).isError == true)
         }
     }
 }

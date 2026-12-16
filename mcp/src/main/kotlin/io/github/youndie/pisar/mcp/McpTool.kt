@@ -16,4 +16,7 @@ public enum class McpTool(
 
     /** A meeting while it is being recorded, from a cursor (B-79). */
     GetLiveTranscript("get_live_transcript"),
+
+    /** The same, holding the request until a line comes, for a bounded number of seconds (B-81). */
+    WaitForLines("wait_for_lines"),
 }
