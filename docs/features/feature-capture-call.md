@@ -124,7 +124,8 @@ has run on a real call (B-03).
   fires, and a meeting with two channels of audio is stored
 * **And:** while it runs, both levels move with the sound on their channel and fall when it stops
 * **Automated:** `RecordingScreenTest`, `RecorderTest.a recording writes both channels and says it was stopped`, `RecorderTest.both levels follow their channel's frames and fall when the sound stops`, `RecordingScreenTest.the panel shows both levels move and fall, and names a quick start`
-* *Target:* `Meeting_Processing` follows
+* **And:** once the ended panel is closed, the recording stands in the meeting's place as
+  `Meeting_Processing` while it is transcribed ([B-42](../backlog/B-42-meeting-processing.md)); that step has no test
 
 ### Scenario: The microphone is chosen on the sheet
 * **Given:** two microphones are connected
@@ -173,7 +174,7 @@ has run on a real call (B-03).
 * **When:** the user chooses «Записать» in the menu bar
 * **Then:** a recording starts with that source, the default title and no sheet
 * **Automated:** `RecordingControllerTest.a quick start records the last source with the default title and no sheet`
-* *Target:* the menu bar shows `MenuBar_Recording`
+* **And:** the menu bar shows `MenuBar_Recording` ([B-50](../backlog/B-50-menu-bar.md))
 
 ### Scenario: The owner reads the call while it is recorded
 * **Given:** «Текст во время звонка» on, the model installed, a call being recorded
@@ -203,7 +204,7 @@ has run on a real call (B-03).
 * Naming the call's voices during the call: the live text tells only «Я» from «Собеседник» (research D18).
 * Detecting that a call has started.
 * Granting the permissions: `feature-onboarding-permissions`, not written yet.
-* Video and screen capture; Windows and Linux.
+* Video and screen capture; Linux. Windows records through companion-windows (B-66, B-68).
 
 ## 7. Quirks
 

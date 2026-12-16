@@ -195,7 +195,8 @@ A mark — a ring, or a red dot while recording — and a menu: «Записат
 - stop, or the companion gone ──▶ the finished recording ──▶ the empty screen («Закрыть»)
 - another meeting in the library ──▶ that meeting, with the recording pinned on top (`Library_Recording`);
   a click on the pinned row ──▶ the panel again
-- target: **Silent** ──▶ `Settings_PermissionMissing` (B-49); stop ──▶ `Meeting_Processing`
+- «Закрыть» after a stop ──▶ `Meeting_Processing` while the recording is transcribed (B-42)
+- target: **Silent** ──▶ `Settings_PermissionMissing` (B-49), which the settings show since B-84
 
 ## 6. Quirks
 
