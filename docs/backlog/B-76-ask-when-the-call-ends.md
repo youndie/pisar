@@ -57,3 +57,13 @@ remembered it. The owner asked on 2026-12-15 for a question at the call's end: �
   yet seen to change.
 - The window comes forward through `Desktop.requestForeground` where the system has it (macOS) and a
   moment of always-on-top elsewhere: Windows refuses the foreground to a background process.
+- 2026-12-16, the question never came. A probe of the process list on this Mac, once a second, showed
+  why. A Meet call in Chrome held the microphone through `com.google.Chrome.helper` and let go of it
+  when the owner left, so the input side does change as the item expected. But while pisar records,
+  `com.apple.replayd` (ScreenCaptureKit's daemon, parent launchd) also reads as capturing input, for
+  the whole recording: it serves the companion's own stream of the call's sound. The holders were never
+  empty, and `micReleased` was never sent. The companion now leaves that daemon out (`notCallHolders`,
+  `SourcesTests.screenCapturesDaemonDoesNotHoldTheMicrophoneForTheWatch`, whose mutant fails). Then,
+  on the installed app, `ffmpeg` held the microphone for 15 s during a recording and let go. The window
+  came forward with «Созвон закончен?» about 5 s later. «Остановить» was not clicked through the dialog
+  in that run; `RecordingControllerTest` holds it.
