@@ -1,7 +1,7 @@
 ---
 id: B-50
 title: "The menu bar item drawn to the design: Idle, Recording, Processing"
-status: open
+status: wip
 priority: P2
 size: M
 stage: stage-5-ui
