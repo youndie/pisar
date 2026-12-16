@@ -1,7 +1,7 @@
 ---
 id: B-77
 title: "RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call"
-status: question
+status: done
 priority: P1
 size: M
 stage: stage-8-live
@@ -85,3 +85,9 @@ notices, still needs:
 Until then B-78…B-80 stay blocked. The alternative is to take the stand result as enough for B-78
 (build behind a setting that is off by default) and measure the calls in the product instead of the
 spike. That is also the owner's call.
+
+## The owner's answer, 2026-12-16
+
+The stand is enough. The live transcript is built behind a setting that is off by default, and the
+calls are measured in the product, from logs the live layer keeps per recording: research D18. The
+thresholds above stay as written and are read against those logs. The Windows arm goes with them.

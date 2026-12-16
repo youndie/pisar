@@ -1,9 +1,9 @@
 # RQ10 — live recognition during a call ([B-77](../../backlog/B-77-rq10-live-recognition-load.md))
 
-**Status, 2026-12-16: the stand runs are done, and the calls are not.** On the research stand,
-recognizing each piece as it closes costs a fifth of one core on average and keeps the text about a
-second behind the speech. Nothing in this directory says yet whether a Zoom call notices that load. That
-takes the owner's calls (`run.sh call`) and the thresholds the owner confirms.
+**Status, 2026-12-16: closed on the stand (research D18).** On the research stand, recognizing each
+piece as it closes costs a fifth of one core on average and keeps the text about a second behind the
+speech. The owner took that as enough. The live transcript is built behind a setting that is off by
+default, and the calls are measured in the product from the logs the live layer keeps (B-78).
 
 ## Method
 
@@ -74,10 +74,10 @@ compared to it with `compare.py`, which prints numbers only:
 - Consequence for B-78: the live text can be kept, and the after-stop run can skip recognition, which
   saves 93 s on this recording. The precondition is that the calls confirm that the pieces match.
 
-## What is left
+## What is left, in the product (D18)
 
-1. The owner confirms or changes the thresholds proposed in B-77.
-2. Three calls of at least 30 minutes, with `spikes/rq10-live/run.sh call <name>` started right after
-   pisar starts recording. One of them without headphones. One control call with the spike off. After
+1. B-77's thresholds, read against the live layer's per-recording logs.
+2. Three calls of at least 30 minutes with the setting on (or `spikes/rq10-live/run.sh call <name>`
+   beside a recording). One of them without headphones. One control call with the spike off. After
    each call, ask the other side whether anything stuttered.
 3. The Windows arm, on the Windows 11 host.

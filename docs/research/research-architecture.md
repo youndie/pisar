@@ -768,6 +768,32 @@ What changes:
 The price: if RQ1 ends on ScreenCaptureKit, or RQ3 or RQ4 is red, code is rewritten or thrown away.
 The owner took that price for time.
 
+### D18. The live transcript is built on the stand's measurement; the calls measure it in the product *(deviation from B-77's method)*
+
+B-77 asked whether Parakeet keeps up with a call while the call runs, on the research stand, and asked
+for three real calls, a control call and the other side's word on stutter. The stand run came first
+([docs/research/rq10/](rq10/README.md)): 36 minutes of synthetic Russian speech replayed at real time
+into the files the recorder writes, cut and recognized as each piece closed. Text was ready 0.65 s after
+a piece closed at p95. The queue never held more than 2 pieces. Mean CPU was 0.2 of a core. The
+spike's RSS peaked at 1,454 MB, and `pmset` recorded no thermal warning. A 50× replay fell behind
+(queue 175, a minute of lag), which shows that the harness can see a recognizer that does not keep up.
+On the call channel the live text equalled the after-stop text word for word.
+
+The owner's answer on 2026-12-16: the stand is enough. What follows from it:
+
+- The live transcript is built (B-78…B-80), behind a setting that is **off by default**. A machine where
+  it hurts the call loses nothing it had before.
+- The calls are measured in the product, not in the spike. The live layer logs, per recording, each
+  piece's lag and the queue, without text. A call recorded with the setting on is an RQ10 run.
+- B-77's thresholds stay as written and are read against those logs. A red reading — the queue growing
+  over a call, or stutter the other side notices — turns the setting off by default for good, or limits
+  it to machines that pass.
+- The after-stop pipeline may reuse the live text instead of recognizing again, because the texts
+  matched. Whether they still match on real calls is the first thing to check in those logs.
+
+Rejected: holding B-78 until the calls exist. The stand margin is wide (0.65 s against 3 s, 0.2 of a
+core against 1), and the setting makes a wrong guess cheap.
+
 ---
 
 ## 3. Risks and open questions
@@ -842,7 +868,7 @@ nothing here is open any more.
 | Apple Silicon only | **yes** | RQ3 timings, the native runtime |
 | Languages RQ3 must pass | **Russian and English** | model choice |
 | Keep the raw audio | **yes, deletable per meeting** | storage size, playback, re-running the pipeline |
-| Live transcript during a call | **no**. *2026-12-15:* the owner reopened it as stage 8: shown in the app and served over MCP for agents outside pisar, decided by RQ10, the cost during a call ([B-77](../backlog/B-77-rq10-live-recognition-load.md)) | pipeline shape, the `Recording` screen, MCP |
+| Live transcript during a call | **no**. *2026-12-15:* the owner reopened it as stage 8: shown in the app and served over MCP for agents outside pisar, decided by RQ10, the cost during a call ([B-77](../backlog/B-77-rq10-live-recognition-load.md)). *2026-12-16:* **yes**, behind a setting that is off by default; see D18 | pipeline shape, the `Recording` screen, MCP |
 | MCP auth | **a bearer token on loopback** | the MCP contract, client setup |
 | Offer to record when a call starts | **no, manual start only** | the companion's events, the menu bar |
 | Thresholds in RQ1–RQ9 | **as proposed, frozen**; RQ1 gains a run with a Bluetooth headset (D12) | every measurement |

@@ -52,7 +52,7 @@ measurement that caused it.
 
 <!-- BEGIN INDEX -->
 
-## Open (15)
+## Open (14)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
@@ -63,7 +63,6 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
-| [B-77](docs/backlog/B-77-rq10-live-recognition-load.md) `[?]` | RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call | P1 | M | - |
 | [B-78](docs/backlog/B-78-live-recognition-while-recording.md) `[ ]` | The app recognizes each piece while the recording runs, and keeps that text for after stop | P1 | L | B-77 |
 | [B-79](docs/backlog/B-79-mcp-reads-a-meeting-in-progress.md) `[ ]` | MCP reads a meeting in progress, from a cursor, so an agent outside pisar can follow it | P1 | M | B-78 |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
@@ -72,7 +71,7 @@ measurement that caused it.
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
 | [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[ ]` | The recording screen shows the live text | P2 | M | B-78 |
 
-## Closed (65)
+## Closed (66)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -162,6 +161,10 @@ measurement that caused it.
 - [B-70](docs/backlog/B-70-msi-installs-and-records.md) `[x]` - An MSI installs pisar on Windows, and the installed app records a call
 - [B-71](docs/backlog/B-71-mcp-snippet-in-the-platforms-monospace.md) `[x]` - The MCP address, token and snippet are set in the platform's monospace, so they wrap differently on Windows
 - [B-72](docs/backlog/B-72-the-kits-search-hint-on-windows.md) `[x]` - The library's search hint is the kit's «⌘K», on Windows too
+
+**The live transcript: what it costs during a call, recognition while recording, MCP reading a meeting in progress, the recording screen**
+
+- [B-77](docs/backlog/B-77-rq10-live-recognition-load.md) `[x]` - RQ10: Parakeet keeps up with a call while it runs, on the testers' Mac, without hurting the call
 
 <!-- END INDEX -->
 
