@@ -1,7 +1,7 @@
 ---
 id: B-82
 title: "A live microphone line waits for the owner's next speech, and every line behind it waits too"
-status: open
+status: wip
 priority: P1
 size: M
 stage: stage-8-live
