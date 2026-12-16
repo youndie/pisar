@@ -17,7 +17,9 @@ internal class PcmWav(
     val sampleRate: Int
     val channels: Int
     private val dataOffset: Long
-    val frames: Long
+    private val claimsNoData: Boolean
+    var frames: Long
+        private set
 
     init {
         val riff = bytes(0, 12)
@@ -47,8 +49,17 @@ internal class PcmWav(
         channels = count
         dataOffset = data
         val available = input.length() - data
+        claimsNoData = dataSize == 0L
         val claimed = if (dataSize == 0L || dataSize > available) available else dataSize
         frames = claimed / (2L * count)
+    }
+
+    /**
+     * Takes in what was written since: for a file the recorder is still writing, whose header claims no
+     * data (B-14), [frames] follows the file's length. A file with its sizes in place does not change.
+     */
+    fun refresh() {
+        if (claimsNoData) frames = (input.length() - dataOffset) / (2L * channels)
     }
 
     val seconds: Double get() = frames.toDouble() / sampleRate

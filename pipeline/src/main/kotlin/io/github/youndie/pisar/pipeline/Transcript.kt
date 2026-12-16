@@ -78,6 +78,8 @@ public data class Transcript(
     val turns: List<VoiceTurn> = emptyList(),
     /** Microphone pieces dropped as the call heard through the loudspeakers (research risk 4). */
     val echoDropped: Int = 0,
+    /** Regions whose text the live layer recognized during the call and this pass kept (B-78). */
+    val liveReused: Int = 0,
     /** Wall time per stage that ran. */
     val stageSeconds: Map<PipelineStage, Double> = emptyMap(),
 )
