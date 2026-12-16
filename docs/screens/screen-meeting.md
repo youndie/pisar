@@ -39,7 +39,9 @@ turn, and a meeting whose audio went says when and why ([B-44](../backlog/B-44-m
 An expected participant is added from the header, and a turn is given to someone else
 (B-45). A voice is named from its turn's «назвать голос» ([B-52](../backlog/B-52-naming-sheet.md)). The title
 is renamed in place: a click on it or its pencil, then Enter or a click away. Escape leaves it as it was
-([B-59](../backlog/B-59-rename-a-meeting.md)). The pencil is not in the design. **What is target:** filtering by a person, the voice banners (B-51). ⌘F finds in the open meeting, Enter and Shift+Enter
+([B-59](../backlog/B-59-rename-a-meeting.md)). The pencil is not in the design. A banner over the transcript lists the voices a profile named, each with «Отменить», or counts the
+voices with no name and leads to the naming sheet ([B-51](../backlog/B-51-meeting-voice-banners.md)).
+**What is target:** filtering by a person. ⌘F finds in the open meeting, Enter and Shift+Enter
 step through the matches, Escape closes it ([B-43](../backlog/B-43-meeting-find.md)). The drawing comes from the
 design's `PisarMeetingView`, frozen in `reference/design/project/`.
 
@@ -53,7 +55,7 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 | The player: the recordings mixed, from a second | `app/src/main/kotlin/io/github/youndie/pisar/app/playback/MeetingPlayer.kt` |
 | Mixing, skipping, rates, seeking | `app/src/test/kotlin/io/github/youndie/pisar/app/playback/MeetingPlayerTest.kt` |
 | Matches counted and stepped through | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingFindTest.kt` |
-| Turns, people and facts from a stored meeting; the title renamed | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
+| Turns, people and facts from a stored meeting; the title renamed; the voice banners | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/MeetingViewTest.kt` |
 | A title changed in the store | `store/src/test/kotlin/io/github/youndie/pisar/store/EditTest.kt` |
 | The design's sample as fixtures draw it | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignSample.kt` |
 | `Meeting_Content` at both sizes in the three themes | `app/src/test/kotlin/io/github/youndie/pisar/app/ui/DesignFixtures.kt` |
@@ -70,8 +72,8 @@ design's `PisarMeetingView`, frozen in `reference/design/project/`.
 - [x] **Processing:** the stages of a recording being transcribed, in the meeting's place
 - [x] **Failed:** processing failed: the reason, a retry
 - [x] **Content:** the header, the transcript, the player
-- [ ] **AutoNamed:** voices named by their profiles, a banner to undo each
-- [ ] **UnnamedSpeakers:** voices without a name, and the way to name them
+- [x] **AutoNamed:** voices named by their profiles, a banner to undo each
+- [x] **UnnamedSpeakers:** voices without a name, and the way to name them
 - [x] **AddParticipant:** an expected participant added from the header
 - [x] **ReassignTurn:** one turn moved to another speaker
 - [x] **Playing:** the turn being played marked, the bar running
@@ -94,6 +96,9 @@ it leaves the library.
 - **Facts**, 14/20 at 600, muted: «Чт, 12 ноября», «10:30–10:52», «22 мин», «Zoom», «6 голосов».
 - **People**, 48 dp: each a 24 dp sticker and the name; the owner «Я», a voice without a name «Голос N»
   and muted, an expected participant who never spoke dashed and muted; «+» after them opens the add card.
+- **Voice banner**, 52 dp, 6 dp under the people: the design's `sheet` in `chipSelected`, in ink. Either
+  «Узнаны по голосу:» and each voice a profile named, with its sticker and «Отменить»; or «2 голоса без
+  имени.» and «Дать имена». The transcript then starts 64 dp lower.
 - **Transcript**, from 148 dp to 72 dp above the foot: a speaker's consecutive segments as one turn, the
   time of its first.
 - **Player**, 48 dp at the foot: play or pause, «00:15 / 22:23», the bar, which moves the place; a
@@ -114,6 +119,15 @@ sidebar row ──▶ that meeting
   «миграция» does not find «миграции».
 - **Opening a find leaves the transcript where it stands**, as the design draws it; a step brings the
   current match into view.
+
+- **One banner at a time, and the first one stays.** A meeting with voices a profile named and voices with
+  no name shows the first banner only. A voice stays auto-named until it is undone or named in the naming
+  sheet; the design has no «keep», so the banner of a meeting whose names were right never goes away, and
+  hides the count. Undoing a voice turns it unnamed, and the count banner then counts it.
+- **«Дать имена» opens the sheet on the first unnamed voice.** The sheet names one voice, and the banner
+  then counts one fewer.
+- **The banners count only voices that spoke.** An expected participant who never spoke is not a voice
+  to name or to undo.
 
 - **A turn's time is its first segment's start**, rounded to the second.
 - **The design's sample times turns by their words** (4 s in, half a second a word and 1.6 s a line); the
