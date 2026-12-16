@@ -325,7 +325,7 @@ private fun SystemAudioBanner(
     }
 }
 
-private val BANNER_RADII = ToonRadii(10f, 14f, 9f, 13f)
+internal val BANNER_RADII = ToonRadii(10f, 14f, 9f, 13f)
 
 /** The narrowest a settings column may be before the screen goes to one column. */
 private val SETTINGS_COLUMN_MIN = 380.dp

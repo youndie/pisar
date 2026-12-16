@@ -7,6 +7,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.Segment
@@ -146,5 +150,53 @@ class MeetingViewTest {
             rename("  Ретро спринта 47 ", Key.Enter)
         }
         assertEquals(listOf("Ретро спринта 47"), titles)
+    }
+
+    @Test
+    fun `the banner lists the voices a profile named, else counts the unnamed ones that spoke`() {
+        assertEquals(emptyList(), page.autoNamed.map { it.name }, "Марина was named by the owner")
+        assertEquals(listOf("voice-2"), page.unnamed, "Лена never spoke: she is no voice to name")
+        val auto =
+            meetingPage(
+                meeting,
+                listOf(
+                    Speaker(id, "me", null, 60.0, null, null),
+                    Speaker(id, "voice-1", "Марина", 300.0, null, "p1", autoNamed = true),
+                    Speaker(id, "voice-2", "Тимур", 120.0, null, "p2", autoNamed = true),
+                    Speaker(id, "voice-3", "Оля", 40.0, null, "p3", autoNamed = true),
+                ),
+                listOf(seg(4.0, "voice-1", "Так."), seg(15.0, "voice-2", "Да.")),
+                ZoneId.of("Europe/Moscow"),
+            )
+        assertEquals(listOf("Марина", "Тимур"), auto.autoNamed.map { it.name }, "Оля never spoke")
+        assertEquals(emptyList(), auto.unnamed)
+    }
+
+    @Test
+    fun `Отменить undoes one voice, Дать имена names the first unnamed one, and no banner without either`() {
+        val undone = mutableListOf<String>()
+        val named = mutableListOf<String>()
+        val edit = MeetingEdit(onUndoAutoName = { undone += it }, onNameVoice = { named += it })
+        val marina = page.people[1]
+        val auto = MeetingPage(page.title, page.facts, page.people, page.turns, page.durationSeconds, autoNamed = listOf(marina))
+        val none = MeetingPage(page.title, page.facts, page.people, page.turns, page.durationSeconds)
+        var shown by mutableStateOf(page)
+        runComposeUiTest {
+            setContent { ToonTheme { MeetingView(shown, edit = edit) } }
+            onNodeWithTag("Meeting_UnnamedSpeakers").assertExists()
+            onNodeWithText("1 голос без имени.", useUnmergedTree = true).assertExists()
+            onNodeWithTag("meeting-name-voices").performClick()
+            shown = auto
+            waitForIdle()
+            onNodeWithTag("Meeting_UnnamedSpeakers").assertDoesNotExist()
+            onNodeWithTag("Meeting_AutoNamed").assertExists()
+            onNodeWithTag("meeting-undo-voice-1").performClick()
+            shown = none
+            waitForIdle()
+            onNodeWithTag("Meeting_AutoNamed").assertDoesNotExist()
+            onNodeWithTag("Meeting_UnnamedSpeakers").assertDoesNotExist()
+        }
+        assertEquals(listOf("voice-2"), named)
+        assertEquals(listOf("voice-1"), undone)
     }
 }

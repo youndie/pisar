@@ -24,6 +24,7 @@ plugins {
 // the background under the title bar); sborka's settings plugin adds the rest.
 dependencyResolutionManagement {
     repositories {
+        mavenLocal() // LOCAL-TMP B-51: toon-core with ToonLink until it is published
         maven("https://reposilite.kotlin.website/releases") {
             content { includeGroupByRegex("io\\.github\\.youndie.*") }
         }

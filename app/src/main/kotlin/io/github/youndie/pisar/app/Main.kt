@@ -750,6 +750,12 @@ fun main() {
                                                             )
                                                     }
                                                 },
+                                                onUndoAutoName = { voice ->
+                                                    scope.launch(Dispatchers.IO) {
+                                                        store.undoAutoName(id, voice)
+                                                        edits++
+                                                    }
+                                                },
                                                 onReassign = { turn, name ->
                                                     val from = shown.turns[turn].seconds
                                                     val until =
