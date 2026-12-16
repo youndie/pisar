@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -57,6 +58,7 @@ import io.github.youndie.pisar.app.ui.CallEndedDialog
 import io.github.youndie.pisar.app.ui.ControllerActions
 import io.github.youndie.pisar.app.ui.Host
 import io.github.youndie.pisar.app.ui.LibrarySidebar
+import io.github.youndie.pisar.app.ui.LiveTurn
 import io.github.youndie.pisar.app.ui.LookFile
 import io.github.youndie.pisar.app.ui.MEETING_PANEL
 import io.github.youndie.pisar.app.ui.McpActions
@@ -100,6 +102,7 @@ import io.github.youndie.pisar.app.ui.homeRelative
 import io.github.youndie.pisar.app.ui.isSheet
 import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
+import io.github.youndie.pisar.app.ui.liveTurns
 import io.github.youndie.pisar.app.ui.meetingPage
 import io.github.youndie.pisar.app.ui.modelRows
 import io.github.youndie.pisar.app.ui.namingPage
@@ -128,6 +131,7 @@ import io.github.youndie.toon.theme.ToonThemes
 import io.github.youndie.toon.theme.textStyle
 import io.github.youndie.toon.tokens.ToonTypeScale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
@@ -191,7 +195,7 @@ fun main() {
     // A meeting's audio, played from the meeting's view (B-44).
     val player = MeetingPlayer()
     // Off until the owner turns it on in Settings; then on at every launch (B-24).
-    val inProgress =
+    val unstored =
         RecordingsInProgress(paths.data.resolve("recordings"), store) {
             when (val now = controller.state.value) {
                 is RecordingState.Recording -> now.capture.directory
@@ -199,7 +203,7 @@ fun main() {
                 else -> null
             }
         }
-    val mcp = McpAccess(paths.data, store, live = inProgress).also { it.restore() }
+    val mcp = McpAccess(paths.data, store, live = unstored).also { it.restore() }
     val mcpActions =
         object : McpActions {
             override fun turnOn() = mcp.turnOn()
@@ -216,6 +220,30 @@ fun main() {
         val state by controller.state.collectAsState()
         val levels by controller.levels.collectAsState()
         val callEnded by controller.callEnded.collectAsState()
+        // The live text on the recording panel (B-80), read as get_live_transcript reads it, once a second,
+        // while the live layer runs for this recording: on when it started, with the model installed.
+        var liveDirectory by remember { mutableStateOf<File?>(null) }
+        when (val now = state) {
+            is RecordingState.Recording -> liveDirectory = now.capture.directory
+            is RecordingState.Silent -> liveDirectory = now.capture.directory
+            RecordingState.Stopping -> Unit
+            else -> liveDirectory = null
+        }
+        val liveRuns =
+            remember(liveDirectory) {
+                liveDirectory != null && liveSetting.read() && liveModels.isInstalled(ModelManifest.parakeetV3)
+            }
+        val liveText by produceState<List<LiveTurn>?>(null, liveDirectory, liveRuns) {
+            val directory = liveDirectory ?: return@produceState
+            if (!liveRuns) return@produceState
+            value = emptyList()
+            while (true) {
+                // A recording being stored leaves the list as it last stood, not empty, until the panel goes.
+                val read = withContext(Dispatchers.IO) { unstored.transcript(directory.name) }
+                if (read != null) value = liveTurns(read.lines)
+                delay(1_000)
+            }
+        }
         var windowVisible by remember { mutableStateOf(true) }
         var settingsOpen by remember { mutableStateOf(false) }
         val mcpState by mcp.state.collectAsState()
@@ -688,7 +716,7 @@ fun main() {
                                             },
                                     )
                                 } else {
-                                    RecordingScreen(state, actions, levels = levels, sheet = false)
+                                    RecordingScreen(state, actions, levels = levels, sheet = false, live = liveText)
                                 }
                             }
                         }

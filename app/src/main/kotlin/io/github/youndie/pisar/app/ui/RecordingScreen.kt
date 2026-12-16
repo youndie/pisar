@@ -140,6 +140,7 @@ fun RecordingScreen(
     stoppingCapture: Capture? = null,
     sheet: Boolean = true,
     setupFrom: RecordingState? = null,
+    live: List<LiveTurn>? = null,
 ) {
     // The panel is drawn to the design (B-47) and fills the pane; the rest stand in its 24 dp, centred.
     var last by remember { mutableStateOf(stoppingCapture) }
@@ -150,11 +151,11 @@ fun RecordingScreen(
     }
     when {
         state is RecordingState.Recording -> {
-            RecordingPanel(state.capture, silent = false, actions, levels)
+            RecordingPanel(state.capture, silent = false, actions, levels, live = live)
         }
 
         state is RecordingState.Silent -> {
-            RecordingPanel(state.capture, silent = true, actions, levels)
+            RecordingPanel(state.capture, silent = true, actions, levels, live = live)
         }
 
         state == RecordingState.Stopping && last != null -> {
@@ -164,6 +165,7 @@ fun RecordingScreen(
                 actions,
                 levels,
                 stopping = true,
+                live = live,
             )
         }
 
@@ -332,6 +334,7 @@ private fun RecordingPanel(
     actions: RecordingActions,
     levels: Levels,
     stopping: Boolean = false,
+    live: List<LiveTurn>? = null,
 ) {
     // `PisarRecordingView` (B-47): the state and the stop button, the timer, the title (edited where it
     // stands), the app and when it started; the two meters, the people expected. Roomier above 600 dp.
@@ -351,8 +354,13 @@ private fun RecordingPanel(
         val roomy = maxHeight > 600.dp
         val pane = maxWidth
         val meter = (pane - 64.dp - 24.dp) / 2
+        // With the live text on (B-80) the column takes the pane down to the line under it, and the text
+        // the room the rest leaves; without it the panel is as the design draws it.
+        val footer = if (roomy) 64.dp else 16.dp
         Column(
-            Modifier.padding(start = 32.dp, end = 32.dp, top = if (roomy) 28.dp else 16.dp),
+            Modifier
+                .padding(start = 32.dp, end = 32.dp, top = if (roomy) 28.dp else 16.dp)
+                .then(if (live != null) Modifier.fillMaxSize().padding(bottom = footer) else Modifier),
             verticalArrangement =
                 Arrangement.spacedBy(
                     if (roomy) {
@@ -457,18 +465,27 @@ private fun RecordingPanel(
                     silent,
                 )
             }
-            ParticipantsField(
-                capture.participants,
-                { actions.expect(it.joinToString(", ")) },
-                minOf(520.dp, pane - 64.dp),
-                Modifier.testTag("panel-participants"),
-                helper = if (roomy) "Помогают сопоставить голоса с именами после обработки." else "",
-                enabled = !stopping,
-            )
+            // A small window with the live text gives the text the participants' room: they are added on
+            // the meeting's page too.
+            if (live == null || roomy) {
+                ParticipantsField(
+                    capture.participants,
+                    { actions.expect(it.joinToString(", ")) },
+                    minOf(520.dp, pane - 64.dp),
+                    Modifier.testTag("panel-participants"),
+                    helper = if (roomy) "Помогают сопоставить голоса с именами после обработки." else "",
+                    enabled = !stopping,
+                )
+            }
+            if (live != null) LiveTextPanel(live, Modifier.weight(1f))
         }
         if (roomy) {
             ToonText(
-                "Транскрипт появится после остановки. Аудио и текст остаются ${LocalHost.current.onThisMachine}.",
+                if (live != null) {
+                    "Полный транскрипт с голосами — после остановки. Аудио и текст остаются ${LocalHost.current.onThisMachine}."
+                } else {
+                    "Транскрипт появится после остановки. Аудио и текст остаются ${LocalHost.current.onThisMachine}."
+                },
                 ToonTypeSpec(14f, 20f, 500, display = false),
                 Modifier.align(Alignment.BottomStart).padding(start = 32.dp, end = 32.dp, bottom = 22.dp),
                 color = c.textMuted,
