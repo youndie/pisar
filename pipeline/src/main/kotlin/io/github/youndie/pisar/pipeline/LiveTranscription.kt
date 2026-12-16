@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
 import java.lang.management.ManagementFactory
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
@@ -323,13 +324,22 @@ public class LiveTranscription(
             val file = recording.resolve(LiveProgress.FILE)
             val next = recording.resolve(LiveProgress.FILE + ".next")
             next.writeText(json.encodeToString(LiveProgress.serializer(), now))
-            Files.move(
-                next.toPath(),
-                file.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE,
-            )
-            progress = now
+            // Windows refuses to replace a file a reader has open. The progress left behind is older, which
+            // only holds lines back, so a refused replace is tried again and then left to the next call.
+            repeat(MOVE_TRIES) { attempt ->
+                try {
+                    Files.move(
+                        next.toPath(),
+                        file.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE,
+                    )
+                    progress = now
+                    return
+                } catch (_: FileSystemException) {
+                    if (attempt < MOVE_TRIES - 1) Thread.sleep(MOVE_PAUSE_MILLIS)
+                }
+            }
         }
     }
 
@@ -341,5 +351,9 @@ public class LiveTranscription(
         const val BLOCK_FRAMES = 1000
 
         val END = Job(Channel.Call, null, Region(0, 0), 0, 0)
+
+        /** Tries at replacing [LiveProgress.FILE] while a reader holds it, and the pause between them. */
+        const val MOVE_TRIES = 20
+        const val MOVE_PAUSE_MILLIS = 5L
     }
 }
