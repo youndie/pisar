@@ -67,7 +67,7 @@ measurement that caused it.
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[ ]` | The recording screen shows the live text | P2 | M | B-78 |
+| [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[?]` | The recording screen shows the live text | P2 | M | B-78 |
 | [B-81](docs/backlog/B-81-wait-for-lines-after-a-real-call.md) `[?]` | Whether get_live_transcript needs a waiting form, decided after an agent follows a real call | P2 | S | B-79 |
 
 ## Closed (68)
