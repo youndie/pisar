@@ -38,8 +38,9 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
   channel in one meeting; a **voice profile** carries a voice across meetings (B-19).
 * Everything on the microphone channel is the owner's — `me` — unless it is the call heard through the
   loudspeakers.
-* A microphone piece is the call's echo when the call, within 2 s of it, said at least 60 % of its words.
-  An echo is dropped, not attributed.
+* A microphone piece is the call's echo when the call, from 2 s before it to 0.5 s after it, said at least
+  60 % of its words. An echo is dropped, not attributed. The call's reply after the owner's answer is not
+  counted: an echo's source starts before the echo ends (research D19, B-83).
 * The call channel is diarized. When the setup sheet listed the expected others, their number is the
   number of voices; otherwise the diarizer finds it by its threshold (research §1.2, consequence 7).
 * A call piece is split where the voice changes, word by word. A word in no turn goes to the nearest
@@ -101,6 +102,12 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 * **Then:** the owner's words are a segment of `me`
 * **Automated:** `AttributionTest.the owner's own words are kept, over the call or not`
 
+### Scenario: The owner's answer that reuses the call's words is kept
+* **Given:** the owner answers with words from the question before and from the reply after
+* **When:** the recording is transcribed
+* **Then:** the answer is a segment of `me`; the reply's words, which start after it, do not make it an echo
+* **Automated:** `AttributionTest.the owner's answer made of the question's words and the reply's is kept`
+
 ### Scenario: A named voice is named by itself in the next meeting
 * **Given:** the owner named a voice "Анна" in one meeting
 * **When:** the next meeting has a voice near hers, and one that is nobody's
@@ -135,7 +142,7 @@ apart by voice: each distinct voice in a meeting is a numbered voice until someb
 
 * **The echo rule needs both channels to be heard.** If the call's words were not recognized — too
   quiet, or cut by the level — their echo on the microphone stays the owner's.
-* **A short shared word is an echo by the rule.** "Yes" from the owner within 2 s of "yes" on the call
+* **A short shared word is an echo by the rule.** "Yes" from the owner within 2 s after "yes" on the call
   is dropped; a one-word reply is the price of a rule that works on text.
 * **The threshold does not carry over between meetings** (research §1.2): without expected participants,
   meetings are split into too many voices or merged into too few.

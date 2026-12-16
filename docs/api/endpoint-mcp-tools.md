@@ -68,7 +68,8 @@ in progress has no lines.
 - **A microphone line is given only once it is settled.** That is when the call channel is done 0.5 s
   past its end (`live-done.json`, B-82): no call piece that could hold its echo can still be written. Or
   the recording has ended. Until then the lines after it wait too, so a line once given is never taken
-  back. Live, the echo window reaches 2 s before a microphone line and 0.5 s after it (research D19).
+  back. The echo window reaches 2 s before a microphone line and 0.5 s after it, live and after stop
+  (research D19).
 - **Speakers.** The speaker is `me` or `unattributed`. The call's voices are told apart only after stop;
   `get_transcript` then has them.
 
