@@ -63,13 +63,13 @@ measurement that caused it.
 | [B-08](docs/backlog/B-08-rq6-transcript-without-summary.md) `[?]` | RQ6: an agent answers "who decided what" from the transcript alone | P1 | M | B-05, B-06, B-07, B-11 |
 | [B-11](docs/backlog/B-11-rq9-storage-and-search.md) `[?]` | RQ9: SQLite FTS5 from the JVM finds inflected Russian | P1 | M | B-01, B-05 |
 | [B-25](docs/backlog/B-25-rq6-through-the-shipped-tools.md) `[ ]` | RQ6's twenty questions are answered through the shipped tools | P1 | S | B-08, B-23 |
+| [B-82](docs/backlog/B-82-live-microphone-lines-wait-for-the-next-speech.md) `[ ]` | A live microphone line waits for the owner's next speech, and every line behind it waits too | P1 | M | - |
 | [B-31](docs/backlog/B-31-updates-keep-the-grant.md) `[?]` | An update keeps the permissions and the data | P2 | M | B-30 |
 | [B-49](docs/backlog/B-49-onboarding.md) `[?]` | Onboarding: Welcome to TestCapture, and Denied | P2 | L | - |
 | [B-50](docs/backlog/B-50-menu-bar.md) `[?]` | The menu bar item drawn to the design: Idle, Recording, Processing | P2 | M | - |
 | [B-51](docs/backlog/B-51-meeting-voice-banners.md) `[?]` | Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript | P2 | M | B-45 |
-| [B-81](docs/backlog/B-81-wait-for-lines-after-a-real-call.md) `[?]` | Whether get_live_transcript needs a waiting form, decided after an agent follows a real call | P2 | S | B-79 |
 
-## Closed (69)
+## Closed (70)
 
 **One item per research question, the repository skeleton, the owner's confirmation of the thresholds**
 
@@ -166,6 +166,7 @@ measurement that caused it.
 - [B-78](docs/backlog/B-78-live-recognition-while-recording.md) `[x]` - The app recognizes each piece while the recording runs, and keeps that text for after stop
 - [B-79](docs/backlog/B-79-mcp-reads-a-meeting-in-progress.md) `[x]` - MCP reads a meeting in progress, from a cursor, so an agent outside pisar can follow it
 - [B-80](docs/backlog/B-80-recording-screen-shows-live-text.md) `[x]` - The recording screen shows the live text
+- [B-81](docs/backlog/B-81-wait-for-lines-after-a-real-call.md) `[x]` - Whether get_live_transcript needs a waiting form, decided after an agent follows a real call
 
 <!-- END INDEX -->
 

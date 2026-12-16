@@ -15,7 +15,7 @@ parent_feature: feature-mcp-access
 # API: the MCP tools
 
 What an agent reads of the owner's meetings (research D4): one MCP server inside the app's process,
-streamable HTTP, six tools, all read-only (B-23; the sixth, a meeting in progress, B-79). **What exists:** the server and the tools, called from
+streamable HTTP, seven tools, all read-only (B-23; a meeting in progress, B-79, read at once or waited for, B-81). **What exists:** the server and the tools, called from
 the SDK's own client in tests and from Claude Code 2.1.322 by hand; the app starting the server from
 `Settings`, its token kept between launches, the snippet to paste, and RQ5's refusals held against it
 (B-24). **Not yet observed:** RQ6's twenty questions through these tools (B-25).
@@ -50,6 +50,7 @@ Every tool is marked `readOnlyHint`; nothing writes. Each answers one text conte
 | `search_transcripts` | `query`, `limit` (default 20) | `[segment + {meeting_title, meeting_started_at}]`, best first — every word of the query, in any of its forms |
 | `list_speakers` | `meeting_id` | `[{id, speaker, named, auto_named, seconds}]` — `auto_named` when a voice profile, not a person, gave the name (B-19) |
 | `get_live_transcript` | `meeting_id`, `since` (default -1) | `{meeting_id, state, lines, last_index}` — a meeting in progress (B-79): `lines` are `{index, start, end, speaker_id, speaker, text}` after `since`; a stored meeting is `state: done` with no lines and a `note` pointing at `get_transcript` |
+| `wait_for_lines` | `meeting_id`, `since` (default -1), `timeout_seconds` (default 20, 1 to 30) | what `get_live_transcript` returns, held until there is a line after `since` (B-81): at once when there are lines already or the meeting is not `recording`, otherwise when a line comes or the time is up — no lines with `state: recording` means nobody spoke. It looks at the live file every 250 ms while it waits |
 
 **A segment**, in every tool that returns one: `meeting_id`, `start` and `end` in seconds from the start
 of the call, `speaker_id`, `speaker` — the name, or `unnamed` — and `text`. The speaker ids are `me` (the
@@ -103,7 +104,7 @@ A tool's refusal is its result, not a protocol error, so the agent reads it and 
 
 | Client | What it did | Raw lines |
 |---|---|---|
-| Kotlin SDK client 0.15.0, in the tests | listed the six tools, called each, read pages, followed a meeting in progress from a cursor, got 401 and 403 | `PisarMcpServerTest` |
+| Kotlin SDK client 0.15.0, in the tests | listed the seven tools, called each, read pages, followed a meeting in progress from a cursor and by waiting, got 401 and 403 | `PisarMcpServerTest` |
 | Raw HTTP, as RQ5's probe sent it | 401 without the token, wrong or not `Bearer`, and on `//mcp`, `/%6Dcp`, `/mcp/`, `/./mcp`, `/MCP` never 200; 403 for three `Origin`s; 400 for `Host: evil.example`; no connection on a LAN address | `RefusalsTest` |
 | Claude Code 2.1.322 (`claude -p`, one-off `--mcp-config`), 2026-11-13 | answered from two AMI meetings: the selling price with the meeting, the voice and the time (`search_transcripts`); the meetings, a meeting, its speakers and its first segments (the other four); the last two segments of 319 by paging | `docs/research/rq5/runs/2026-11-13-b23/` |
 

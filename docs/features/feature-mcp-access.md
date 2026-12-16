@@ -15,8 +15,8 @@ tags: [mcp]
 
 # Agents read the meetings over MCP
 
-**What exists:** six read-only tools on a loopback server behind a bearer token, answered from the store,
-the sixth from a meeting still being recorded ([B-79](../backlog/B-79-mcp-reads-a-meeting-in-progress.md));
+**What exists:** seven read-only tools on a loopback server behind a bearer token, answered from the store,
+the last two from a meeting still being recorded ([B-79](../backlog/B-79-mcp-reads-a-meeting-in-progress.md), [B-81](../backlog/B-81-wait-for-lines-after-a-real-call.md));
 Claude Code called the first five by hand ([B-23](../backlog/B-23-mcp-read-tools.md)); the app runs the server
 when the owner turns it on in `Settings`, keeps the token across launches and shows the snippet to paste
 ([B-24](../backlog/B-24-mcp-auth-and-client-setup.md)). **Not yet observed:** RQ6 — whether twenty real
@@ -67,7 +67,7 @@ and gets segments that say who said what and when.
 ### Scenario: Every tool is listed read-only and answers in the store's shape
 * **Given:** a stored meeting
 * **When:** a client lists the tools and calls each
-* **Then:** the six are there, each read-only, and each segment has the six fields
+* **Then:** the seven are there, each read-only, and each segment has the six fields
 * **Automated:** `PisarMcpServerTest.the read-only tools are listed, each marked read-only`, `PisarMcpServerTest.get_transcript returns every segment in the store's shape`
 
 ### Scenario: An agent follows a meeting while it is recorded
@@ -75,6 +75,12 @@ and gets segments that say who said what and when.
 * **When:** a client calls `get_live_transcript` again and again, each time with the `last_index` it got as `since`
 * **Then:** it gets each new line once, `me` or `unattributed`, without the call's echo on the microphone; and once the meeting is stored, `state: done` sends it to `get_transcript`
 * **Automated:** `PisarMcpServerTest.a meeting being recorded is read from a cursor, each line once, and reads done once stored`, `RecordingsInProgressTest.the recording in progress is listed and read without the call's echo or empty pieces`, `LiveLinesTest.a microphone line waits until a later line starts past the echo window, and the lines after it wait too`
+
+### Scenario: An agent follows a meeting by waiting instead of asking again and again
+* **Given:** a call being recorded with the live transcript on
+* **When:** a client calls `wait_for_lines` with the `last_index` it got as `since`
+* **Then:** the answer comes when the next line does, or after `timeout_seconds` with no lines; at once when there are lines already, or the meeting is no longer recorded or is stored
+* **Automated:** `PisarMcpServerTest.wait_for_lines holds the request until a line comes, and answers at once when there is one`, `PisarMcpServerTest.wait_for_lines gives up after its timeout, and does not wait on a meeting no longer recorded`
 
 ### Scenario: A long transcript is read to its end
 * **Given:** a meeting longer than one page

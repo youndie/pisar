@@ -8,6 +8,9 @@ import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import io.modelcontextprotocol.kotlin.sdk.types.ToolAnnotations
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -21,6 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import java.util.concurrent.TimeUnit
 
 /** A tool's refusal: the text an agent reads, sent as an error result rather than a protocol error. */
 public class ToolRefusal(
@@ -36,6 +40,8 @@ public class PisarTools(
     private val store: MeetingStore,
     /** The meetings not stored yet, with their live lines (B-79). */
     private val live: LiveMeetings = LiveMeetings.None,
+    /** How often wait_for_lines looks at the live file again while it waits (B-81). */
+    private val waitPollMillis: Long = 250,
     /** Told each tool's name as it is called — what `Settings_McpOn`'s "last request" will show. */
     private val onCall: (tool: String) -> Unit = {},
 ) {
@@ -118,6 +124,28 @@ public class PisarTools(
                 },
             )
             put("last_index", running.lastIndex?.let { maxOf(it, since) } ?: since.takeIf { it >= 0 })
+        }
+    }
+
+    /**
+     * [getLiveTranscript], held until there is a line after [since] (B-81): it answers at once when there
+     * are lines already or the meeting is no longer being recorded, and otherwise looks again every
+     * [waitPollMillis] for at most [timeoutSeconds] — seconds, never minutes, so an agent's request is not
+     * held past what its client waits. An answer with no lines and `state: recording` means nobody spoke
+     * in that time; `last_index` may still have moved past lines that are not given.
+     */
+    public suspend fun waitForLines(
+        id: String,
+        since: Int = -1,
+        timeoutSeconds: Int = DEFAULT_WAIT,
+    ): JsonObject {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds.coerceIn(1, MAX_WAIT).toLong())
+        while (true) {
+            val now = withContext(Dispatchers.IO) { getLiveTranscript(id, since) }
+            val recording = now["state"]?.jsonPrimitive?.contentOrNull == LiveMeeting.RECORDING
+            val left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+            if (!recording || (now["lines"] as JsonArray).isNotEmpty() || left <= 0) return now
+            delay(minOf(waitPollMillis, left))
         }
     }
 
@@ -267,7 +295,9 @@ public class PisarTools(
                 "A meeting while it is being recorded, line by line: each line's index, start and end in seconds " +
                     "from the start of the call, speaker ('me' is the owner, 'unattributed' the call, whose voices " +
                     "are told apart only after the call), and text. Pass the 'last_index' you got as 'since' to " +
-                    "get only newer lines. 'state' is recording, processing, or done, when get_transcript has it.",
+                    "get only newer lines. 'state' is recording, processing, or done, when get_transcript has it. To " +
+                    "follow a call as it goes, use wait_for_lines: it answers when the next line comes, so you do " +
+                    "not ask again and again.",
             inputSchema =
                 schema(
                     meetingId(),
@@ -276,6 +306,30 @@ public class PisarTools(
                 ),
             toolAnnotations = readOnly,
         ) { call(it) { r -> getLiveTranscript(r.string(MEETING_ID), r.int("since") ?: -1) } }
+        server.addTool(
+            name = McpTool.WaitForLines.wireName,
+            description =
+                "Follows a meeting being recorded without asking again and again: waits until there is a line " +
+                    "after 'since', for at most 'timeout_seconds', then answers as get_live_transcript does. It " +
+                    "answers at once when there are newer lines already or the meeting is no longer recording. " +
+                    "No lines with state 'recording' means nobody spoke in that time: call it again with the " +
+                    "'last_index' you got.",
+            inputSchema =
+                schema(
+                    meetingId(),
+                    integer("since", "The index of the last line you have; -1, the default, for all of them"),
+                    integer(
+                        "timeout_seconds",
+                        "How long to wait for a line; default $DEFAULT_WAIT, at most $MAX_WAIT",
+                    ),
+                    required = listOf(MEETING_ID),
+                ),
+            toolAnnotations = readOnly,
+        ) {
+            call(it) { r ->
+                waitForLines(r.string(MEETING_ID), r.int("since") ?: -1, r.int("timeout_seconds") ?: DEFAULT_WAIT)
+            }
+        }
         server.addTool(
             name = McpTool.ListSpeakers.wireName,
             description =
@@ -287,9 +341,9 @@ public class PisarTools(
         ) { call(it) { r -> listSpeakers(r.string(MEETING_ID)) } }
     }
 
-    private fun call(
+    private suspend fun call(
         request: CallToolRequest,
-        body: (CallToolRequest) -> JsonElement,
+        body: suspend (CallToolRequest) -> JsonElement,
     ): CallToolResult =
         try {
             onCall(request.params.name)
@@ -351,5 +405,7 @@ public class PisarTools(
         const val MAX_LIMIT = 200
         const val DEFAULT_PAGE = 100
         const val MAX_PAGE = 500
+        const val DEFAULT_WAIT = 20
+        const val MAX_WAIT = 30
     }
 }

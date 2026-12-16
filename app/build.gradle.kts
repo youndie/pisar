@@ -246,3 +246,23 @@ viddik {
         channelTolerance.set(4)
     }
 }
+
+// `./gradlew :app:demoCall -Pcall=<wav> -Pmic=<wav> -Pout=<dir> [-Pport=<n>]`: B-81's demo call, a WAV pair
+// replayed in real time through the live layer and served over MCP for agents to follow. Not in the app.
+tasks.register<JavaExec>("demoCall") {
+    group = "application"
+    description = "Replays a WAV pair as a call being recorded, served over MCP"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.youndie.pisar.app.demo.DemoCallKt")
+    val call = providers.gradleProperty("call")
+    val mic = providers.gradleProperty("mic")
+    val out = providers.gradleProperty("out")
+    val port = providers.gradleProperty("port")
+    argumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf("--call", call.get(), "--mic", mic.get(), "--out", out.get()) +
+                (port.orNull?.let { listOf("--port", it) } ?: emptyList())
+        },
+    )
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
