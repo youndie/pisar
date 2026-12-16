@@ -1,7 +1,7 @@
 ---
 id: B-84
 title: "Settings: the permissions' section and PermissionMissing"
-status: open
+status: wip
 priority: P2
 size: M
 stage: stage-5-ui
