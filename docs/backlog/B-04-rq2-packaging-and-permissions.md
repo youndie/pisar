@@ -49,5 +49,6 @@ then change something, `make install` again ([B-31](B-31-updates-keep-the-grant.
 the screen-recording grant; a copy at another path with the same designated requirement is asked again.
 Still to run: the install from a new user account on this Mac, and the name each prompt carries.
 
-*2026-12-16, later:* the owner runs the new-user install now, on a build from `main` with the first-run
-screen (B-49), whose permissions step raises both prompts.
+*2026-12-16, later:* the owner deferred the new-user install as not essential. When it is run, a build
+from `main` with the first-run screen (B-49) raises both prompts from its permissions step. The item stays
+`question` until then.
