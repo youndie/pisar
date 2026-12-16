@@ -57,6 +57,7 @@ it needs the system's permissions (B-03, research D17).
 | `app/src/test/kotlin/io/github/youndie/pisar/app/BundledCompanionTest.kt` | run in place when executable, copied when not, the bit restored, an update copied |
 | `app/macos/` | the entitlements of the app, of the JVM it launches, and of the companion |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/McpAccess.kt` | MCP on and off, the kept token, the last request; the snippets |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/mcp/RecordingsInProgress.kt` | the meetings not stored yet, for `get_live_transcript`: the recording in progress and the ones waiting for processing, with their live lines (B-79) |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/storage/AudioRetention.kt` | how long audio is kept, applied at launch and when changed |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/processing/Processor.kt` | a stored recording to a meeting: the queue, the models, the pipeline, the import |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/ui/ProcessingPanel.kt` | the panel above the open screen: models needed, downloading, the three stages, done, failed |

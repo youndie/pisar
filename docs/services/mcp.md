@@ -15,7 +15,8 @@ publishes: []
 ## 1. Responsibility
 
 Serves the store to agents over MCP (research D4): a server inside the app's process, streamable HTTP on
-loopback, five read-only tools that return meetings, speakers and segments in the store's shape.
+loopback, six read-only tools that return meetings, speakers and segments in the store's shape, and the
+lines of a meeting still being recorded from a cursor (B-79).
 
 It deliberately does **not**: write anything — write tools are a non-goal of the first version (B-23);
 listen anywhere but `127.0.0.1`; summarise (D3); keep the token or start itself — the app does (B-24).
@@ -35,7 +36,8 @@ refusals against it (`RefusalsTest`). **Not yet observed:** RQ6's questions (B-2
 | File | What is there |
 |---|---|
 | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarMcpServer.kt` | the server: CIO on loopback, kore-mcp, the `Origin` refusal |
-| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarTools.kt` | the five tools and their JSON |
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/PisarTools.kt` | the six tools and their JSON |
+| `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/LiveMeetings.kt` | a meeting in progress and its lines, as the app hands them to the tools (B-79) |
 | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/McpTool.kt` | the wire names |
 | `mcp/src/main/kotlin/io/github/youndie/pisar/mcp/Serve.kt` | `serve`: a store over MCP from the command line |
 | `mcp/src/test/kotlin/io/github/youndie/pisar/mcp/PisarMcpServerTest.kt` | the tools through the SDK's client; 401 and 403 |

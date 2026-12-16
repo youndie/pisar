@@ -38,6 +38,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
 import io.github.youndie.appframe.TitleBarStyle
 import io.github.youndie.pisar.app.mcp.McpAccess
+import io.github.youndie.pisar.app.mcp.RecordingsInProgress
 import io.github.youndie.pisar.app.playback.MeetingPlayer
 import io.github.youndie.pisar.app.processing.ProcessingState
 import io.github.youndie.pisar.app.processing.Processor
@@ -190,7 +191,15 @@ fun main() {
     // A meeting's audio, played from the meeting's view (B-44).
     val player = MeetingPlayer()
     // Off until the owner turns it on in Settings; then on at every launch (B-24).
-    val mcp = McpAccess(paths.data, store).also { it.restore() }
+    val inProgress =
+        RecordingsInProgress(paths.data.resolve("recordings"), store) {
+            when (val now = controller.state.value) {
+                is RecordingState.Recording -> now.capture.directory
+                is RecordingState.Silent -> now.capture.directory
+                else -> null
+            }
+        }
+    val mcp = McpAccess(paths.data, store, live = inProgress).also { it.restore() }
     val mcpActions =
         object : McpActions {
             override fun turnOn() = mcp.turnOn()
