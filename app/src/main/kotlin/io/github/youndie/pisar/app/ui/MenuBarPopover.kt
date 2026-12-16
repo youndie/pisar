@@ -242,11 +242,7 @@ fun menuBarState(
     busy: Boolean,
 ): MenuBarState {
     val capture = (recording as? RecordingState.Recording)?.capture ?: (recording as? RecordingState.Silent)?.capture
-    if (capture !=
-        null
-    ) {
-        return MenuBarState.Recording(capture.startedAtNanos, "${capture.source.name} · ${capture.title}")
-    }
+    capture?.let { return MenuBarState.Recording(it.startedAtNanos, "${it.source.name} · ${it.title}") }
     if (processing is ProcessingState.Working) {
         val stage =
             when (processing.stage) {
