@@ -33,7 +33,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.youndie.appframe.AppFrame
@@ -70,6 +69,8 @@ import io.github.youndie.pisar.app.ui.MeetingFind
 import io.github.youndie.pisar.app.ui.MeetingPage
 import io.github.youndie.pisar.app.ui.MeetingProgress
 import io.github.youndie.pisar.app.ui.MeetingView
+import io.github.youndie.pisar.app.ui.MenuBarActions
+import io.github.youndie.pisar.app.ui.MenuBarItem
 import io.github.youndie.pisar.app.ui.ModelRow
 import io.github.youndie.pisar.app.ui.NAV_SETTINGS
 import io.github.youndie.pisar.app.ui.NAV_SPEAKERS
@@ -108,6 +109,7 @@ import io.github.youndie.pisar.app.ui.libraryGroups
 import io.github.youndie.pisar.app.ui.librarySearch
 import io.github.youndie.pisar.app.ui.liveTurns
 import io.github.youndie.pisar.app.ui.meetingPage
+import io.github.youndie.pisar.app.ui.menuBarState
 import io.github.youndie.pisar.app.ui.modelRows
 import io.github.youndie.pisar.app.ui.namingPage
 import io.github.youndie.pisar.app.ui.onboardingModels
@@ -152,6 +154,8 @@ import java.time.ZoneId
  * setup sheet, the menu bar's «Записать» starts with the last source and no sheet (B-16).
  */
 fun main() {
+    // The menu bar glyphs are template images, tinted by the system; read once, when the first tray icon is made.
+    System.setProperty("apple.awt.enableTemplateImages", "true")
     val paths = AppPaths.fromEnvironment()
     val companion = BundledCompanion.runnable(paths.companion, paths.data)
     // One line a person reads when capture does not start: which companion, and whether it can run.
@@ -188,12 +192,13 @@ fun main() {
                 )
             }
         }
+    val lastSource = FileLastSource(paths.lastSource)
     val controller =
         RecordingController(
             starter = starter,
             sources = CompanionSourceLister(launch),
             microphones = CompanionMicrophones(launch),
-            lastSource = FileLastSource(paths.lastSource),
+            lastSource = lastSource,
             onEnded = { end -> if (end.stored) processor.process(end.directory) },
         )
     val models = ModelStore(paths.models)
@@ -403,6 +408,9 @@ fun main() {
         val showProgress =
             inProgress != null && inProgress != setAside && progressPage != null && !settingsOpen && !speakersOpen &&
                 (state == RecordingState.Idle || isSheet(state))
+        var lastSourceName by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(state) { lastSourceName = withContext(Dispatchers.IO) { lastSource.read()?.name } }
+        val menuBar = menuBarState(state, processing, lastSourceName, progressPage, isBusy(state))
         val onMeeting = showProgress || showMeeting(state, settingsOpen || speakersOpen, page, reading)
 
         // The quick start with no last source opens the sheet, which needs the window.
@@ -423,20 +431,21 @@ fun main() {
         }
 
         ToonTheme(LOOK_TOKENS[look.theme], reduceMotion = look.reduceMotion) {
-            Tray(
-                icon = remember(running) { DotPainter(filled = running) },
+            MenuBarItem(
+                state = menuBar,
+                actions =
+                    object : MenuBarActions {
+                        override fun record() = actions.quickStart()
+
+                        override fun stop() = actions.stop()
+
+                        override fun openWindow() {
+                            windowVisible = true
+                        }
+
+                        override fun quit() = quit()
+                    },
                 tooltip = if (running) "pisar — идёт запись" else "pisar",
-                onAction = { windowVisible = true },
-                menu = {
-                    if (running) {
-                        Item("Остановить запись", onClick = actions::stop)
-                    } else {
-                        Item("Записать", enabled = !isBusy(state), onClick = actions::quickStart)
-                    }
-                    Item("Открыть окно", onClick = { windowVisible = true })
-                    Separator()
-                    Item("Выйти", onClick = ::quit)
-                },
             )
             ToonTitleBarColors {
                 AppFrame(
@@ -875,22 +884,6 @@ private fun showMeeting(
 private fun isBusy(state: RecordingState): Boolean =
     state is RecordingState.Starting || state is RecordingState.Stopping ||
         state is RecordingState.Setup || state is RecordingState.SetupNoSource
-
-/** The menu bar's mark: a ring while nothing records, a red dot while something does. */
-private class DotPainter(
-    private val filled: Boolean,
-) : Painter() {
-    override val intrinsicSize: Size = Size(22f, 22f)
-
-    override fun DrawScope.onDraw() {
-        val radius = size.minDimension * 0.32f
-        if (filled) {
-            drawCircle(Color(0xFFD0342C), radius)
-        } else {
-            drawCircle(Color.Black, radius, style = Stroke(width = size.minDimension * 0.1f))
-        }
-    }
-}
 
 /**
  * appframe's title bar takes its colours and title type from `MaterialTheme` only; this one is
