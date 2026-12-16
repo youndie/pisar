@@ -26,7 +26,7 @@ The documentation is layered; links run top to bottom.
 
 **`main` describes what exists.** On 2026-11-15 that is the research, the backlog and the product built
 to the end (research D17): capture, transcription with speakers and voice profiles, the store with search
-and retention, the MCP tools, the screens drawn to the design but onboarding and the menu bar's popover,
+and retention, the MCP tools, the screens drawn to the design but Settings' permissions,
 and a disk image for testers. What is left is measured on the owner's calls (research §4). A
 feature, screen, contract or module that is not built is `status: draft` in an open pull request
 (research D11); one partly built says, at its top, what exists, what is target and what has not been
@@ -162,11 +162,12 @@ Six of the seven the brief lists:
 - [x] [feature-mcp-access](features/feature-mcp-access.md) — agents read meetings, transcripts, speakers and search over MCP, read-only
 - [x] [feature-retention](features/feature-retention.md) — a meeting deleted whole or its audio alone, nothing of it left behind; audio kept for good or for a chosen number of days
 
-### Screens / flows (6)
+### Screens / flows (7)
 
 Five of seven:
 
 - [x] [screen-recording](screens/screen-recording.md) — the setup sheet and the recording panel, seven states, drawn to the design
+- [x] [screen-menubar](screens/screen-menubar.md) — the menu bar item: its three glyphs, and the popover a click opens
 - [x] [screen-onboarding](screens/screen-onboarding.md) — the first run: the permissions, the models and a sound check, all six states drawn
 - [x] [screen-settings](screens/screen-settings.md) — sound, models, storage, MCP and the look, four of five states drawn; `PermissionMissing` target
 - [x] [screen-library](screens/screen-library.md) — the window and its sidebar: meetings by day, the pinned recording, search; all five states drawn

@@ -10,6 +10,8 @@ involved_services:
   - app
 client_entries:
   - screen-recording
+  - screen-menubar
+  - screen-onboarding
 api:
   - endpoint-companion-protocol
 tags: [capture]
@@ -58,7 +60,8 @@ it costs nothing to get right at capture and cannot be recovered afterwards.
 * A recording's title and its expected participants can be changed while it runs; what the panel says
   when it ends is what the meeting is called.
 * A running recording is visible outside its panel: the title bar's button shows its timer, and the
-  menu bar's mark turns red. Closing the window does not stop it.
+  menu bar's glyph turns into a filled ring whose popover shows the time. Closing the window does not
+  stop it.
 * The companion stores nothing. Audio is written by the app, under the app's data directory.
 * Silence is reported, not recorded: after 10 s of a flat level on the call channel the user is told,
   and a recording whose call never had a level stores no meeting.

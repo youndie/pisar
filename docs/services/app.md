@@ -39,7 +39,8 @@ models asked for and installed, the pipeline, the import — with a panel showin
 `.dmg` carrying its companion, signed and notarized when the owner's identity is given, and `make app`, the
 bundle signed for this Mac with an `Apple Development` identity
 ([B-30](../backlog/B-30-signed-notarized-build.md)). Every screen the design draws is drawn to it (stage 5, B-40–B-53) but
-the menu bar's popover (B-50) and Settings' permissions (B-84); the first run, onboarding, asks for the
+Settings' permissions (B-84); the menu bar item is AWT's tray icon with the design's glyphs and a Compose
+popover (B-50); the first run, onboarding, asks for the
 permissions through the companion (B-49); a disk image for testers is `make dmg` (§3b). **Not yet observed:** a Zoom or Google Meet call recorded end to end —
 it needs the system's permissions (B-03, research D17).
 
@@ -52,6 +53,7 @@ it needs the system's permissions (B-03, research D17).
 | File | What is there |
 |---|---|
 | `app/build.gradle.kts` | the module: Compose Desktop, toon-ui, appframe, kotlinx.serialization |
+| `app/src/main/kotlin/io/github/youndie/pisar/app/ui/MenuBarItem.kt`, `app/src/main/kotlin/io/github/youndie/pisar/app/ui/MenuBarPopover.kt` | the menu bar item: the tray icon's template glyphs, and the popover it opens (B-50) |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/Main.kt` | the window, the menu bar item, and the toon-ui → MaterialTheme bridge appframe's title bar needs |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/AppPaths.kt` | the data directory and the companion binary, and their overrides |
 | `app/src/main/kotlin/io/github/youndie/pisar/app/BundledCompanion.kt` | the bundle's companion copied to `bin` with its executable bit, again when the bundle changes |
