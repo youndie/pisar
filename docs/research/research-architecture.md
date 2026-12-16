@@ -794,6 +794,24 @@ The owner's answer on 2026-12-16: the stand is enough. What follows from it:
 Rejected: holding B-78 until the calls exist. The stand margin is wide (0.65 s against 3 s, 0.2 of a
 core against 1), and the setting makes a wrong guess cheap.
 
+### D19. Live, the echo window reaches 0.5 s past a microphone piece, not 2 s *(the owner, 2026-12-16)*
+
+B-82 found that a live microphone line could not be given until the call channel was done past the echo
+window, 2 s after the line. In a dialogue the reply starts within those 2 s, so the owner's line waited
+for the whole reply to be spoken and recognized. On B-81's demo call the median was 6.7 s, against 0.8 s
+for the other side's lines ([B-82](../backlog/B-82-live-microphone-lines-wait-for-the-next-speech.md)).
+
+An echo is the call heard through the loudspeakers, so its source starts before the echo ends. While
+recording, the channels are lined up by the recorder's offset (`LiveRecording.offset`). So live, a
+microphone piece is checked against the call pieces from 2 s before it to 0.5 s after it
+(`LiveLines.AFTER_SECONDS`), and it settles once the call is done 0.5 s past it. A call piece that starts
+later and says the owner's words is the other side repeating them, which is not an echo.
+
+After stop nothing changes: `Attribution` keeps 2 s both ways, and the level test. The after-stop
+transcript is what is stored, so a line the two rules see differently is settled there.
+
+Rejected: keeping 2 s live and accepting a wait as long as the other side's reply.
+
 ---
 
 ## 3. Risks and open questions

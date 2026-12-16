@@ -15,12 +15,12 @@ class LiveLinesTest {
     private val mic = Channel.Microphone
 
     @Test
-    fun `a microphone line waits until a call line starts past the echo window, and the lines after it wait too`() {
+    fun `a microphone line waits until a call line starts past its window, and the lines after it wait too`() {
         val pieces =
             listOf(
                 piece(call, 0.0, 2.0, "добрый день"),
                 piece(mic, 3.0, 4.0, "привет всем"),
-                piece(call, 4.5, 5.5, "начнём"),
+                piece(call, 4.2, 5.5, "начнём"),
             )
         assertEquals(listOf(0), LiveLines.settled(pieces, ended = false).map { it.index })
         val later = pieces + piece(call, 6.0, 7.0, "итак")
@@ -34,13 +34,13 @@ class LiveLinesTest {
             listOf(
                 piece(call, 0.0, 2.0, "добрый день"),
                 piece(mic, 3.0, 4.0, "привет всем"),
-                piece(call, 4.5, 5.5, "начнём"),
+                piece(call, 4.2, 5.5, "начнём"),
             )
-        assertEquals(listOf(0), LiveLines.settled(pieces, ended = false, callDone = 6.0).map { it.index })
-        assertEquals(listOf(0, 1, 2), LiveLines.settled(pieces, ended = false, callDone = 6.1).map { it.index })
+        assertEquals(listOf(0), LiveLines.settled(pieces, ended = false, callDone = 4.5).map { it.index })
+        assertEquals(listOf(0, 1, 2), LiveLines.settled(pieces, ended = false, callDone = 4.6).map { it.index })
         // The owner speaking again says nothing of the call: a later microphone line settles nothing.
         val more = pieces + piece(mic, 9.0, 10.0, "итак")
-        assertEquals(listOf(0), LiveLines.settled(more, ended = false, callDone = 5.9).map { it.index })
+        assertEquals(listOf(0), LiveLines.settled(more, ended = false, callDone = 4.4).map { it.index })
     }
 
     @Test
@@ -49,9 +49,19 @@ class LiveLinesTest {
         // The call's region is still open: its words are not written, and the microphone line is not given.
         assertEquals(listOf(), LiveLines.settled(mine, ended = false, callDone = 10.0))
         val echoed = mine + piece(call, 10.0, 12.0, "Давайте обсудим релиз.")
-        assertEquals(listOf(), LiveLines.settled(echoed, ended = false, callDone = 12.6).map { it.index })
-        val lines = LiveLines.settled(echoed, ended = false, callDone = 14.4)
+        assertEquals(listOf(), LiveLines.settled(echoed, ended = false, callDone = 12.8).map { it.index })
+        val lines = LiveLines.settled(echoed, ended = false, callDone = 12.9)
         assertEquals(listOf(0 to true, 1 to false), lines.map { it.index to it.echo })
+    }
+
+    @Test
+    fun `the other side saying the owner's words after the owner finished is not an echo, live`() {
+        val pieces =
+            listOf(
+                piece(mic, 10.0, 12.0, "давайте обсудим релиз"),
+                piece(call, 13.0, 15.0, "Давайте обсудим релиз."),
+            )
+        assertEquals(listOf(false, false), LiveLines.settled(pieces, ended = false).map { it.echo })
     }
 
     @Test
