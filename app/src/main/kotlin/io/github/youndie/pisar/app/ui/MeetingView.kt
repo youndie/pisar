@@ -62,6 +62,7 @@ import io.github.youndie.toon.component.ToonButtonVariant
 import io.github.youndie.toon.component.ToonDivider
 import io.github.youndie.toon.component.ToonIconButton
 import io.github.youndie.toon.component.ToonIconButtonVariant
+import io.github.youndie.toon.component.ToonLink
 import io.github.youndie.toon.component.ToonMenu
 import io.github.youndie.toon.component.ToonMenuItem
 import io.github.youndie.toon.component.ToonPanel
@@ -78,6 +79,7 @@ import io.github.youndie.toon.component.ToonTitleCardVariant
 import io.github.youndie.toon.component.ToonTranscriptTurn
 import io.github.youndie.toon.component.ToonTurnAction
 import io.github.youndie.toon.icon.ToonIcon
+import io.github.youndie.toon.icon.ToonIconWeight
 import io.github.youndie.toon.icon.ToonIcons
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.theme.ToonText
@@ -197,6 +199,8 @@ class MeetingEdit(
     val onReassigning: (Int?) -> Unit = {},
     val onReassign: (Int, String) -> Unit = { _, _ -> },
     val onNameVoice: (String) -> Unit = {},
+    /** The name a profile gave a voice, taken back (`Meeting_AutoNamed`, B-51). */
+    val onUndoAutoName: (String) -> Unit = {},
     /** The meeting's new title (B-59). */
     val onRetitle: (String) -> Unit = {},
 )
@@ -295,13 +299,18 @@ private fun MeetingTitle(
     }
 }
 
-/** What the meeting view shows. */
+/**
+ * What the meeting view shows. [autoNamed] are the voices a profile named, which the owner can undo
+ * (`Meeting_AutoNamed`); [unnamed] the ids of the voices that spoke with no name (`Meeting_UnnamedSpeakers`).
+ */
 class MeetingPage(
     val title: String,
     val facts: List<String>,
     val people: List<MeetingPerson>,
     val turns: List<MeetingTurn>,
     val durationSeconds: Double,
+    val autoNamed: List<MeetingPerson> = emptyList(),
+    val unnamed: List<String> = emptyList(),
 )
 
 private val russian = Locale.forLanguageTag("ru")
@@ -389,6 +398,8 @@ fun meetingPage(
         people = speakers.mapNotNull { people[it.id] } + silent,
         turns = turns,
         durationSeconds = meeting.durationSeconds,
+        autoNamed = speakers.filter { it.autoNamed && it.name != null && it.id in spoke }.mapNotNull { people[it.id] },
+        unnamed = speaking.filter { it.kind == ToonSpeakerKind.Unnamed }.map { it.id },
     )
 }
 
@@ -474,6 +485,16 @@ fun MeetingView(
             }
         }
         ToonDivider(Modifier.offset(x = 18.dp, y = 142.dp), width = w - 36.dp)
+        val banner = progress == null && (page.autoNamed.isNotEmpty() || page.unnamed.isNotEmpty())
+        // The design's list starts 64 dp lower under a banner: 6 dp, its 52, and 6.
+        val listTop = if (banner) 212.dp else 148.dp
+        if (banner) {
+            VoiceBanner(
+                page,
+                edit,
+                Modifier.padding(start = 18.dp, end = 28.dp, top = 154.dp).fillMaxWidth().zIndex(1f),
+            )
+        }
         if (edit.adding !=
             null
         ) {
@@ -505,7 +526,7 @@ fun MeetingView(
                 .padding(
                     start = 14.dp,
                     end = 30.dp,
-                    top = 148.dp,
+                    top = listTop,
                     bottom = 72.dp,
                 ).testTag("meeting-turns"),
             state = list,
@@ -557,7 +578,7 @@ fun MeetingView(
                 }
             }
         }
-        ToonScrollbar(list, Modifier.align(Alignment.TopEnd).padding(top = 156.dp, end = 10.dp, bottom = 80.dp))
+        ToonScrollbar(list, Modifier.align(Alignment.TopEnd).padding(top = listTop + 8.dp, end = 10.dp, bottom = 80.dp))
         ToonDivider(
             Modifier.align(Alignment.BottomStart).offset(x = 18.dp, y = (-70).dp),
             width = w - 36.dp,
@@ -780,6 +801,82 @@ private fun ProgressPane(
         }
     }
 }
+
+/**
+ * The banner over the transcript (B-51): the voices a profile named, each with «Отменить»
+ * (`Meeting_AutoNamed`); else how many voices have no name, and «Дать имена», which opens the naming sheet
+ * on the first of them (`Meeting_UnnamedSpeakers`). The design's `sheet` filled with `chipSelected`, in ink.
+ */
+@Composable
+private fun VoiceBanner(
+    page: MeetingPage,
+    edit: MeetingEdit,
+    modifier: Modifier,
+) {
+    val c = Toon.colors
+    val auto = page.autoNamed.isNotEmpty()
+    ToonPanel(
+        modifier.testTag(if (auto) "Meeting_AutoNamed" else "Meeting_UnnamedSpeakers"),
+        fill = c.chipSelected,
+        shadow = 3.dp,
+        radii = BANNER_RADII,
+    ) {
+        Row(
+            Modifier.height(52.dp).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ToonIcon(
+                if (auto) ToonIcons.Check else ToonIcons.Warning,
+                contentDescription = null,
+                size = 22.dp,
+                weight = ToonIconWeight.Bold,
+                color = c.ink,
+            )
+            if (auto) {
+                ToonText("Узнаны по голосу:", BANNER, color = c.ink, maxLines = 1, softWrap = false)
+                page.autoNamed.forEach { p ->
+                    Row(
+                        Modifier.padding(start = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ToonSpeakerSticker(
+                            p.letter,
+                            kind = p.kind,
+                            shape = p.shape,
+                            color = p.color,
+                            size = ToonSpeakerSize.Small,
+                        )
+                        ToonText(p.name, BANNER, color = c.ink, maxLines = 1, softWrap = false)
+                        ToonLink(
+                            "Отменить",
+                            { edit.onUndoAutoName(p.id) },
+                            Modifier.testTag("meeting-undo-${p.id}"),
+                            spec = BANNER,
+                            color = c.ink,
+                            underline = c.ink,
+                        )
+                    }
+                }
+            } else {
+                val n = page.unnamed.size
+                ToonText("${voices(n)} без имени.", BANNER, color = c.ink, maxLines = 1, softWrap = false)
+                ToonLink(
+                    "Дать имена",
+                    { edit.onNameVoice(page.unnamed.first()) },
+                    Modifier.testTag("meeting-name-voices"),
+                    spec = BANNER_ACTION,
+                    color = c.ink,
+                    underline = c.ink,
+                )
+            }
+        }
+    }
+}
+
+private val BANNER = ToonTypeSpec(15f, 18f, 700, display = false)
+private val BANNER_ACTION = ToonTypeSpec(15f, 18f, 800, display = false)
 
 /**
  * `Meeting_AddParticipant`: a field on a paper card under the header's «+», the names it may mean under

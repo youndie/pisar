@@ -89,8 +89,13 @@ object DesignSample {
     /**
      * Meeting [key] as `PisarMeetingView` builds it: a line is `speaker|text`; a turn starts 4 s in and
      * each line takes half a second a word plus 1.6 s; a speaker's consecutive lines are one turn.
+     * [state] `AutoNamed` lists the sample's `autoNamed` voices for the banner; `UnnamedSpeakers` turns
+     * its `unnamed` voices into «Голос N», as the design's `who()` does (B-51).
      */
-    fun meeting(key: String): MeetingPage {
+    fun meeting(
+        key: String,
+        state: String = "",
+    ): MeetingPage {
         val m = root[key]!!.jsonObject
         val speakers = m["speakers"]!!.jsonObject
         val lines =
@@ -108,8 +113,14 @@ object DesignSample {
         val said = raw.map { it.first }.toSet()
         val ids = m["participants"]?.jsonArray?.map { it.jsonPrimitive.content } ?: speakers.keys.toList()
 
+        val unnamed = if (state == "UnnamedSpeakers") m["unnamed"]?.jsonObject.orEmpty() else emptyMap()
+
         fun person(id: String): MeetingPerson {
             val s = speakers[id]!!.jsonObject
+            unnamed[id]?.jsonPrimitive?.content?.let { un ->
+                val shape = s["shape"]?.jsonPrimitive?.int ?: 0
+                return MeetingPerson(id, un, un.filter(Char::isDigit), ToonSpeakerKind.Unnamed, shape, 0)
+            }
             val kind = if (s.str("kind") == "me") ToonSpeakerKind.Me else ToonSpeakerKind.Named
             val silent = id !in said
             return MeetingPerson(
@@ -133,6 +144,20 @@ object DesignSample {
             }
         }
         val facts = m["meta"]!!.jsonArray.map { it.jsonPrimitive.content } + voices(said.size)
-        return MeetingPage(m.str("title")!!, facts, ids.map { people.getValue(it) }, turns, at)
+        val auto =
+            if (state == "AutoNamed") {
+                m["autoNamed"]!!.jsonArray.map { people.getValue(it.jsonPrimitive.content) }
+            } else {
+                emptyList()
+            }
+        return MeetingPage(
+            m.str("title")!!,
+            facts,
+            ids.map { people.getValue(it) },
+            turns,
+            at,
+            autoNamed = auto,
+            unnamed = unnamed.keys.toList(),
+        )
     }
 }

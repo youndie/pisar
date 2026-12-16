@@ -1,7 +1,7 @@
 ---
 id: B-51
 title: "Meeting: AutoNamed and UnnamedSpeakers — the banners over the transcript"
-status: open
+status: done
 priority: P2
 size: M
 stage: stage-5-ui
@@ -51,3 +51,45 @@ Settings snippet card (B-48).
 The kit's gap is closed. `ToonPanel` takes a fill, a shadow, radii and a rim since toon-ui B-102
 (youndie/toon-ui#92), published as toon-core 0.1.1.65. pisar takes it since B-49, and its onboarding and
 B-84's Settings banner draw with it. The owner: build it now.
+
+## Done, 2026-12-16
+
+- **The banner** is `VoiceBanner` in `MeetingView.kt`. It is the kit's `ToonPanel` filled with
+  `chipSelected`, with a 3 dp shadow and the `banner` radii (10, 14, 9, 13), 52 dp tall, 6 dp under the
+  people. The transcript and its scrollbar start 64 dp lower under it, as the design's `listTop`.
+  - `Meeting_AutoNamed`: a check, «Узнаны по голосу:», then each voice a profile named, with its 24 dp
+    sticker, its name and «Отменить». That calls `MeetingStore.undoAutoName`.
+  - `Meeting_UnnamedSpeakers`: a warning, «N голосов без имени.», and «Дать имена». That opens the naming
+    sheet (B-52) on the first unnamed voice.
+- **The words that act are the kit's.** The kit had the design's wavy underline only inside
+  `ToonTranscriptTurn`, privately, so it got a public `ToonLink` (toon-ui B-103, youndie/toon-ui#93)
+  under research D14, published as toon-core 0.1.1.67.
+- **The page carries the voices.** `MeetingPage.autoNamed` holds the voices a profile named that spoke;
+  `MeetingPage.unnamed` holds the unnamed voices that spoke. An expected participant who never spoke is in
+  neither.
+- **Parity, % (Content's own baseline is 4.4–6.1):**
+
+  | State | Light | Night | Bright Cel | Light 960 | Night 960 | Bright Cel 960 |
+  |---|---|---|---|---|---|---|
+  | AutoNamed | 5.88 | 5.62 | 6.87 | 6.51 | 6.13 | 7.30 |
+  | UnnamedSpeakers | 4.76 | 4.47 | 6.15 | 5.10 | 4.70 | 6.19 |
+
+  The banner itself hardly shows in the diffs. The residual is Content's: the text, and the title's pencil
+  (B-59, not in the design). AutoNamed is about 1 point over Content, from the wave's phase under
+  «Отменить» and the two stickers' wobble.
+- **Tests:** `MeetingViewTest`, 2 new tests.
+  - Which voices each banner lists or counts (who never spoke is in neither).
+  - «Отменить» undoes that voice, «Дать имена» names the first unnamed one, and no banner shows without
+    either.
+- **Mutants:** five were killed. They were: the auto-named listed though silent, every voice counted as
+  unnamed, undo by name instead of id, no banner, and the auto-named banner never chosen.
+- **Goldens:** the twelve new ones (2 states × 3 themes × 2 sizes) recorded on macOS and on Windows. No
+  other Meeting golden changed.
+
+## Finding: the AutoNamed banner never leaves on its own
+
+A voice stays auto-named until it is undone or named in the sheet. The design has no «keep», so a meeting
+whose profile names were all right shows the banner for good, and it hides the unnamed count. This is
+written in the screen's quirks. A way to keep the names (a «Верно» beside «Отменить», or dropping the
+banner once the meeting has been opened) is the owner's to decide. It is not built here.
+

@@ -136,6 +136,7 @@ fun LibraryEmptyCelSmall() = LibraryEmptyIn(ToonThemes.BrightCel)
 private fun MeetingContentIn(
     theme: ToonTokens,
     key: String,
+    state: String = "",
 ) = ToonTheme(theme, reduceMotion = true) {
     ToonStage(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -153,7 +154,7 @@ private fun MeetingContentIn(
                     )
                 },
                 panelSeed = MEETING_PANEL,
-            ) { MeetingView(DesignSample.meeting(key)) }
+            ) { MeetingView(DesignSample.meeting(key, state)) }
         }
     }
 }
@@ -181,6 +182,55 @@ fun MeetingContentNightSmall() = MeetingContentIn(ToonThemes.InkGouacheNight, "e
 @ViddikScreenshot(group = "Meeting", name = "Content_BrightCel_960x600", width = 960, height = 600)
 @Composable
 fun MeetingContentCelSmall() = MeetingContentIn(ToonThemes.BrightCel, "en")
+
+// B-51: the banners over the transcript, the sample's voices a profile named or left unnamed.
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingAutoNamedInkGouacheLight() = MeetingContentIn(ToonThemes.InkGouacheLight, "ru", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAutoNamedInkGouacheLightSmall() = MeetingContentIn(ToonThemes.InkGouacheLight, "en", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingAutoNamedInkGouacheNight() = MeetingContentIn(ToonThemes.InkGouacheNight, "ru", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAutoNamedInkGouacheNightSmall() = MeetingContentIn(ToonThemes.InkGouacheNight, "en", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingAutoNamedBrightCel() = MeetingContentIn(ToonThemes.BrightCel, "ru", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "AutoNamed_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingAutoNamedBrightCelSmall() = MeetingContentIn(ToonThemes.BrightCel, "en", "AutoNamed")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_InkGouacheLight", width = 1280, height = 800)
+@Composable
+fun MeetingUnnamedSpeakersInkGouacheLight() = MeetingContentIn(ToonThemes.InkGouacheLight, "ru", "UnnamedSpeakers")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_InkGouacheLight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingUnnamedSpeakersInkGouacheLightSmall() = MeetingContentIn(ToonThemes.InkGouacheLight, "en", "UnnamedSpeakers")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_InkGouacheNight", width = 1280, height = 800)
+@Composable
+fun MeetingUnnamedSpeakersInkGouacheNight() = MeetingContentIn(ToonThemes.InkGouacheNight, "ru", "UnnamedSpeakers")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_InkGouacheNight_960x600", width = 960, height = 600)
+@Composable
+fun MeetingUnnamedSpeakersInkGouacheNightSmall() = MeetingContentIn(ToonThemes.InkGouacheNight, "en", "UnnamedSpeakers")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_BrightCel", width = 1280, height = 800)
+@Composable
+fun MeetingUnnamedSpeakersBrightCel() = MeetingContentIn(ToonThemes.BrightCel, "ru", "UnnamedSpeakers")
+
+@ViddikScreenshot(group = "Meeting", name = "UnnamedSpeakers_BrightCel_960x600", width = 960, height = 600)
+@Composable
+fun MeetingUnnamedSpeakersBrightCelSmall() = MeetingContentIn(ToonThemes.BrightCel, "en", "UnnamedSpeakers")
 
 // B-41: the library's states over an open meeting, as the design's Library page sets each one up.
 private val pinned = ToonSidebarRecording(PINNED_RECORDING, "Созвон 12 ноя, 18:10", "00:12:07", "Zoom")
