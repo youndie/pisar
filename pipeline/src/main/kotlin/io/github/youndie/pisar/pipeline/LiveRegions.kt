@@ -24,7 +24,22 @@ internal class LiveRegions(
     private var lastLoud = -1
     private var split = false
 
+    private var finished = false
+
     val frames: Int get() = size
+
+    /**
+     * No region still to be emitted starts before this frame (B-82): the open region's first frame, or,
+     * with none open, the frames read less the padding a region opened by the next loud frame would take.
+     * After [finish], every frame.
+     */
+    val done: Int
+        get() =
+            when {
+                finished -> size
+                first >= 0 -> first
+                else -> maxOf(0, size - PAD)
+            }
 
     fun add(level: Float) {
         if (size == levels.size) levels = levels.copyOf(size * 2)
@@ -54,6 +69,7 @@ internal class LiveRegions(
     /** The recording has ended: the open region closes at the last frame. */
     fun finish() {
         if (first >= 0) close(size)
+        finished = true
     }
 
     private fun close(available: Int) {

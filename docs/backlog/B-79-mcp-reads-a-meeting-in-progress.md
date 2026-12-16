@@ -53,7 +53,8 @@ the store until it is imported after processing.
   is not used live: it reads whole files.
   - Known gap: a call region still open over the microphone piece (someone talking long over the owner's
     echo) may not be written yet when the piece settles. That echo is then given. The after-stop
-    transcript drops it.
+    transcript drops it. Closed by B-82: a microphone piece now settles on how far the call channel is
+    done, so an open call region holds it.
 - **Held by tests:**
   - `PisarMcpServerTest` uses the SDK's client over HTTP. It covers the state in `list_meetings`, and
     lines read from a cursor once each, with an echo counted but not given. A stored meeting reads

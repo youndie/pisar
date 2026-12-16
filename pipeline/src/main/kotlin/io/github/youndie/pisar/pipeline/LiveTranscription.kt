@@ -5,6 +5,11 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
 import java.lang.management.ManagementFactory
+import java.nio.file.FileSystemException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -48,6 +53,29 @@ public data class LivePiece(
                 runCatching { json.decodeFromString(serializer(), line) }.getOrNull()
             }
         }
+    }
+}
+
+/**
+ * How far the live layer is done with each channel (B-82): seconds on the call's clock before which no piece
+ * of that channel can still be written to [LivePiece.FILE]. A piece is written when its region closes, up to
+ * [SpeechRegions.MAX_SECONDS] after it starts, so the pieces alone cannot say whether the call may still
+ * write words near a microphone piece; this can. Rewritten whole as the layer reads and recognizes.
+ */
+@Serializable
+public data class LiveProgress(
+    val call: Double = 0.0,
+    val microphone: Double = 0.0,
+) {
+    public companion object {
+        /** Beside the recording. */
+        public const val FILE: String = "live-done.json"
+
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /** What [recording] holds, or null when the live layer wrote none (or was cut mid-write). */
+        public fun read(recording: File): LiveProgress? =
+            runCatching { json.decodeFromString(serializer(), recording.resolve(FILE).readText()) }.getOrNull()
     }
 }
 
@@ -104,6 +132,16 @@ public class LiveTranscription(
     private var model: Recognizer? = null
     private val opened = java.util.concurrent.CopyOnWriteArrayList<PcmWav>()
     private val json = Json { encodeDefaults = true }
+
+    /** Per channel, the first frames of the regions closed and not yet written, in order (B-82). */
+    private val pending = Channel.entries.associateWith { ConcurrentLinkedQueue<Int>() }
+
+    /** Per channel, [LiveRegions.done] in seconds of its own clock, as the reader last saw it. */
+    private val regionsDone = ConcurrentHashMap<Channel, Double>()
+
+    /** Per channel, the seconds one level frame takes, once its file is open. */
+    private val frameSeconds = ConcurrentHashMap<Channel, Double>()
+    private var progress: LiveProgress? = null
 
     @Volatile
     private var failure: Throwable? = null
@@ -169,7 +207,9 @@ public class LiveTranscription(
                     }
                     read[channel] = at
                     if (last) regions.finish()
+                    regionsDone[channel] = regions.done * frameSeconds.getValue(channel)
                 }
+                writeProgress()
                 if (last) break
                 Thread.sleep(pollMillis)
             }
@@ -187,8 +227,10 @@ public class LiveTranscription(
         val file = recording.resolve(channel.file)
         if (!file.isFile || file.length() < HEADER) return null
         val wav = PcmWav(file).also(opened::add)
+        frameSeconds[channel] = (wav.sampleRate * SpeechRegions.FRAME_SECONDS).toInt().toDouble() / wav.sampleRate
         val regions =
             LiveRegions { region ->
+                pending.getValue(channel).add(region.first)
                 val q = queued.incrementAndGet()
                 queue.put(Job(channel, wav, region, millis() - started, q - 1))
             }
@@ -247,6 +289,9 @@ public class LiveTranscription(
                     failure = e
                     return
                 }
+                // Only once the piece is in the file may the channel be done past it.
+                pending.getValue(job.channel).remove(job.region.first)
+                writeProgress()
                 onPiece(piece)
             }
         } catch (_: InterruptedException) {
@@ -261,6 +306,43 @@ public class LiveTranscription(
         }
     }
 
+    /**
+     * Rewrites [LiveProgress.FILE] when it changed: a channel is done up to where its reader's regions are
+     * done and before its first region not yet written. Called by the reader after each pass and by the
+     * worker after each piece, so it never runs ahead of [LivePiece.FILE].
+     */
+    private fun writeProgress() {
+        synchronized(pending) {
+            fun done(channel: Channel): Double {
+                val seconds = frameSeconds[channel] ?: return 0.0
+                val waiting = pending.getValue(channel).peek()?.let { it * seconds } ?: Double.MAX_VALUE
+                val shift = if (channel == Channel.Call) 0.0 else offset(channel) ?: 0.0
+                return shift + minOf(regionsDone[channel] ?: 0.0, waiting)
+            }
+            val now = LiveProgress(done(Channel.Call), done(Channel.Microphone))
+            if (now == progress) return
+            val file = recording.resolve(LiveProgress.FILE)
+            val next = recording.resolve(LiveProgress.FILE + ".next")
+            next.writeText(json.encodeToString(LiveProgress.serializer(), now))
+            // Windows refuses to replace a file a reader has open. The progress left behind is older, which
+            // only holds lines back, so a refused replace is tried again and then left to the next call.
+            repeat(MOVE_TRIES) { attempt ->
+                try {
+                    Files.move(
+                        next.toPath(),
+                        file.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE,
+                    )
+                    progress = now
+                    return
+                } catch (_: FileSystemException) {
+                    if (attempt < MOVE_TRIES - 1) Thread.sleep(MOVE_PAUSE_MILLIS)
+                }
+            }
+        }
+    }
+
     private companion object {
         /** The recorder's header: RIFF, fmt and the data chunk's head (`WavWriter`). */
         const val HEADER = 44L
@@ -269,5 +351,9 @@ public class LiveTranscription(
         const val BLOCK_FRAMES = 1000
 
         val END = Job(Channel.Call, null, Region(0, 0), 0, 0)
+
+        /** Tries at replacing [LiveProgress.FILE] while a reader holds it, and the pause between them. */
+        const val MOVE_TRIES = 20
+        const val MOVE_PAUSE_MILLIS = 5L
     }
 }

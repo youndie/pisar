@@ -65,9 +65,10 @@ in progress has no lines.
 - **The cursor.** `index` is a line's place in that file, which only grows. An agent passes the
   `last_index` it got as `since`, and receives each line once. `last_index` moves past lines that are not
   given: a microphone piece that is the call's echo by the words rule, or a piece with no words.
-- **A microphone line is given only once it is settled.** That is when a later piece starts 2 s past its
-  end, or the recording has ended. Until then the lines after it wait too, so a line once given is never
-  taken back.
+- **A microphone line is given only once it is settled.** That is when the call channel is done 0.5 s
+  past its end (`live-done.json`, B-82): no call piece that could hold its echo can still be written. Or
+  the recording has ended. Until then the lines after it wait too, so a line once given is never taken
+  back. Live, the echo window reaches 2 s before a microphone line and 0.5 s after it (research D19).
 - **Speakers.** The speaker is `me` or `unattributed`. The call's voices are told apart only after stop;
   `get_transcript` then has them.
 

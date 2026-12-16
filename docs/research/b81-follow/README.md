@@ -55,7 +55,8 @@ The stand is the research stand of RQ10: MacBook Air M1, 16 GB.
 - **Both lags are the agent's half only.** Before a line can be read at all it waits for the live layer's
   settle rule. In this run that wait was a median 13 s for the owner's lines and 7 s for the other side's,
   and up to 54 s around a pause. That is a defect of its own,
-  [B-82](../../backlog/B-82-live-microphone-lines-wait-for-the-next-speech.md).
+  [B-82](../../backlog/B-82-live-microphone-lines-wait-for-the-next-speech.md). Fixed there: on the same
+  audio, the medians are now 0.83 s and 0.76 s ([b82/](b82/), `spikes/b81-follow/lag.py`).
 
 ## What this does not show
 

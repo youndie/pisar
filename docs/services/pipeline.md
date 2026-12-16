@@ -49,7 +49,8 @@ and model match its own cut and recognizes the rest. **Not yet observed:** a rec
   region's first and end frame, start and end on the call's clock, text, tokens with their times, the
   model. `live-log.jsonl`, one line per piece with no text: when it closed and when its text was
   ready (ms from the layer's start), its wait and decode time, the queue, the process's CPU load
-  (research D18).
+  (research D18). `live-done.json`, rewritten whole as the layer reads and recognizes: per channel, the
+  seconds on the call's clock before which no piece can still be written, `LiveProgress` (B-82).
 * **Writes:** `transcript.json` beside them, the `Transcript` class: the models, the call's length, the
   speech cut out, the wall time per stage; the segments, each with its channel (`call` or `microphone`),
   start, end, text and speaker (`me`, `voice-<n>`, or none); the voices with their seconds and

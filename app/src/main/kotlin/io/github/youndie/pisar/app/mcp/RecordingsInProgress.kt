@@ -7,6 +7,7 @@ import io.github.youndie.pisar.mcp.LiveTranscript
 import io.github.youndie.pisar.pipeline.Channel
 import io.github.youndie.pisar.pipeline.LiveLines
 import io.github.youndie.pisar.pipeline.LivePiece
+import io.github.youndie.pisar.pipeline.LiveProgress
 import io.github.youndie.pisar.store.MeetingStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -40,7 +41,12 @@ class RecordingsInProgress(
         if (!ID.matches(id) || store.meeting(id) != null) return null
         val directory = recordings.resolve(id)
         val meeting = meeting(directory, current()) ?: return null
-        val settled = LiveLines.settled(LivePiece.read(directory), ended = meeting.state != LiveMeeting.RECORDING)
+        val settled =
+            LiveLines.settled(
+                LivePiece.read(directory),
+                ended = meeting.state != LiveMeeting.RECORDING,
+                callDone = LiveProgress.read(directory)?.call ?: 0.0,
+            )
         val lines =
             settled
                 .filter { !it.echo && it.piece.text.isNotBlank() }

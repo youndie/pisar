@@ -3,6 +3,7 @@ package io.github.youndie.pisar.app.mcp
 import io.github.youndie.pisar.mcp.LiveMeeting
 import io.github.youndie.pisar.pipeline.Channel
 import io.github.youndie.pisar.pipeline.LivePiece
+import io.github.youndie.pisar.pipeline.LiveProgress
 import io.github.youndie.pisar.store.MeetingStore
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -51,6 +52,17 @@ class RecordingsInProgressTest {
         assertEquals(listOf(0, 2, 4), transcript.lines.map { it.index })
         assertEquals(listOf("unattributed", "me", "unattributed"), transcript.lines.map { it.speakerId })
         assertEquals(4, transcript.lastIndex)
+    }
+
+    @Test
+    fun `the owner's last line is given once the live layer says the call is done past it`() {
+        directory.resolve(LivePiece.FILE).writeText(
+            piece(Channel.Call, 1.0, 3.0, "Что скажешь?") + piece(Channel.Microphone, 4.0, 5.0, "Я за."),
+        )
+        val live = RecordingsInProgress(recordings, store) { directory }
+        assertEquals(listOf(0), live.transcript(id)!!.lines.map { it.index })
+        directory.resolve(LiveProgress.FILE).writeText("""{"call":7.1,"microphone":5.2}""")
+        assertEquals(listOf(0, 1), live.transcript(id)!!.lines.map { it.index })
     }
 
     @Test
