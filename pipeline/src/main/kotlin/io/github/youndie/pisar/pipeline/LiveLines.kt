@@ -15,9 +15,11 @@ public data class LiveLine(
 public object LiveLines {
     /**
      * The pieces in file order, up to the first one that is not settled. A call piece is settled when
-     * written. A microphone piece is settled once a later piece starts [Attribution.ECHO_WINDOW_SECONDS]
-     * past its end, or the recording has [ended]. Until then the call may still say its words within the
-     * echo window. So a line once given is never taken back, and the lines after an unsettled one wait.
+     * written. A microphone piece is settled once the call channel is done past its end and
+     * [Attribution.ECHO_WINDOW_SECONDS] (B-82): [callDone], from [LiveProgress], is beyond that point, or a
+     * call piece starts there (the call's pieces are written in order), or the recording has [ended]. Until
+     * then the call may still write its words within the echo window. So a line once given is never taken
+     * back, and the lines after an unsettled one wait.
      *
      * A settled microphone piece is an [LiveLine.echo] when the call pieces within the window hold
      * [Attribution.ECHO_SHARE] of its words: the after-stop rule by words (B-18), without the level test,
@@ -26,13 +28,15 @@ public object LiveLines {
     public fun settled(
         pieces: List<LivePiece>,
         ended: Boolean,
+        callDone: Double = 0.0,
     ): List<LiveLine> {
         val call = pieces.filter { it.channel == Channel.Call }
+        val written = call.maxOfOrNull { it.start } ?: Double.NEGATIVE_INFINITY
         val out = mutableListOf<LiveLine>()
         for ((i, piece) in pieces.withIndex()) {
             if (piece.channel == Channel.Microphone) {
                 val after = piece.end + Attribution.ECHO_WINDOW_SECONDS
-                if (!ended && (i + 1 until pieces.size).none { pieces[it].start >= after }) break
+                if (!ended && callDone <= after && written < after) break
                 out += LiveLine(i, piece, echo(piece, call))
             } else {
                 out += LiveLine(i, piece, false)

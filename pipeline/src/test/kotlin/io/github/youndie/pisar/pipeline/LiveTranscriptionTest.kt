@@ -6,6 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -142,6 +143,50 @@ class LiveTranscriptionTest {
         val without = TranscriptionPipeline(SampleRecognizer()).transcribe(recording)
         assertEquals(without.segments, withLive.segments)
         assertEquals(0, without.liveReused)
+    }
+
+    @Test
+    fun `the progress file never runs ahead of a piece still to be written, and ends at the recording's end`() {
+        val slow =
+            object : Recognizer by SampleRecognizer() {
+                override fun recognize(
+                    samples: FloatArray,
+                    sampleRate: Int,
+                ): Recognized {
+                    Thread.sleep(60)
+                    return SampleRecognizer().recognize(samples, sampleRate)
+                }
+            }
+        val live = LiveTranscription(recording, { slow }, pollMillis = 5)
+        // What a reader sees: the progress first, then the pieces, so the pieces are never older than it.
+        val seen = CopyOnWriteArrayList<Pair<LiveProgress, List<LivePiece>>>()
+        val watching = AtomicBoolean(true)
+        val watcher =
+            Thread {
+                while (watching.get()) {
+                    LiveProgress.read(recording)?.let { seen += it to LivePiece.read(recording) }
+                    Thread.sleep(1)
+                }
+            }.apply { start() }
+        record(live)
+        assertTrue(live.finish(30_000), "the live layer finished: ${live.failed}")
+        watching.set(false)
+        watcher.join()
+
+        val pieces = LivePiece.read(recording)
+        assertEquals(5, pieces.size)
+        assertTrue(seen.size > 10, "the watcher saw the progress move: ${seen.size}")
+        for ((progress, read) in seen) {
+            for (channel in Channel.entries) {
+                val done = if (channel == Channel.Call) progress.call else progress.microphone
+                val missing = pieces.filter { it.channel == channel && it.start < done && it !in read }
+                assertEquals(listOf(), missing, "$channel done to $done before these were written")
+            }
+        }
+        assertTrue(seen.any { it.first.call in 1.0..11.0 }, "progress moved during the recording")
+        val last = LiveProgress.read(recording)
+        assertEquals(seconds.toDouble(), last?.call ?: 0.0, 0.05)
+        assertEquals(seconds.toDouble(), last?.microphone ?: 0.0, 0.05)
     }
 
     @Test
