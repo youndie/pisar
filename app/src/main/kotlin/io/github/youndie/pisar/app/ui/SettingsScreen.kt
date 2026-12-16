@@ -86,7 +86,8 @@ val LOOK_THEMES: List<String> = listOf("Ink & Gouache", "Ночь", "Bright Cel"
 /**
  * `Settings` as `PisarSettingsView` draws it (B-48): two columns of the kit's list items — the sound, the
  * models (one coming down, `Settings_ModelDownloading`), the data and how long audio is kept; MCP off or
- * on with its address, token and snippet; the look. The permissions' section waits for the app to know
+ * on with its address, token and snippet; the look; and, under the sound, the live transcript's switch, which
+ * the design does not draw yet (B-78, B-80). The permissions' section waits for the app to know
  * them (B-49).
  */
 @Composable
@@ -102,6 +103,9 @@ fun SettingsScreen(
     storage: StorageInfo? = null,
     look: Look = Look(),
     onLook: (Look) -> Unit = {},
+    /** Whether the text is recognized during the call (B-78); null leaves the switch out, as the design draws it. */
+    live: Boolean? = null,
+    onLive: (Boolean) -> Unit = {},
 ) {
     val c = Toon.colors
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -133,6 +137,7 @@ fun SettingsScreen(
                 last = true,
                 width = col,
             )
+            if (live != null) ToonSwitch(live, onLive, "Текст во время звонка", width = col)
             if (models.isNotEmpty()) {
                 Section("Модели")
                 models.forEachIndexed { k, m ->

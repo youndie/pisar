@@ -45,6 +45,8 @@ import io.github.youndie.pisar.app.processing.retitleProcessing
 import io.github.youndie.pisar.app.recording.CompanionMicrophones
 import io.github.youndie.pisar.app.recording.CompanionSourceLister
 import io.github.youndie.pisar.app.recording.FileLastSource
+import io.github.youndie.pisar.app.recording.LiveRecordingStarter
+import io.github.youndie.pisar.app.recording.LiveSetting
 import io.github.youndie.pisar.app.recording.OsCompanionProcess
 import io.github.youndie.pisar.app.recording.Recorder
 import io.github.youndie.pisar.app.recording.RecordingController
@@ -109,7 +111,10 @@ import io.github.youndie.pisar.app.ui.recordingPage
 import io.github.youndie.pisar.app.ui.stagesAt
 import io.github.youndie.pisar.app.ui.storageLines
 import io.github.youndie.pisar.app.ui.windowShortcut
+import io.github.youndie.pisar.pipeline.LiveTranscription
+import io.github.youndie.pisar.pipeline.ModelManifest
 import io.github.youndie.pisar.pipeline.ModelStore
+import io.github.youndie.pisar.pipeline.ParakeetRecognizer
 import io.github.youndie.pisar.store.Meeting
 import io.github.youndie.pisar.store.MeetingStore
 import io.github.youndie.toon.component.ToonButton
@@ -156,9 +161,25 @@ fun main() {
 
             override fun retry() = processor.retry()
         }
+    // Off until the owner turns it on in Settings (B-78, research D18): then each recording is recognized
+    // while it runs, if the speech model is installed.
+    val liveSetting = LiveSetting(paths.data.resolve("live-transcript"))
+    val liveModels = ModelStore(paths.models)
+    val starter =
+        LiveRecordingStarter(Recorder(paths.data, launch), liveSetting::read) { handle ->
+            if (!liveModels.isInstalled(ModelManifest.parakeetV3)) {
+                null
+            } else {
+                LiveTranscription(
+                    handle.directory,
+                    { ParakeetRecognizer(liveModels.directory(ModelManifest.parakeetV3)) },
+                    LiveRecordingStarter.offset(handle),
+                )
+            }
+        }
     val controller =
         RecordingController(
-            starter = Recorder(paths.data, launch),
+            starter = starter,
             sources = CompanionSourceLister(launch),
             microphones = CompanionMicrophones(launch),
             lastSource = FileLastSource(paths.lastSource),
@@ -194,6 +215,7 @@ fun main() {
         var query by remember { mutableStateOf("") }
         // The look (B-48), kept in the data directory; what Settings shows of the models and the data.
         var look by remember { mutableStateOf(lookFile.read()) }
+        var liveOn by remember { mutableStateOf(liveSetting.read()) }
         var storageInfo by remember { mutableStateOf<StorageInfo?>(null) }
         var modelList by remember { mutableStateOf(emptyList<ModelRow>()) }
         // The people screen (B-46): its rows, a row's open menu, and a dialog over the window.
@@ -535,6 +557,11 @@ fun main() {
                                                 )
                                             },
                                         storage = storageInfo,
+                                        live = liveOn,
+                                        onLive = {
+                                            liveOn = it
+                                            liveSetting.write(it)
+                                        },
                                         look = look,
                                         onLook = {
                                             look = it

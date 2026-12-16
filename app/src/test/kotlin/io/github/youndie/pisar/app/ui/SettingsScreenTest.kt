@@ -2,16 +2,21 @@ package io.github.youndie.pisar.app.ui
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.youndie.pisar.app.mcp.McpAccess
 import io.github.youndie.pisar.app.mcp.McpSnippets
 import io.github.youndie.pisar.app.mcp.McpState
+import io.github.youndie.pisar.app.recording.LiveSetting
 import io.github.youndie.pisar.store.MeetingStore
 import io.github.youndie.toon.theme.ToonTheme
 import java.nio.file.Files
@@ -121,5 +126,36 @@ class SettingsScreenTest {
             "Последний запрос: 13.11, 15:05:03",
             lastCall(Instant.parse("2026-11-13T12:05:03Z"), ZoneId.of("Europe/Moscow")),
         )
+    }
+
+    @Test
+    fun `the live transcript's switch is off at first, and turning it on is kept for the next start`() {
+        val data = Files.createTempDirectory("pisar-settings-live").toFile()
+        val setting = LiveSetting(data.resolve("live-transcript"))
+        assertEquals(false, setting.read())
+        val actions =
+            object : McpActions {
+                override fun turnOn() = Unit
+
+                override fun turnOff() = Unit
+
+                override fun newToken() = Unit
+
+                override fun copy(text: String) = Unit
+            }
+        runComposeUiTest {
+            setContent {
+                var on by remember { mutableStateOf(setting.read()) }
+                ToonTheme {
+                    SettingsScreen(McpState.Off(), actions, live = on, onLive = {
+                        on = it
+                        setting.write(it)
+                    })
+                }
+            }
+            onNodeWithText("Текст во время звонка").performClick()
+            waitForIdle()
+        }
+        assertEquals(true, setting.read())
     }
 }
