@@ -12,7 +12,7 @@ dependencies {
     implementation("io.ktor:ktor-server-cio:3.6.0")
     // To log what each client sends — the protocol revision — without consuming the body.
     implementation("io.ktor:ktor-server-double-receive:3.6.0")
-    implementation("org.slf4j:slf4j-simple:2.0.17")
+    implementation("org.slf4j:slf4j-simple:2.0.20")
 }
 
 java {
