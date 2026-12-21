@@ -57,6 +57,20 @@ gradlew.bat build
 gradlew.bat :app:packageMsi
 ```
 
+**Mutation testing** of `:pipeline`: [kaputt](https://github.com/youndie/kaputt), applied by the Gradle
+conventions. It changes the module's code one small step at a time and runs the tests against each
+change; a change no test fails on is code the tests do not check. Not part of `build` or CI:
+
+```bash
+git fetch origin main
+./gradlew :pipeline:mutationTest                                   # the lines changed since origin/main
+./gradlew :pipeline:mutationTest -Pmutation.tests=LiveLinesTest    # against the named tests only
+./gradlew :pipeline:mutationTest -Pmutation.since=<ref>            # the lines changed since <ref>
+```
+
+The report is `pipeline/build/reports/mutation-test/`. A survivor is either a test to write or a change
+named as one no behaviour depends on (B-85).
+
 ### Releasing
 
 A release starts when someone pushes a tag `v<version>` that matches `version` in `gradle.properties`:

@@ -6,6 +6,9 @@ plugins {
     alias(wip.plugins.kotlinSerialization)
     id("io.github.youndie.sborka.jvm")
     id("io.github.youndie.sborka.lint")
+    // Mutation testing (kaputt, through sborka): instruments nothing until `mutationTest` is named, and
+    // then mutates the lines changed since origin/main. docs/README.md, «Mutation testing», says how.
+    id("io.github.youndie.sborka.mutation")
 }
 
 /**
