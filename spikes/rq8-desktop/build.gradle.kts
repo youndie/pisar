@@ -11,7 +11,7 @@ dependencies {
     // The newest build on 2026-11-12. Its published metadata asks for JVM 25.
     implementation("io.github.youndie:toon-core-desktop:0.1.0.37")
     // The window shell candidate. It brings Material 3 as an API dependency.
-    implementation("io.github.youndie:appframe-desktop:0.3.0")
+    implementation("io.github.youndie:appframe-desktop:0.3.2.58")
 }
 
 kotlin {
