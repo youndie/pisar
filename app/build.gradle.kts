@@ -4,7 +4,7 @@ plugins {
     alias(wip.plugins.composeCompiler)
     alias(wip.plugins.kotlinSerialization)
     alias(wip.plugins.ksp)
-    id("io.github.youndie.viddik") version "0.8.1.67"
+    id("io.github.youndie.viddik") version "0.10.5.95"
     id("io.github.youndie.sborka.jvm")
     id("io.github.youndie.sborka.lint")
 }
