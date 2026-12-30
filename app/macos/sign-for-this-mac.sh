@@ -5,7 +5,7 @@
 #   app/macos/sign-for-this-mac.sh <pisar.app> [identity]
 #
 # The identity is a name or a SHA-1 hash from `security find-identity -v -p codesigning`; without one,
-# the `Apple Development` identity whose certificate expires last. Compose's own signing cannot take it:
+# the `Apple Development` identity whose certificate expires last and is not revoked. Compose's own signing cannot take it:
 # it puts `Developer ID Application: ` in front of any identity that lacks it.
 #
 # What it buys is the designated requirement. An ad-hoc bundle is known to the system by its code hash,
@@ -22,9 +22,12 @@ app=${1:?usage: sign-for-this-mac.sh <pisar.app> [identity]}
 here=$(cd "$(dirname "$0")" && pwd)
 [ -d "$app/Contents" ] || { echo "not an app bundle: $app" >&2; exit 1; }
 
-# The valid Apple Development identity whose certificate expires last, by its SHA-1 hash.
+# The valid Apple Development identity whose certificate expires last, by its SHA-1 hash. `-v` still lists
+# a revoked certificate, marked `(CSSMERR_TP_CERT_REVOKED)` after its name: one revoked on 2026-12-28
+# expired last, and a bundle signed with it is refused as malware on every Mac — so any line carrying a
+# CSSMERR is passed over.
 latest() {
-  security find-identity -v -p codesigning | awk '/"Apple Development: /{ print $2 }' | while read -r hash; do
+  security find-identity -v -p codesigning | awk '/"Apple Development: / && !/CSSMERR_/{ print $2 }' | while read -r hash; do
     end=$(security find-certificate -a -Z -p -c "Apple Development" | awk -v h="$hash" '/^SHA-1 hash:/{ on = ($3 == h) } on' |
       openssl x509 -noout -enddate | cut -d= -f2)
     printf '%s %s\n' "$(date -j -f '%b %e %T %Y %Z' "$end" +%s)" "$hash"
